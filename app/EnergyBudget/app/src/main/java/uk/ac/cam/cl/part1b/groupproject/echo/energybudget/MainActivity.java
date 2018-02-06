@@ -20,11 +20,17 @@ public class MainActivity extends AppCompatActivity {
                 case R.id.navigation_home:
                     mTextMessage.setText(R.string.title_home);
                     return true;
-                case R.id.navigation_dashboard:
-                    mTextMessage.setText(R.string.title_dashboard);
+                case R.id.navigation_devices:
+                    mTextMessage.setText(R.string.title_devices);
                     return true;
-                case R.id.navigation_notifications:
-                    mTextMessage.setText(R.string.title_notifications);
+                case R.id.navigation_usage:
+                    mTextMessage.setText(R.string.title_usage);
+                    return true;
+                case R.id.navigation_badges:
+                    mTextMessage.setText(R.string.title_badges);
+                    return true;
+                case R.id.navigation_tips:
+                    mTextMessage.setText(R.string.title_tips);
                     return true;
             }
             return false;
