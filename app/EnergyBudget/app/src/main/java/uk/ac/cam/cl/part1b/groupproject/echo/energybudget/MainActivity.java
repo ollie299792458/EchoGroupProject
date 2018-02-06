@@ -51,7 +51,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void changeFragment (Fragment fragment) {
-
         FragmentTransaction fragmentTransaction = getFragmentManager().beginTransaction();
         fragmentTransaction.replace(R.id.fragment_container, fragment);
         fragmentTransaction.addToBackStack(null);
