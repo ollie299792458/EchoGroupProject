@@ -3,4 +3,6 @@
     <color name="colorPrimary">#3F51B5</color>
     <color name="colorPrimaryDark">#303F9F</color>
     <color name="colorAccent">#FF4081</color>
+    <color name="fresh_air">#A3E7FC</color>
+    <color name="grass_green">#7cfc00</color>
 </resources>
