@@ -33,8 +33,9 @@ public class DevicesFragment extends Fragment {
         View view = inflater.inflate(R.layout.devices_fragment, container, false);
         populateIconCategories();
         LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
-        addImageView(linearLayout, R.drawable.coffee_machine);
+        addImageView(linearLayout, R.drawable.kettle);
         addImageView(linearLayout, R.drawable.desk_lamp);
+        addImageView(linearLayout, R.drawable.vacuum_cleaner);
         setAllIconColours(linearLayout);
         return view;
     }
