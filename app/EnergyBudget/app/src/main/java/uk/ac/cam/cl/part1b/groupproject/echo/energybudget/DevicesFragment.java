@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
+import android.util.DisplayMetrics;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,17 +28,107 @@ public class DevicesFragment extends Fragment {
     public static final String heating = "heating";
     public static final String light = "light";
 
+    ListView listView;
+    String[] deviceNames ={
+            "Coffee machine",
+            "Kettle",
+            "Electric_pot",
+            "Food mixer",
+            "Heated table",
+            "Microwave",
+            "Fridge",
+            "Rice cooker",
+            "Toaster",
+            "Dishwasher",
+            "Oven",
+            "Bread machine",
+            "Inductive heater",
+            "Iron",
+            "Washing_machine",
+            "Hair drier",
+            "Toilet",
+            "Drier",
+            "Electric piano",
+            "Gaming",
+            "Scanner",
+            "Laptop",
+            "Music_player",
+            "Printer",
+            "Tablet",
+            "Telephone",
+            "Tv",
+            "Video recorder",
+            "Air cleaner",
+            "Humidifier",
+            "Vacuum cleaner",
+            "Sewing machine",
+            "Ceiling fan",
+            "Electric heater",
+            "Floor_heating",
+            "Vent fan",
+            "Heater",
+            "Desk lamp",
+            "Overhead light",
+            "Light"
+    };
+
+    Integer[] icons={
+            R.drawable.coffee_machine,
+            R.drawable.kettle,
+            R.drawable.electric_pot,
+            R.drawable.food_mixer,
+            R.drawable.heated_table,
+            R.drawable.microwave,
+            R.drawable.fridge,
+            R.drawable.rice_cooker,
+            R.drawable.toaster,
+            R.drawable.dishwasher,
+            R.drawable.oven,
+            R.drawable.bread_machine,
+            R.drawable.inductive_heater,
+            R.drawable.iron,
+            R.drawable.washing_machine,
+            R.drawable.hair_drier,
+            R.drawable.toilet,
+            R.drawable.drier,
+            R.drawable.electric_piano,
+            R.drawable.gaming,
+            R.drawable.scanner,
+            R.drawable.laptop,
+            R.drawable.music_player,
+            R.drawable.printer,
+            R.drawable.tablet,
+            R.drawable.telephone,
+            R.drawable.tv,
+            R.drawable.video_recorder,
+            R.drawable.air_cleaner,
+            R.drawable.humidifier,
+            R.drawable.vacuum_cleaner,
+            R.drawable.sewing_machine,
+            R.drawable.ceiling_fan,
+            R.drawable.electric_heater,
+            R.drawable.floor_heating,
+            R.drawable.vent_fan,
+            R.drawable.heater,
+            R.drawable.desk_lamp,
+            R.drawable.overhead_light,
+            R.drawable.light
+    };
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.devices_fragment, container, false);
         populateIconCategories();
-        LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
-        addImageView(linearLayout, R.drawable.kettle);
-        addImageView(linearLayout, R.drawable.desk_lamp);
-        addImageView(linearLayout, R.drawable.vacuum_cleaner);
-        setAllIconColours(linearLayout);
+        CustomListAdapter adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
+        listView = view.findViewById(R.id.list);
+        listView.setAdapter(adapter);
+        //LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
+        //addImageView(linearLayout, R.drawable.kettle);
+        //addImageView(linearLayout, R.drawable.desk_lamp);
+        //addImageView(linearLayout, R.drawable.vacuum_cleaner);
+        //setAllIconColours(linearLayout);
         return view;
     }
 
@@ -44,7 +136,17 @@ public class DevicesFragment extends Fragment {
         ImageView newIcon = new ImageView(this.getContext());
         newIcon.setImageResource(imageId);
         newIcon.setTag(iconCategories.get(imageId));
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getActivity().getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        int width = (int) (displayMetrics.widthPixels * 0.2);
+        int height = width;
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width,height);
+        newIcon.setLayoutParams(params);
         linearLayout.addView(newIcon);
+    }
+
+    public void filterDevices(String category){
+
     }
 
     public void setIconColour(ImageView imageView, int colour){
