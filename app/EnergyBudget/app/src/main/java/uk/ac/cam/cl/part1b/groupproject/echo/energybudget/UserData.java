@@ -11,6 +11,8 @@ import org.json.JSONObject;
 import java.util.HashMap;
 
 public class UserData {
+    public static UserData user;
+
     private static String TAG = "UserData";
     public enum TimeUnit { SEC, MIN, HALFHOUR, HOUR, DAY, MONTH, YEAR }
     public static final SparseArray<TimeUnit> timeUnitFromId;
