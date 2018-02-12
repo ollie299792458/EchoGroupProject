@@ -3,4 +3,12 @@
     <color name="colorPrimary">#3F51B5</color>
     <color name="colorPrimaryDark">#303F9F</color>
     <color name="colorAccent">#FF4081</color>
+    <color name="fresh_air">#A3E7FC</color>
+    <color name="grass_green">#7cfc00</color>
+    <color name="kitchen_icon">#66cc99</color>
+    <color name="bathroom_icon">#4d94ff</color>
+    <color name="entertainment_icon">#cc66cc</color>
+    <color name="housekeeping_icon">#ff3385</color>
+    <color name="heating_icon">#ff8533</color>
+    <color name="light_icon">#ffdb4d</color>
 </resources>
