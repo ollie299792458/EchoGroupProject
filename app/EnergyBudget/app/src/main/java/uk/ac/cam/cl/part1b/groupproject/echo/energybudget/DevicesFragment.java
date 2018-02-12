@@ -2,7 +2,6 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 
 import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
@@ -11,13 +10,10 @@ import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 
 public class DevicesFragment extends Fragment {
     public static SparseArray<String> iconCategories;
@@ -27,6 +23,7 @@ public class DevicesFragment extends Fragment {
     public static final String housekeeping = "housekeeping";
     public static final String heating = "heating";
     public static final String light = "light";
+    public static String currentCategory = "";
 
     ListView listView;
     String[] deviceNames ={
@@ -72,7 +69,7 @@ public class DevicesFragment extends Fragment {
             "Light"
     };
 
-    Integer[] icons={
+    int[] icons={
             R.drawable.coffee_machine,
             R.drawable.kettle,
             R.drawable.electric_pot,
@@ -132,40 +129,10 @@ public class DevicesFragment extends Fragment {
         return view;
     }
 
-    public void addImageView(LinearLayout linearLayout, int imageId){
-        ImageView newIcon = new ImageView(this.getContext());
-        newIcon.setImageResource(imageId);
-        newIcon.setTag(iconCategories.get(imageId));
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getActivity().getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int width = (int) (displayMetrics.widthPixels * 0.2);
-        int height = width;
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width,height);
-        newIcon.setLayoutParams(params);
-        linearLayout.addView(newIcon);
-    }
-
-    public void filterDevices(String category){
-
-    }
-
     public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon
         imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), colour),
                 PorterDuff.Mode.SRC_ATOP);
-    }
-
-    public void setAllIconColours(LinearLayout linearLayout){
-        //Get all imageViews of the Layout and change colours accordingly to categories
-        for (int i = 0; i < linearLayout.getChildCount(); i++) {
-            View subView = linearLayout.getChildAt(i);
-            if (subView instanceof ImageView) {
-                ImageView imageView = (ImageView) subView;
-                String category = String.valueOf(imageView.getTag());
-                int colour = colourSelection(category);
-                setIconColour(imageView, colour);
-            }
-        }
     }
 
     public static int colourSelection(String category){
@@ -242,4 +209,29 @@ public class DevicesFragment extends Fragment {
         iconCategories.put(R.drawable.overhead_light, light);
         iconCategories.put(R.drawable.light, light);
     }
+
+    /*public void setAllIconColours(LinearLayout linearLayout){
+        //Get all imageViews of the Layout and change colours accordingly to categories
+        for (int i = 0; i < linearLayout.getChildCount(); i++) {
+            View subView = linearLayout.getChildAt(i);
+            if (subView instanceof ImageView) {
+                ImageView imageView = (ImageView) subView;
+                String category = String.valueOf(imageView.getTag());
+                int colour = colourSelection(category);
+                setIconColour(imageView, colour);
+            }
+        }
+    }
+    public void addImageView(LinearLayout linearLayout, int imageId){
+        ImageView newIcon = new ImageView(this.getContext());
+        newIcon.setImageResource(imageId);
+        newIcon.setTag(iconCategories.get(imageId));
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getActivity().getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        int width = (int) (displayMetrics.widthPixels * 0.2);
+        int height = width;
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width,height);
+        newIcon.setLayoutParams(params);
+        linearLayout.addView(newIcon);
+    }*/
 }
