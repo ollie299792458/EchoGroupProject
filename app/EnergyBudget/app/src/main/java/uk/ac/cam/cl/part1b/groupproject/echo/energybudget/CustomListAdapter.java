@@ -1,6 +1,7 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.app.Activity;
+import android.support.v4.content.ContextCompat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,12 +26,20 @@ public class CustomListAdapter extends ArrayAdapter<String> {
         LayoutInflater inflater=context.getLayoutInflater();
         View rowView=inflater.inflate(R.layout.custom_list, null,true);
 
-        TextView title = (TextView) rowView.findViewById(R.id.item);
-        ImageView image = (ImageView) rowView.findViewById(R.id.icon);
-        TextView extra = (TextView) rowView.findViewById(R.id.textView);
+        TextView title = rowView.findViewById(R.id.item);
+        ImageView image = rowView.findViewById(R.id.icon);
+        TextView extra = rowView.findViewById(R.id.textView);
 
         title.setText(deviceNames[position]);
         image.setImageResource(icons[position]);
+
+        //set text colour
+        String category = DevicesFragment.iconCategories.get(icons[position]);
+        int colour = DevicesFragment.colourSelection(category);
+        title.setTextColor(ContextCompat.getColor(getContext(),colour));
+        //set icon colour
+        DevicesFragment.setIconColour(image,colour);
+
         //TODO:this should display usage or something later
         extra.setText(R.string.title_devices);
         return rowView;

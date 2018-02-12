@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class DevicesFragment extends Fragment {
-    private SparseArray<String> iconCategories;
+    public static SparseArray<String> iconCategories;
     public static final String kitchen = "kitchen";
     public static final String bathroom = "bathroom";
     public static final String entertainment = "entertainment";
@@ -32,7 +32,7 @@ public class DevicesFragment extends Fragment {
     String[] deviceNames ={
             "Coffee machine",
             "Kettle",
-            "Electric_pot",
+            "Electric pot",
             "Food mixer",
             "Heated table",
             "Microwave",
@@ -44,7 +44,7 @@ public class DevicesFragment extends Fragment {
             "Bread machine",
             "Inductive heater",
             "Iron",
-            "Washing_machine",
+            "Washing machine",
             "Hair drier",
             "Toilet",
             "Drier",
@@ -52,7 +52,7 @@ public class DevicesFragment extends Fragment {
             "Gaming",
             "Scanner",
             "Laptop",
-            "Music_player",
+            "Music player",
             "Printer",
             "Tablet",
             "Telephone",
@@ -64,7 +64,7 @@ public class DevicesFragment extends Fragment {
             "Sewing machine",
             "Ceiling fan",
             "Electric heater",
-            "Floor_heating",
+            "Floor heating",
             "Vent fan",
             "Heater",
             "Desk lamp",
@@ -149,7 +149,7 @@ public class DevicesFragment extends Fragment {
 
     }
 
-    public void setIconColour(ImageView imageView, int colour){
+    public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon
         imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), colour),
                 PorterDuff.Mode.SRC_ATOP);
@@ -162,30 +162,35 @@ public class DevicesFragment extends Fragment {
             if (subView instanceof ImageView) {
                 ImageView imageView = (ImageView) subView;
                 String category = String.valueOf(imageView.getTag());
-                int colour = 0;
-                switch(category){
-                    case kitchen:
-                        colour = R.color.kitchen_icon;
-                        break;
-                    case bathroom:
-                        colour = R.color.bathroom_icon;
-                        break;
-                    case entertainment:
-                        colour = R.color.entertainment_icon;
-                        break;
-                    case housekeeping:
-                        colour = R.color.housekeeping_icon;
-                        break;
-                    case heating:
-                        colour = R.color.heating_icon;
-                        break;
-                    case light:
-                        colour = R.color.light_icon;
-                        break;
-                }
+                int colour = colourSelection(category);
                 setIconColour(imageView, colour);
             }
         }
+    }
+
+    public static int colourSelection(String category){
+        int colour = 0;
+        switch(category){
+            case kitchen:
+                colour = R.color.kitchen_icon;
+                break;
+            case bathroom:
+                colour = R.color.bathroom_icon;
+                break;
+            case entertainment:
+                colour = R.color.entertainment_icon;
+                break;
+            case housekeeping:
+                colour = R.color.housekeeping_icon;
+                break;
+            case heating:
+                colour = R.color.heating_icon;
+                break;
+            case light:
+                colour = R.color.light_icon;
+                break;
+        }
+        return colour;
     }
 
     public void populateIconCategories(){
