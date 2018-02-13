@@ -5,4 +5,11 @@
     <color name="colorAccent">#FF4081</color>
     <color name="fresh_air">#A3E7FC</color>
     <color name="grass_green">#7cfc00</color>
+    <color name="night_sky">#0b073f</color>
+
+    <color name="daylight">#b0dae8</color>
+    <color name="civil_twilight">#96bbc9</color>
+    <color name="nautical_twilight">#6f8f9a</color>
+    <color name="astronomical_twilight">#586a70</color>
+    <color name="night">#2f454d</color>
 </resources>
