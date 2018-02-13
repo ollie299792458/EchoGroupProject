@@ -16,48 +16,64 @@ import android.widget.Space;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class CustomListAdapter extends ArrayAdapter<String> implements Filterable {
 
     private final Activity context;
-    private final String[] deviceNames;
-    private final int[] icons;
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
     private String displayedCategory = "";
+    private Map<Integer,String> iconNames;
+    private List<Integer> iconList;
 
     public CustomListAdapter(Activity context, String[] deviceNames, int[] icons) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
-        this.deviceNames=deviceNames;
-        this.icons=icons;
+        iconNames = new LinkedHashMap<>();
+        for (int i=0; i<icons.length; i++){
+            iconNames.put(icons[i], deviceNames[i]);
+        }
+        iconList = new ArrayList<>(iconNames.keySet());
     }
-
 
     public void updateHiddenPositions(){
         hiddenPositions.clear();
-        for(int i=0; i<icons.length; i++){
-            String category = DevicesFragment.iconCategories.get(icons[i]);
+        for(int i=0; i<iconList.size(); i++){
+            String category = DevicesFragment.iconCategories.get(iconList.get(i));
             if (!(displayedCategory.equals(category) || displayedCategory.isEmpty())){
                 hiddenPositions.add(i);
             }
         }
     }
 
+    public void sortIconList(){
+        Collections.sort(iconList,new Comparator<Integer>(){
+            public int compare(Integer icon1,Integer icon2){
+                return iconNames.get(icon1).compareTo(iconNames.get(icon2));
+            }});
+    }
+
     public int getCount() {
-        return icons.length - hiddenPositions.size();
+        return iconList.size() - hiddenPositions.size();
     }
 
     public void updateCurrentCategory(){
         String currentCategory = DevicesFragment.currentCategory;
         if (!currentCategory.equals(displayedCategory)){
             displayedCategory = currentCategory;
-            updateHiddenPositions();
-            notifyDataSetChanged();
         }
+        sortIconList();
+        updateHiddenPositions();
+        notifyDataSetChanged();
     }
 
     @NonNull
-    public View getView(int position,View view,@NonNull ViewGroup parent) {
+    public View getView(int position,View view, @NonNull ViewGroup parent) {
         updateCurrentCategory();
         for(Integer hiddenIndex : hiddenPositions) {
             if(hiddenIndex <= position) {
@@ -69,11 +85,12 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         TextView title = rowView.findViewById(R.id.item);
         ImageView image = rowView.findViewById(R.id.icon);
         TextView extra = rowView.findViewById(R.id.textView);
-        title.setText(deviceNames[position]);
-        image.setImageResource(icons[position]);
+        int icon = iconList.get(position);
+        title.setText(iconNames.get(icon));
+        image.setImageResource(icon);
 
         //set text colour
-        String category = DevicesFragment.iconCategories.get(icons[position]);
+        String category = DevicesFragment.iconCategories.get(icon);
         int colour = DevicesFragment.colourSelection(category);
         title.setTextColor(ContextCompat.getColor(getContext(),colour));
         //set icon colour
