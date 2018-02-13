@@ -20,12 +20,14 @@ public class MainActivity extends AppCompatActivity {
             switch (item.getItemId()) {
                 case R.id.navigation_home:
                     changeFragment(new HomeFragment());
+                    //DevicesFragment.currentCategory = DevicesFragment.bathroom;
                     return true;
                 case R.id.navigation_devices:
                     changeFragment(new DevicesFragment());
                     return true;
                 case R.id.navigation_usage:
                     changeFragment(new UsageFragment());
+                    //DevicesFragment.currentCategory = DevicesFragment.kitchen;
                     return true;
                 case R.id.navigation_badges:
                     changeFragment(new BadgesFragment());
