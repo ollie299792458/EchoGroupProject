@@ -8,7 +8,8 @@ import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v7.app.AppCompatActivity;
 import android.view.MenuItem;
-import android.widget.TextView;
+
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
 public class MainActivity extends AppCompatActivity {
 

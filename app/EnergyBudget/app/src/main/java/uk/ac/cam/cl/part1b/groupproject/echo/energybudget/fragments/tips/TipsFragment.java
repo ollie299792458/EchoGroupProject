@@ -1,10 +1,12 @@
-package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
+package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 public class TipsFragment extends Fragment {
     @Override
