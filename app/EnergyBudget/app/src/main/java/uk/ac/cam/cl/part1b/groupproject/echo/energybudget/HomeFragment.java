@@ -3,6 +3,8 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Color;
+import android.media.Image;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
@@ -33,6 +35,7 @@ public class HomeFragment extends Fragment {
     private ImageView mTree1;
     private ImageView mTree2;
     private ImageView mSheep;
+    private ImageView mFruitTree;
 
     private double rootWidth;
     private double rootHeight;
@@ -57,10 +60,6 @@ public class HomeFragment extends Fragment {
         double t = (Math.PI/12)*(time-7);
         t = t%(2*Math.PI);
 
-        //coordinates
-        double xMiddle = rootWidth/2;
-        double yMiddle = mGrass.getTop();
-
         //position on elipse
         double xDelta = majorAxis*Math.cos(t);
         double yDelta = -minorAxis*Math.sin(t);
@@ -73,7 +72,6 @@ public class HomeFragment extends Fragment {
     }
 
     private void colourSky() {
-        //TODO: FIX
         //Finding the time
         Date date = new Date();
         Calendar cal = Calendar.getInstance();
@@ -118,7 +116,7 @@ public class HomeFragment extends Fragment {
 
     private void performAnimations() {
         // the times in miliseconds between starting an the animations happening
-        int[] times = {0,5000,10000,20000};
+        int[] times = {1000,5000,10000,20000};
 
         //shuffling times so that it's not the same every time
         int index, temp;
@@ -130,15 +128,22 @@ public class HomeFragment extends Fragment {
             times[i] = temp;
         }
 
-        ObjectAnimator flip = ObjectAnimator.ofFloat(mTree1, "rotationY", 0f, 180f);
-        flip.setStartDelay(1000);
-        flip.setDuration(1000);
-        flip.start();
+        //Tree 1
+        ObjectAnimator flipTree1 = ObjectAnimator.ofFloat(mTree1, "rotationY", 0f, 180f);
+        flipTree1.setStartDelay(times[0]);
+        flipTree1.start();
+
+        //Fruit Tree
+        ObjectAnimator flipFruitTree = ObjectAnimator.ofFloat(mFruitTree, "rotationY", 0f, 180f);
+        flipFruitTree.setStartDelay(times[1]);
+        flipFruitTree.start();
+
+        //Sheep
     }
 
     private void drawLandscape() {
         moveSunAndMoon();
-        //colourSky();
+        colourSky();
 
         if (!hasUnlockedPines()){
             mPines.setVisibility(View.GONE);
@@ -154,6 +159,7 @@ public class HomeFragment extends Fragment {
         if (!hasUnlockedTrees()) {
             mTree1.setVisibility(View.GONE);
             mTree2.setVisibility(View.GONE);
+            mFruitTree.setVisibility(View.GONE);
         }
 
         if (!hasUnlockedSheep()) {
@@ -166,10 +172,27 @@ public class HomeFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.home_fragment, container, false);
-        //mLandscape = (ConstraintLayout)rootView.findViewByID(R.layout.house_frame);
-        this.rootHeight = rootView.getHeight();
-        this.rootWidth = rootView.getWidth();
-        //TODO: These are currently 0
+
+        this.mLandscape = rootView.findViewById(R.id.house_frame);
+
+        //Find dimensions of the house frame
+        ConstraintLayout layout = (ConstraintLayout) mLandscape;
+        ViewTreeObserver vto = layout.getViewTreeObserver();
+        vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) {
+                    layout.getViewTreeObserver().removeGlobalOnLayoutListener(this);
+                } else {
+                    layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                }
+                int width  = layout.getMeasuredWidth();
+                int height = layout.getMeasuredHeight();
+                HomeFragment.this.rootWidth = width;
+                HomeFragment.this.rootHeight = height;
+            }
+        });
+
         mSun = rootView.findViewById( R.id.SunView );
         mMoon = rootView.findViewById( R.id.Moon );
         mGrass = rootView.findViewById(R.id.grass);
@@ -181,6 +204,7 @@ public class HomeFragment extends Fragment {
         mTree1 = rootView.findViewById(R.id.Tree1);
         mTree2 = rootView.findViewById(R.id.Tree2);
         mSheep = rootView.findViewById(R.id.Sheep);
+        mFruitTree = rootView.findViewById(R.id.FruitTree);
 
         drawLandscape();
 
