@@ -51,6 +51,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         if (!currentCategory.equals(displayedCategory)){
             displayedCategory = currentCategory;
             updateHiddenPositions();
+            notifyDataSetChanged();
         }
     }
 

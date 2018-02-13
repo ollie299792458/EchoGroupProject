@@ -27,13 +27,15 @@ public class MainActivity extends AppCompatActivity {
                     return true;
                 case R.id.navigation_usage:
                     changeFragment(new UsageFragment());
-                    //DevicesFragment.currentCategory = DevicesFragment.kitchen;
+                    //DevicesFragment.currentCategory = DevicesFragment.entertainment;
                     return true;
                 case R.id.navigation_badges:
                     changeFragment(new BadgesFragment());
+                    //DevicesFragment.currentCategory = DevicesFragment.housekeeping;
                     return true;
                 case R.id.navigation_tips:
                     changeFragment(new TipsFragment());
+                    //DevicesFragment.currentCategory = DevicesFragment.light;
                     return true;
             }
             return false;
