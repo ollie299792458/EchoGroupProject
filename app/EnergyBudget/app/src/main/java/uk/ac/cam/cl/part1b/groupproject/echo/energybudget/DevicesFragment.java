@@ -10,6 +10,7 @@ import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -118,9 +119,38 @@ public class DevicesFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.devices_fragment, container, false);
         populateIconCategories();
-        CustomListAdapter adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
+        final CustomListAdapter adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
+
+        ImageButton imageButton = view.findViewById(R.id.imageButton);
+        imageButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int random = (int)(Math.random() * 6);
+                switch(random){
+                    case 0:
+                        currentCategory = kitchen;
+                        break;
+                    case 1:
+                        currentCategory = bathroom;
+                        break;
+                    case 2:
+                        currentCategory = entertainment;
+                        break;
+                    case 3:
+                        currentCategory = housekeeping;
+                        break;
+                    case 4:
+                        currentCategory = heating;
+                        break;
+                    case 5:
+                        currentCategory = light;
+                        break;
+                }
+                adapter.updateCurrentCategory();
+            }
+        });
         //LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
         //addImageView(linearLayout, R.drawable.kettle);
         //addImageView(linearLayout, R.drawable.desk_lamp);
