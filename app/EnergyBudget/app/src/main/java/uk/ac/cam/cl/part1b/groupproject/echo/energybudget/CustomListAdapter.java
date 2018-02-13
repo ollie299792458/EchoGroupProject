@@ -2,6 +2,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.app.Activity;
 import android.bluetooth.BluetoothClass;
+import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -55,7 +56,8 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         }
     }
 
-    public View getView(int position,View view,ViewGroup parent) {
+    @NonNull
+    public View getView(int position,View view,@NonNull ViewGroup parent) {
         updateCurrentCategory();
         for(Integer hiddenIndex : hiddenPositions) {
             if(hiddenIndex <= position) {
