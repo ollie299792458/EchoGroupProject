@@ -14,30 +14,48 @@ const { MongoClient } = require('mongodb');
 const assert = require('assert');
 
 // Connection URL
-const MONGO_URL = 'mongodb://localhost:27017/cmdatabase';
+const MONGO_URL = 'mongodb://localhost:27017';
+const MONGO_DB_NAME = 'cmdatabase';
 
+var mongoDb = null;
 
-function handleGetCustomer(url, request) {
-  // Use connect method to connect to the server
-  MongoClient.connect(url, (err, db) => {
+function connectMongo(callback) {
+  MongoClient(MONGO_URL, (err, client) => {
     assert.equal(null, err);
-    console.log("Connected successfully to server");
+    console.log("Connected successfully to mongo server");
 
-    db.collection("customers", {strict: true}, (err, col) => {
-      assert.equal(err, null);
+    mongoDb = client.db(MONGO_DB_NAME);
+    // TODO might want to reconnect on failure
+    db.on("close", () => { mongoDb = null; });
 
-      col.find({customer: url.query.customerId}, (err, doc) => {
-        assert.equal(err, null);
-
-
-
-        db.close();
-      })
-    });
+    if (callback != null) {
+      callback();
+    }
   });
 }
 
-function handleObservedData(url, request) {
+function handleGetCustomer(url, request, response) {
+  if (mongoDb == null) {
+    connectMongo(() => handleGetCustomer(url, request, response));
+    return;
+  }
+  console.log("db: ", mongoDb);
+
+  // Use connect method to connect to the server
+  mongoDb.collection("customers", {strict: true}, (err, col) => {
+    assert.equal(err, null);
+
+    col.find({customer: url.query.customer}, (err, doc) => {
+      assert.equal(err, null);
+
+      response.writeHead(200, {'content-type': 'application/json; charset=utf-8'});
+      response.write(JSON.stringify(doc));
+      response.end();
+    })
+  });
+}
+
+function handleObservedData(url, request, response) {
   let options = {
     hostname: API_HOST,
     path: `/${API_VER}${url.path}`,
@@ -77,9 +95,9 @@ var server = http.createServer((request, response) => {
 
   // URL filed to parse so handled it manually.
   if (parsedUrl.pathname === "/observed_data") {
-    handleObservedData(parsedUrl, request);
+    handleObservedData(parsedUrl, request, response);
   } else if (parsedUrl.pathname === "/get_customer") {
-    handleGetCustomer(parsedUrl, request);
+    handleGetCustomer(parsedUrl, request, response);
   } else {
     console.log("Unsupported request. Ignoring.\n");
   }
@@ -96,5 +114,7 @@ server.on("clientError", (err, socket) => {
 server.on("close", () => {
   console.error("Server closing.\n\n");
 })
+
+connectMongo();
 
 server.listen(PORT);
