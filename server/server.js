@@ -14,8 +14,8 @@ const { MongoClient } = require('mongodb');
 const assert = require('assert');
 
 // Connection URL
-const MONGO_URL = 'mongodb://localhost:27017';
-const MONGO_DB_NAME = 'Cmdatabase';
+const MONGO_URL = "mongodb://localhost:27017";
+const MONGO_DB_NAME = "cmCustomers";
 
 var mongoDb = null;
 
@@ -24,10 +24,12 @@ function connectMongo(callback) {
     assert.equal(null, err);
     console.log("Connected successfully to mongo server");
 
-    console.log("client: ", client);
     mongoDb = client.db(MONGO_DB_NAME);
+
     // TODO might want to reconnect on failure
-    db.on("close", () => { mongoDb = null; });
+    mongoDb.on("close", () => { mongoDb = null; });
+
+    let carr = mongoDb.listCollections().toArray();
 
     if (callback != null) {
       callback();
@@ -46,7 +48,7 @@ function handleGetCustomer(url, request, response) {
   mongoDb.collection("customers", {strict: true}, (err, col) => {
     assert.equal(err, null);
 
-    col.find({customer: url.query.customer}, (err, doc) => {
+    col.findOne({customer: url.query.customer}, (err, doc) => {
       assert.equal(err, null);
 
       response.writeHead(200, {'content-type': 'application/json; charset=utf-8'});
