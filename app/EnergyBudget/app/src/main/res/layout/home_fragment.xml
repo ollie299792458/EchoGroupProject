@@ -14,18 +14,6 @@
         android:background="@color/daylight">
 
         <ImageView
-            android:id="@+id/HouseView"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:layout_margin="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.4"
-            app:srcCompat="@drawable/cabin" />
-
-        <ImageView
             android:id="@+id/SunView"
             android:layout_width="50dp"
             android:layout_height="50dp"
@@ -54,6 +42,18 @@
             app:layout_constraintTop_toTopOf="@+id/grass"
             app:layout_constraintVertical_bias="0.648"
             app:srcCompat="@drawable/moon" />
+
+        <ImageView
+            android:id="@+id/HouseView"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_margin="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.4"
+            app:srcCompat="@drawable/cabin" />
 
         <View
             android:id="@+id/grass"

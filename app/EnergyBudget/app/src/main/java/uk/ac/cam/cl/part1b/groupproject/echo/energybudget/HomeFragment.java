@@ -53,6 +53,9 @@ public class HomeFragment extends Fragment {
         int minutes = cal.get(Calendar.MINUTE);
         double time = hours+minutes/60;
 
+        //FOR SIMULATION ONLY
+//        time = cal.get(Calendar.SECOND) * 24/60;
+
         // finding parametric t
         // t should change from 0 to 2π during the course of the day
         // 0  at sunrise, π at sunset
@@ -64,10 +67,10 @@ public class HomeFragment extends Fragment {
         double xDelta = majorAxis*Math.cos(t);
         double yDelta = -minorAxis*Math.sin(t);
 
-        mSun.animate().xBy((float)xDelta);
-        mSun.animate().yBy((float)yDelta);
-        mMoon.animate().xBy((float)-xDelta);
-        mMoon.animate().yBy((float)-yDelta);
+        mSun.animate().xBy((float)xDelta).setDuration(0);
+        mSun.animate().yBy((float)yDelta).setDuration(0);
+        mMoon.animate().xBy((float)-xDelta).setDuration(0);
+        mMoon.animate().yBy((float)-yDelta).setDuration(0);
 
     }
 
@@ -79,6 +82,10 @@ public class HomeFragment extends Fragment {
         int hours = cal.get(Calendar.HOUR_OF_DAY);
         int minutes = cal.get(Calendar.MINUTE);
         int time = 60*hours+minutes;
+
+        //SIMULATION ONLY
+//        time = cal.get(Calendar.SECOND) * 24;
+
         int skyColour;
         if (time < 310 || time > 1265) {
             skyColour = R.color.night;
@@ -190,6 +197,8 @@ public class HomeFragment extends Fragment {
                 int height = layout.getMeasuredHeight();
                 HomeFragment.this.rootWidth = width;
                 HomeFragment.this.rootHeight = height;
+
+                drawLandscape();
             }
         });
 
@@ -206,7 +215,7 @@ public class HomeFragment extends Fragment {
         mSheep = rootView.findViewById(R.id.Sheep);
         mFruitTree = rootView.findViewById(R.id.FruitTree);
 
-        drawLandscape();
+//        drawLandscape();
 
 
         // Inflate the layout for this fragment
