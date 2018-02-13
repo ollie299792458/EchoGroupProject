@@ -15,15 +15,16 @@ const assert = require('assert');
 
 // Connection URL
 const MONGO_URL = 'mongodb://localhost:27017';
-const MONGO_DB_NAME = 'cmdatabase';
+const MONGO_DB_NAME = 'Cmdatabase';
 
 var mongoDb = null;
 
 function connectMongo(callback) {
-  MongoClient(MONGO_URL, (err, client) => {
+  MongoClient.connect(MONGO_URL, (err, client) => {
     assert.equal(null, err);
     console.log("Connected successfully to mongo server");
 
+    console.log("client: ", client);
     mongoDb = client.db(MONGO_DB_NAME);
     // TODO might want to reconnect on failure
     db.on("close", () => { mongoDb = null; });
