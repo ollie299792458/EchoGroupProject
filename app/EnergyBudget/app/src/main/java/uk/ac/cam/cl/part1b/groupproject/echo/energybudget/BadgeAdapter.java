@@ -1,6 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.content.Context;
+import android.graphics.PorterDuff;
+import android.support.v4.content.ContextCompat;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,13 +10,27 @@ import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageView;
 
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class BadgeAdapter extends BaseAdapter {
     private Context mContext;
+    private Map<Integer,Boolean> badgeState;
 
     public BadgeAdapter(Context c) {
         mContext = c;
+        badgeState = new HashMap<>();
+        for(Integer icon : badgeIcons){
+            badgeState.put(icon, false);
+        }
     }
+
+    public void setBadgeState(Integer icon, Boolean value){
+        badgeState.put(icon, value);
+        notifyDataSetChanged();
+    }
+
 
     public int getCount() {
         return badgeIcons.length;
@@ -43,7 +59,14 @@ public class BadgeAdapter extends BaseAdapter {
         } else {
             imageView = (ImageView) convertView;
         }
-        imageView.setImageResource(badgeIcons[position]);
+        Integer icon = badgeIcons[position];
+        imageView.setImageResource(icon);
+        if(!badgeState.get(icon)){
+            imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), R.color.greyed_out),
+                    PorterDuff.Mode.SRC_ATOP);
+        } else {
+            imageView.clearColorFilter();
+        }
         return imageView;
     }
 
