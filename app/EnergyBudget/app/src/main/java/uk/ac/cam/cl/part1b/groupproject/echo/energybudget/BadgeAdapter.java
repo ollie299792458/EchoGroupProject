@@ -24,6 +24,13 @@ public class BadgeAdapter extends BaseAdapter {
         for(Integer icon : badgeIcons){
             badgeState.put(icon, false);
         }
+        calculateBadges();
+    }
+
+    //hardcoded for now
+    public void calculateBadges(){
+        setBadgeState(R.drawable.badge_fridge,true);
+        setBadgeState(R.drawable.badge_light, true);
     }
 
     public void setBadgeState(Integer icon, Boolean value){
