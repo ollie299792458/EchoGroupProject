@@ -133,6 +133,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     };
 
     private PieChart pieChart;
+    CustomListAdapter adapter;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -140,43 +141,9 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.devices_fragment, container, false);
         populateIconCategories();
-        final CustomListAdapter adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
+        adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
-
-        /*ImageButton imageButton = view.findViewById(R.id.imageButton);
-        imageButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int random = (int)(Math.random() * 6);
-                switch(random){
-                    case 0:
-                        currentCategory = kitchen;
-                        break;
-                    case 1:
-                        currentCategory = bathroom;
-                        break;
-                    case 2:
-                        currentCategory = entertainment;
-                        break;
-                    case 3:
-                        currentCategory = housekeeping;
-                        break;
-                    case 4:
-                        currentCategory = heating;
-                        break;
-                    case 5:
-                        currentCategory = light;
-                        break;
-                }
-                adapter.updateCurrentCategory();
-            }
-        });*/
-        //LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
-        //addImageView(linearLayout, R.drawable.kettle);
-        //addImageView(linearLayout, R.drawable.desk_lamp);
-        //addImageView(linearLayout, R.drawable.vacuum_cleaner);
-        //setAllIconColours(linearLayout);
 
         // Initialise pie chart
         pieChart = view.findViewById(R.id.pieChart);
@@ -196,12 +163,12 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
         // Fill pie chart with bogus data for now
         List<PieEntry> entries = new ArrayList<>();
-        entries.add(new PieEntry(27.3f, "Kitchen"));
-        entries.add(new PieEntry(8.32f, "Bathroom"));
-        entries.add(new PieEntry(32.12f, "Entertainment"));
-        entries.add(new PieEntry(8.56f, "Housekeeping"));
-        entries.add(new PieEntry(22.67f, "Heating"));
-        entries.add(new PieEntry(18.12f, "Light"));
+        entries.add(new PieEntry(27.3f, kitchen));
+        entries.add(new PieEntry(8.32f, bathroom));
+        entries.add(new PieEntry(32.12f, entertainment));
+        entries.add(new PieEntry(8.56f, housekeeping));
+        entries.add(new PieEntry(22.67f, heating));
+        entries.add(new PieEntry(18.12f, light));
 
         PieDataSet dataSet = new PieDataSet(entries, "");
         dataSet.setColors(ContextCompat.getColor(getContext(), R.color.kitchen_icon),
@@ -226,28 +193,29 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     public void onValueSelected(Entry e, Highlight h) {
         String label = ((PieEntry) e).getLabel();
         switch (label) {
-            case "Kitchen":
-                // Navigate to kitchen
+            case kitchen:
+                currentCategory = kitchen;
                 break;
-            case "Bathroom":
-                // Navigate to bathroom
+            case bathroom:
+                currentCategory = bathroom;
                 break;
-            case "Entertainment":
-                // Navigate to entertainment
+            case entertainment:
+                currentCategory = entertainment;
                 break;
-            case "Housekeeping":
-                // Navigate to housekeeping
+            case housekeeping:
+                currentCategory = housekeeping;
                 break;
-            case "Heating":
-                // Navigate to heating
+            case heating:
+                currentCategory = heating;
                 break;
-            case "Light":
-                // Navigate to light
+            case light:
+                currentCategory = light;
                 break;
             default:
                 Log.i(TAG, "The selected category is not recognised." +
                         "Check that the label names match with the case statement.");
         }
+        adapter.updateCurrentCategory();
     }
 
     @Override
