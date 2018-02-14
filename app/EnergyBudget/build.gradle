@@ -19,6 +19,9 @@ allprojects {
     repositories {
         google()
         jcenter()
+
+        // MPAndroidChart project level
+        maven { url "https://jitpack.io" }
     }
 }
 

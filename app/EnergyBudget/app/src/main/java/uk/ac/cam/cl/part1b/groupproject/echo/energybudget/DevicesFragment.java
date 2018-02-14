@@ -1,19 +1,41 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.RelativeLayout;
+
+import com.github.mikephil.charting.animation.Easing;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.Description;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.highlight.Highlight;
+import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static android.content.ContentValues.TAG;
 
 
-public class DevicesFragment extends Fragment {
+public class DevicesFragment extends Fragment implements OnChartValueSelectedListener{
+
     public static SparseArray<String> iconCategories;
     public static final String kitchen = "kitchen";
     public static final String bathroom = "bathroom";
@@ -110,6 +132,8 @@ public class DevicesFragment extends Fragment {
             R.drawable.light
     };
 
+    private PieChart pieChart;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -120,7 +144,7 @@ public class DevicesFragment extends Fragment {
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
 
-        ImageButton imageButton = view.findViewById(R.id.imageButton);
+        /*ImageButton imageButton = view.findViewById(R.id.imageButton);
         imageButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -147,14 +171,87 @@ public class DevicesFragment extends Fragment {
                 }
                 adapter.updateCurrentCategory();
             }
-        });
+        });*/
         //LinearLayout linearLayout = view.findViewById(R.id.devices_layout);
         //addImageView(linearLayout, R.drawable.kettle);
         //addImageView(linearLayout, R.drawable.desk_lamp);
         //addImageView(linearLayout, R.drawable.vacuum_cleaner);
         //setAllIconColours(linearLayout);
+
+        // Initialise pie chart
+        pieChart = view.findViewById(R.id.pieChart);
+
+        // Set pie chart options
+        pieChart.setDescription(null);
+        //pieChart.setEntryLabelColor(Color.BLACK);
+        pieChart.setEntryLabelTextSize(9);
+        //pieChart.setEntryLabelTypeface(Typeface.DEFAULT_BOLD);
+        pieChart.setRotationAngle(115.0f);
+        pieChart.setRotation(0.4f);
+        pieChart.setRotationEnabled(true);
+        pieChart.getLegend().setEnabled(false);
+        pieChart.setHoleRadius(50.0f);
+        pieChart.setCenterText("Here's how much energy your devices are using...");
+        pieChart.setCenterTextColor(Color.DKGRAY);
+
+        // Fill pie chart with bogus data for now
+        List<PieEntry> entries = new ArrayList<>();
+        entries.add(new PieEntry(27.3f, "Kitchen"));
+        entries.add(new PieEntry(8.32f, "Bathroom"));
+        entries.add(new PieEntry(32.12f, "Entertainment"));
+        entries.add(new PieEntry(8.56f, "Housekeeping"));
+        entries.add(new PieEntry(22.67f, "Heating"));
+        entries.add(new PieEntry(18.12f, "Light"));
+
+        PieDataSet dataSet = new PieDataSet(entries, "");
+        dataSet.setColors(ContextCompat.getColor(getContext(), R.color.kitchen_icon),
+                ContextCompat.getColor(getContext(), R.color.bathroom_icon),
+                ContextCompat.getColor(getContext(), R.color.entertainment_icon),
+                ContextCompat.getColor(getContext(), R.color.housekeeping_icon),
+                ContextCompat.getColor(getContext(), R.color.heating_icon),
+                ContextCompat.getColor(getContext(), R.color.light_icon));
+
+        PieData data = new PieData(dataSet);
+        pieChart.setData(data);
+
+        pieChart.setOnChartValueSelectedListener(this);
+
+        //pieChart.invalidate();
+        pieChart.animateX(1800, Easing.EasingOption.EaseInOutBounce);
+
         return view;
     }
+
+    @Override
+    public void onValueSelected(Entry e, Highlight h) {
+        String label = ((PieEntry) e).getLabel();
+        switch (label) {
+            case "Kitchen":
+                // Navigate to kitchen
+                break;
+            case "Bathroom":
+                // Navigate to bathroom
+                break;
+            case "Entertainment":
+                // Navigate to entertainment
+                break;
+            case "Housekeeping":
+                // Navigate to housekeeping
+                break;
+            case "Heating":
+                // Navigate to heating
+                break;
+            case "Light":
+                // Navigate to light
+                break;
+            default:
+                Log.i(TAG, "The selected category is not recognised." +
+                        "Check that the label names match with the case statement.");
+        }
+    }
+
+    @Override
+    public void onNothingSelected() {}
 
     public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon
