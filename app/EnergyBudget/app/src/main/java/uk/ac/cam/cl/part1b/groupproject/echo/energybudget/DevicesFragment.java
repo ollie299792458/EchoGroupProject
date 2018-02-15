@@ -184,7 +184,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         pieChart.setOnChartValueSelectedListener(this);
 
         //pieChart.invalidate();
-        pieChart.animateX(1800, Easing.EasingOption.EaseInOutBounce);
+        pieChart.animateX(1800, Easing.EasingOption.Linear);
 
         currentCategory = "";
         adapter.updateCurrentCategory();
@@ -222,7 +222,10 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     }
 
     @Override
-    public void onNothingSelected() {}
+    public void onNothingSelected() {
+        currentCategory = "";
+        adapter.updateCurrentCategory();
+    }
 
     public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon
