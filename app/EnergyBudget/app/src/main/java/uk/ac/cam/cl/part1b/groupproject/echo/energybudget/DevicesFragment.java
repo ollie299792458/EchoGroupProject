@@ -208,16 +208,16 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 pieChart.highlightValue(highlight);
                 break;
             case housekeeping:
-                Highlight housekeepingHighlight = new Highlight(3.0f, housekeepingEntry.getValue(), 0);
-                pieChart.highlightValue(housekeepingHighlight);
+                highlight = new Highlight(3.0f, housekeepingEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
                 break;
             case heating:
-                Highlight heatingHighlight = new Highlight(4.0f, heatingEntry.getValue(), 0);
-                pieChart.highlightValue(heatingHighlight);
+                highlight = new Highlight(4.0f, heatingEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
                 break;
             case light:
-                Highlight lightHighlight = new Highlight(5.0f, lightEntry.getValue(), 0);
-                pieChart.highlightValue(lightHighlight);
+                highlight = new Highlight(5.0f, lightEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
                 break;
             case "":
                 if (viewCount == 1){
