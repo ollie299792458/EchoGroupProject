@@ -13,6 +13,8 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFra
 
 public class MainActivity extends AppCompatActivity {
 
+    private Fragment homeFragement;
+
     private BottomNavigationView.OnNavigationItemSelectedListener mOnNavigationItemSelectedListener
             = new BottomNavigationView.OnNavigationItemSelectedListener() {
 
@@ -20,7 +22,7 @@ public class MainActivity extends AppCompatActivity {
         public boolean onNavigationItemSelected(@NonNull MenuItem item) {
             switch (item.getItemId()) {
                 case R.id.navigation_home:
-                    changeFragment(new HomeFragment());
+                    changeFragment(homeFragement);
                     return true;
                 case R.id.navigation_devices:
                     changeFragment(new DevicesFragment());
@@ -43,7 +45,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        getSupportFragmentManager().beginTransaction().add(R.id.fragment_container, new HomeFragment()).commit();
+        this.homeFragement = new HomeFragment();
+        getSupportFragmentManager().beginTransaction().add(R.id.fragment_container, homeFragement).commit();
 
         BottomNavigationView navigation = findViewById(R.id.navigation);
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);

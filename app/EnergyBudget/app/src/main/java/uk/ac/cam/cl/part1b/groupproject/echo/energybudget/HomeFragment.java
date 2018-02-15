@@ -36,6 +36,8 @@ public class HomeFragment extends Fragment {
     private ImageView mTree2;
     private ImageView mSheep;
     private ImageView mFruitTree;
+    private ImageView mMountain;
+    private ImageView mBigDipper;
 
     private double rootWidth;
     private double rootHeight;
@@ -89,6 +91,7 @@ public class HomeFragment extends Fragment {
         int skyColour;
         if (time < 310 || time > 1265) {
             skyColour = R.color.night;
+            mBigDipper.setVisibility(View.VISIBLE);
         }
         else if (time >= 310 && time < 355 || time <= 1265 && time >1220) {
             skyColour = R.color.astronomical_twilight;
@@ -118,6 +121,10 @@ public class HomeFragment extends Fragment {
     }
 
     private boolean hasUnlockedSheep() {
+        return true;
+    }
+
+    private boolean hasUnlockedMountain() {
         return true;
     }
 
@@ -173,6 +180,10 @@ public class HomeFragment extends Fragment {
             mSheep.setVisibility(View.GONE);
         }
 
+        if (!hasUnlockedMountain()) {
+            mMountain.setVisibility(View.GONE);
+        }
+
         performAnimations();
     }
 
@@ -214,7 +225,9 @@ public class HomeFragment extends Fragment {
         mTree2 = rootView.findViewById(R.id.Tree2);
         mSheep = rootView.findViewById(R.id.Sheep);
         mFruitTree = rootView.findViewById(R.id.FruitTree);
-
+        mMountain = rootView.findViewById(R.id.Mountain);
+        mBigDipper = rootView.findViewById(R.id.BigDipper);
+        mBigDipper.setVisibility(View.GONE);
 //        drawLandscape();
 
 
