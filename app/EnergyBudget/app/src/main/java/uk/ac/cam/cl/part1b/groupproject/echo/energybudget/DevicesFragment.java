@@ -186,6 +186,9 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         //pieChart.invalidate();
         pieChart.animateX(1800, Easing.EasingOption.EaseInOutBounce);
 
+        currentCategory = "";
+        adapter.updateCurrentCategory();
+
         return view;
     }
 
