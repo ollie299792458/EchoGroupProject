@@ -1,6 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 
+import android.os.Build;
+import android.support.annotation.RequiresApi;
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -8,7 +10,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class UserData {
     public static UserData user;
@@ -93,6 +102,7 @@ public class UserData {
         return usage;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     public void updateData(JSONObject json) throws JSONException {
         JSONArray data = json.getJSONArray("data");
         int dataLen = data.length();
@@ -134,5 +144,24 @@ public class UserData {
             HashMap<Integer, Double> totalMap = buildUsageMap(timestamps, totalPowers);
             this.totalUsage.computeIfAbsent(unit, k -> new HashMap<>()).putAll(totalMap);
         }
+    }
+
+    /* Returns the percentage change in energy usage since last week
+       Less than 0 if energy saved
+    */
+    public double percentageChange(int timeUnit) {
+        TimeUnit unit = timeUnitFromId.get(timeUnit);
+
+        HashMap<Integer, Double> times = totalUsage.get(unit);
+
+        if(times.size() > 1) {
+            TreeMap<Integer, Double> keys = new TreeMap<>(times);
+            int stamp = keys.lastKey();
+            double thisWeek = keys.get(stamp);
+            double lastWeek = keys.get(keys.lowerKey(stamp));
+
+            return ((thisWeek/lastWeek - 1)*100);
+        }
+        return 0.0;
     }
 }
