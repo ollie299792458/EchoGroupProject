@@ -97,10 +97,10 @@ public class HomeFragment extends Fragment {
             skyColour = R.color.astronomical_twilight;
         }
         else if (time >= 355 && time < 395 || time <= 1220 && time >1180) {
-            skyColour = R.color.astronomical_twilight;
+            skyColour = R.color.nautical_twilight;
         }
         else if (time >= 395 && time < 420 || time <= 1180 && time >1140) {
-            skyColour = R.color.nautical_twilight;
+            skyColour = R.color.civil_twilight;
         }
         else {
             skyColour = R.color.daylight;
