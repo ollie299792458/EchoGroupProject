@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 
+import java.util.Comparator;
 import java.util.List;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
@@ -56,40 +57,12 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     }
 
     //todo if done don't show done, if ignored don't show ignore
-    //todo add seperators
+    //todo add separators
     //todo shade done and ignored
     //todo pad tips
 
     public void sortDataSet() {
-        dataSet.sort((tip1, tip2) -> {
-            int less = 1;
-            int more = -1;
-            if (tip1.isDone() && !tip2.isDone()) {
-                return less;
-            }
-            if (!tip1.isDone() && tip2.isDone()) {
-                return more;
-            }
-            if (tip1.isIgnored() && !tip2.isIgnored()) {
-                return less;
-            }
-            if (!tip1.isIgnored() && tip2.isIgnored()) {
-                return more;
-            }
-            if (tip1.isDone() && tip2.isIgnored()) {
-                return less;
-            }
-            if (tip1.isIgnored() && tip2.isDone()) {
-                return more;
-            }
-            if (tip1.getImportance() > tip2.getImportance()) {
-                return more;
-            }
-            if (tip2.getImportance() > tip1.getImportance()) {
-                return less;
-            }
-            return tip1.getTitle().compareTo(tip2.getTitle());
-        });
+        dataSet.sort(Comparator.naturalOrder());
     }
 
     @NonNull
@@ -130,6 +103,14 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         viewHolder.tipDone.setOnClickListener(this);
         viewHolder.tipIgnored.setTag(position);
         viewHolder.tipDone.setTag(position);
+        viewHolder.tipDone.setEnabled(true);
+        viewHolder.tipIgnored.setEnabled(true);
+        if (tip.isDone()) {
+            viewHolder.tipDone.setEnabled(false);
+        }
+        if (tip.isIgnored()) {
+            viewHolder.tipIgnored.setEnabled(false);
+        }
         // Return the completed view to render on screen
         return convertView;
     }

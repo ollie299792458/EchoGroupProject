@@ -2,11 +2,13 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
 import android.support.annotation.NonNull;
 
+import java.util.Comparator;
+
 /**
  * Created by oliver on 13/02/18.
  */
 
-public class Tip implements Comparable{
+public class Tip implements Comparable<Tip>{
     private String title = "";
     private String description = "";
     private boolean ignored;
@@ -62,9 +64,9 @@ public class Tip implements Comparable{
     }
 
     @Override
-    public int compareTo(@NonNull Object o) {
+    public int compareTo(@NonNull Tip o) {
         Tip tip1 = this;
-        Tip tip2 = (Tip) o;
+        Tip tip2 = o;
         int less = 1;
         int more = -1;
         if (tip1.isDone() && !tip2.isDone()) {
