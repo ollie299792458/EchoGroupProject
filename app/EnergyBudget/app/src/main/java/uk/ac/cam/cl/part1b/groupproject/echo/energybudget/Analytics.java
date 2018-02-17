@@ -15,10 +15,12 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
-    private HashMap<Integer,Double> efficiencyBenchmark;
-    private HashMap<Integer,Double> usagePercentageIncreases;
+    private static HashMap<Integer,Double> efficiencyBenchmark;
+    private static HashMap<Integer,Double> usagePercentageIncreases;
 
     private static HashMap<Integer, UserData.TimeUnit> deviceUseTime = new HashMap<>();
+
+    private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
     static {
         deviceUseTime.put(5, UserData.TimeUnit.HOUR);
@@ -42,12 +44,13 @@ public class Analytics {
         deviceUseTime.put(43, UserData.TimeUnit.HOUR);
         deviceUseTime.put(44, UserData.TimeUnit.MONTH);
         deviceUseTime.put(304, UserData.TimeUnit.HALFHOUR);
-    }
 
-    // Average consumptions for efficiency comparisons
-    // WILL NEED TWEAKING
-    private double FridgeConsumption = 10;
-    private double FridgePercentageIncrease = 1.3;
+        for (int i : applianceIDs) {
+            //TODO: make this actual sensible amounts of data
+            efficiencyBenchmark.put(i,10.0);
+            usagePercentageIncreases.put(i,1.3);
+        }
+    }
 
     private boolean badge1Computed;
     private boolean badge1;
@@ -104,11 +107,12 @@ public class Analytics {
 //            }
 //            hourlyUsage = hourlyUsage/result.length;
 //            //compare with benchmark
-//            double applianceComparisonEfficiency = this.efficiencyBenchmarks.get(applianceTypeID);
+//            double applianceComparisonEfficiency = this.efficiencyBenchmarks.get(applianceTypeID)/hourlyUsage;
 //            // TODO: Put somewhere useful
 ////        });
     }
 
+    //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
         //TODO:MAke this compatable
 //        appDataCache.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
