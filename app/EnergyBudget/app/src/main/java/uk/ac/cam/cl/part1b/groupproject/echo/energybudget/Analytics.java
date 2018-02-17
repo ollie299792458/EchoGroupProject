@@ -149,8 +149,6 @@ public class Analytics {
         return 0.0;
     }
 
-
-
     public int getNumUsage(int applianceID, int timeframe) {
         return 0;
     }
