@@ -15,7 +15,7 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 public class TipsFragment extends Fragment {
     private List<Tip> tips;
     private ListView listView;
-    private CustomListAdapterTip listAdapterTip;
+    private CustomListAdapterTip listAdapter;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -28,20 +28,27 @@ public class TipsFragment extends Fragment {
         //todo initialise database
         tips = new ArrayList<>();
 
-        tips.add(new Tip("First tip","Hello world",true,true, 1));
+        listAdapter = new CustomListAdapterTip(tips, getContext());
+
+        listView.setAdapter(listAdapter);
 
         return view;
     }
 
     @Override
     public void onStart() {
-        //todo populate listview - order list
+        tips.add(new Tip("First tip","Hello world",true,true, 1));
+        tips.add(new Tip("Second tip", "Henry sucks", true, true, 1));
+
+        listAdapter.notifyDataSetChanged();
+        
+        //todo populate listview from database - order list
         super.onStart();
     }
 
     @Override
     public void onStop() {
-        //todo writeback listview
+        //todo write back listview
         super.onStop();
     }
 }

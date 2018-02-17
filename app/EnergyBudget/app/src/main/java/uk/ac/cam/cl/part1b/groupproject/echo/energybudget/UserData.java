@@ -1,8 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
-
 import android.os.Build;
 import android.support.annotation.RequiresApi;
+
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -10,21 +10,64 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Collection;
-import java.util.Collections;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.function.Consumer;
+
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 public class UserData {
-    public static UserData user;
-
     private static String TAG = "UserData";
-    public enum TimeUnit { SEC, MIN, HALFHOUR, HOUR, DAY, MONTH, YEAR }
+    // Global access to the main user data
+    private static UserData user = null;
+
+    public static final String CUSTOMER = "0055_UK00000008";
+
+    /**
+     * Returns the user is it exists or null otherwise
+     * @return
+     */
+    public static UserData getUserSync() {
+        return user;
+    }
+
+    public static void getUser(Consumer<UserData> callback) {
+        if (user == null) {
+            ApiRequestTask task = new ApiRequestTask(userObj -> {
+                try {
+                    user = new UserData(userObj);
+                    callback.accept(user);
+                    user.populateUsageData();
+                } catch (JSONException e) {
+                    Log.w(TAG, "Failed to parse user data.");
+                }
+            }, e -> {
+                Log.w(TAG, "Failed to parse user data.");
+            });
+
+            String queryString = String.format(Locale.US,
+                    "https://api.energybudget.co.uk/get_customer?" +
+                            "customer=%s", CUSTOMER);
+            // TODO: remove hardcoded bits
+            try {
+                URL url = new URL(queryString);
+                task.execute(url);
+            } catch (MalformedURLException e) {
+                Log.w(TAG, e.getMessage());
+                e.printStackTrace();
+            }
+            return;
+        }
+        callback.accept(user);
+    }
+
+    public enum TimeUnit { SEC, MIN, HALFHOUR, HOUR, DAY, WEEK, MONTH, YEAR }
+
     public static final SparseArray<TimeUnit> timeUnitFromId;
+    public static final HashMap<TimeUnit, Integer> timeUnitToSec;
+
     static {
         timeUnitFromId = new SparseArray<>();
         timeUnitFromId.put(10, TimeUnit.SEC);
@@ -32,8 +75,19 @@ public class UserData {
         timeUnitFromId.put(25, TimeUnit.HALFHOUR);
         timeUnitFromId.put(30, TimeUnit.HOUR);
         timeUnitFromId.put(40, TimeUnit.DAY);
+        timeUnitFromId.put(45, TimeUnit.WEEK); // Not in database but we might need it
         timeUnitFromId.put(50, TimeUnit.MONTH);
         timeUnitFromId.put(60, TimeUnit.YEAR);
+
+        timeUnitToSec = new HashMap<>();
+        timeUnitToSec.put(TimeUnit.SEC, 1);
+        timeUnitToSec.put(TimeUnit.MIN, 60);
+        timeUnitToSec.put(TimeUnit.HALFHOUR, timeUnitToSec.get(TimeUnit.MIN) * 30);
+        timeUnitToSec.put(TimeUnit.HOUR, timeUnitToSec.get(TimeUnit.MIN) * 60);
+        timeUnitToSec.put(TimeUnit.DAY, timeUnitToSec.get(TimeUnit.HOUR) * 24);
+        timeUnitToSec.put(TimeUnit.WEEK, timeUnitToSec.get(TimeUnit.DAY) * 7);
+        timeUnitToSec.put(TimeUnit.MONTH, timeUnitToSec.get(TimeUnit.DAY) * 31); // round up
+        timeUnitToSec.put(TimeUnit.YEAR, timeUnitToSec.get(TimeUnit.DAY) * 366); // round up
     }
 
     public String customerId;
@@ -59,8 +113,62 @@ public class UserData {
             ApplianceData appliance = new ApplianceData(meter);
             appliances.put(appliance.getId(), appliance);
         }
+
+        for (TimeUnit t : TimeUnit.values()) {
+            totalUsage.put(t, new HashMap<>());
+        }
     }
 
+    /**
+     * Will query populate the data we are most likely to use
+     */
+    public void populateUsageData() {
+        cacheRecentUsage(TimeUnit.MIN, 120);
+        cacheRecentUsage(TimeUnit.HOUR, 48);
+        cacheRecentUsage(TimeUnit.DAY, 60);
+        cacheRecentUsage(TimeUnit.MONTH, 12);
+        cacheRecentUsage(TimeUnit.YEAR, 2);
+    }
+
+    /**
+     * Will query for a range of time units, ending now
+     * TODO: will ignore WEEKLY. implement if needed
+     * @param unit TimeUnit for which to pull data.
+     * @param numUnits how many units back to fetch(note API limitations)
+     */
+    private void cacheRecentUsage(TimeUnit unit, int numUnits) {
+        cacheUsageRange(unit, (int) (System.currentTimeMillis() / 1000), numUnits);
+    }
+
+    private void cacheUsageRange(TimeUnit unit, int endTime, int numUnits) {
+        if (unit == TimeUnit.WEEK) return;
+
+        int timeUnitId = timeUnitFromId.keyAt(timeUnitFromId.indexOfValue(unit));
+
+        int unitSecs = timeUnitToSec.get(unit);
+
+        int sts = endTime - (unitSecs * numUnits);
+        int ets = endTime + 1;
+
+        String queryString = String.format(Locale.US,
+                "https://api.energybudget.co.uk/observed_data?" +
+                        "customer=%s&sts=%d&ets=%d&time_units=%d", CUSTOMER, sts, ets, timeUnitId);
+
+        try {
+            URL url = new URL(queryString);
+            ApiRequestTask task = new ApiRequestTask(dataObj -> {
+                try {
+                    updateData(dataObj);
+                } catch (JSONException e) {
+                    Log.w(TAG, "Invalid Json received.");
+                    Log.w(TAG, e.getMessage());
+                }
+            }, e -> {});
+            task.execute(url);
+        } catch (MalformedURLException e) {
+            e.printStackTrace();
+        }
+    }
     /**
      * @param applianceID
      * @return the ApplianceData, or null if id is invalid
@@ -81,7 +189,6 @@ public class UserData {
         return result;
     }
 
-    // I hate Java, btw
     private double[] convertJsonDoubleArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -144,9 +251,17 @@ public class UserData {
 
             double[] totalPowers = convertJsonDoubleArray(datum.getJSONArray("root_powers"));
             HashMap<Integer, Double> totalMap = buildUsageMap(timestamps, totalPowers);
-            this.totalUsage.computeIfAbsent(unit, k -> new HashMap<>()).putAll(totalMap);
+
+            this.totalUsage.get(unit).putAll(totalMap);
         }
     }
+
+//    public void getUsageRange(TimeUnit timeUnit, int endTime, int numUnits, Consumer<double[]> callback) {
+//        boolean isCached = true;
+//
+//        int startTime = endTime - numUnits *
+//        for (int t = endTime - numUnits * )
+//    }
 
     public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
         return null;
