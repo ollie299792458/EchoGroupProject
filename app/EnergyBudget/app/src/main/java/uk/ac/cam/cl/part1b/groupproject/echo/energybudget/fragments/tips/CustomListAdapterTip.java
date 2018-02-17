@@ -73,7 +73,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     @Override
     public void notifyDataSetChanged() {
         sortDataSet();
-        super();
+        super.notifyDataSetChanged();
     }
 
 
