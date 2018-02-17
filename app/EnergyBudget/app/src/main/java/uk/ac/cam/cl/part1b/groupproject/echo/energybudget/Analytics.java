@@ -63,7 +63,7 @@ public class Analytics {
         Map<Integer,Double> fridgeUsageHour = fridgeData.getData().get(UserData.TimeUnit.HOUR);
 
         // Check if usage in the last week has been higher than usual
-        userData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
             double oldUsage = 0;
             double newUsage = 0;
             for (int i=0; i<28; i++) {
@@ -78,14 +78,14 @@ public class Analytics {
             newUsage = newUsage/7;
 
             //check if there has been a significant increase
-            if (newUsage > FridgePercentageIncrease) {
+            if (newUsage/oldUsage > FridgePercentageIncrease) {
                 //TODO: make a new tip
             }
         });
 
         // Check efficiency
         // find average from last 2 hours
-        userData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
             double hourlyUsage = 0;
             for (int i: result) {
                 hourlyUsage += i;
