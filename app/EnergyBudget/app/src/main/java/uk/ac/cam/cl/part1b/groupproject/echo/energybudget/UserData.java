@@ -69,6 +69,8 @@ public class UserData {
         return appliances.get(applianceID);
     }
 
+    public HashMap<TimeUnit, HashMap<Integer, Double>> getTotalUsage() { return totalUsage; }
+
     private int[] convertJsonIntArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -146,22 +148,7 @@ public class UserData {
         }
     }
 
-    /* Returns the percentage change in energy usage since last week
-       Less than 0 if energy saved
-    */
-    public double percentageChange(int timeUnit) {
-        TimeUnit unit = timeUnitFromId.get(timeUnit);
-
-        HashMap<Integer, Double> times = totalUsage.get(unit);
-
-        if(times.size() > 1) {
-            TreeMap<Integer, Double> keys = new TreeMap<>(times);
-            int stamp = keys.lastKey();
-            double thisWeek = keys.get(stamp);
-            double lastWeek = keys.get(keys.lowerKey(stamp));
-
-            return ((thisWeek/lastWeek - 1)*100);
-        }
-        return 0.0;
+    public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
+        return null;
     }
 }

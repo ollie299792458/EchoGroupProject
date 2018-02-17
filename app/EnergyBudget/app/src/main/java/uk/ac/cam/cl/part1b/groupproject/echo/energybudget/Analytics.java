@@ -1,5 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import java.util.HashMap;
+import java.util.TreeMap;
+
 /**
  * Created by henrymattinson on 17/02/2018.
  */
@@ -32,10 +35,33 @@ public class Analytics {
 
     /* Tips checks */
 
+
+
     public void checkAppliance(int applianceTypeID) {
         if (applianceTypeID == 1010101010) {
             checkFridge();
         }
     }
+
+    /* Returns the percentage change in energy usage since last week
+    Less than 0 if energy saved
+    */
+    public double percentageChangeTotal(int timeUnit) {
+        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+
+        HashMap<Integer, Double> times = userData.getTotalUsage().get(unit);
+
+        if(times.size() > 1) {
+            TreeMap<Integer, Double> keys = new TreeMap<>(times);
+            int stamp = keys.lastKey();
+            double thisWeek = keys.get(stamp);
+            double lastWeek = keys.get(keys.lowerKey(stamp));
+
+            return ((thisWeek/lastWeek - 1)*100);
+        }
+        return 0.0;
+    }
+
+    public double percentageChangeAppliance()
 
 }
