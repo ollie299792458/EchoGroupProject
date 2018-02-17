@@ -29,6 +29,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
 
     private final Activity context;
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
+    private int clickedItemIndex = -1;
     private String displayedCategory = "";
     private Map<Integer,String> iconNames;
     private List<Integer> iconList;
@@ -75,7 +76,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     }
 
     @NonNull
-    public View getView(int position,View view, @NonNull ViewGroup parent) {
+    public View getView(int position, View view, @NonNull ViewGroup parent) {
         updateCurrentCategory();
         for(Integer hiddenIndex : hiddenPositions) {
             if(hiddenIndex <= position) {
@@ -115,14 +116,19 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         LineData lineData = new LineData(dataSet);
         lineChart.setData(lineData);
 
+        if (position == clickedItemIndex) {
+            lineChart.setVisibility(View.VISIBLE);
+            lineChart.animateX(800);
+        }
+
         //TODO:this should display usage or something later
         extra.setText(R.string.title_devices);
         notifyDataSetChanged();
         return rowView;
     }
 
-    public void showLineChart() {
-        LineChart lineChart = getContext().getView().findViewById(R.id.lineChart);
-
+    public void setVisibleChartIndex(int i) {
+        clickedItemIndex = i;
+        notifyDataSetChanged();
     }
 }

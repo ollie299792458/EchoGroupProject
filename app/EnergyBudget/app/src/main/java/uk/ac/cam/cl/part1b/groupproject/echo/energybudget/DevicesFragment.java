@@ -149,7 +149,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                // adapter.insert(, i);
+                adapter.setVisibleChartIndex(i);
             }
         });
 
