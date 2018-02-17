@@ -5,10 +5,8 @@ import android.support.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.Animation;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.util.List;
@@ -57,6 +55,38 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         }
     }
 
+    public void sortDataSet() {
+        dataSet.sort((tip1, tip2) -> {
+            int less = 1;
+            int more = -1;
+            if (tip1.isDone() && !tip2.isDone()) {
+                return less;
+            }
+            if (!tip1.isDone() && tip2.isDone()) {
+                return more;
+            }
+            if (tip1.isIgnored() && !tip2.isIgnored()) {
+                return less;
+            }
+            if (!tip1.isIgnored() && tip2.isIgnored()) {
+                return more;
+            }
+            if (tip1.isDone() && tip2.isIgnored()) {
+                return less;
+            }
+            if (tip1.isIgnored() && tip2.isDone()) {
+                return more;
+            }
+            if (tip1.getImportance() > tip2.getImportance()) {
+                return more;
+            }
+            if (tip2.getImportance() > tip1.getImportance()) {
+                return less;
+            }
+            return tip1.getTitle().compareTo(tip2.getTitle());
+        });
+    }
+
     @NonNull
     @Override
     public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -66,7 +96,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         ViewHolder viewHolder; // view lookup cache stored in tag
 
         //sort dataset
-
+        sortDataSet();
 
         if (convertView == null) {
 

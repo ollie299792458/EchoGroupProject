@@ -38,10 +38,11 @@ public class TipsFragment extends Fragment {
     @Override
     public void onStart() {
         tips.add(new Tip("First tip","Hello world",true,true, 1));
-        tips.add(new Tip("Second tip", "Henry sucks", true, true, 1));
+        tips.add(new Tip("Second tip", "Henry sucks", false, false, 5));
 
+        listAdapter.sortDataSet();
         listAdapter.notifyDataSetChanged();
-        
+
         //todo populate listview from database - order list
         super.onStart();
     }
