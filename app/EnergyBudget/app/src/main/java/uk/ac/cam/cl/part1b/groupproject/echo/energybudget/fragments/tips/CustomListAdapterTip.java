@@ -16,6 +16,8 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 /**
  * Created by oliver on 13/02/18.
+ *
+ * Standard custom list adapter for java
  */
 
 public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnClickListener{
@@ -61,9 +63,19 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     //todo shade done and ignored
     //todo pad tips
 
-    public void sortDataSet() {
+    /**
+     * Sort data according Tip.compareTo()
+     */
+    private void sortDataSet() {
         dataSet.sort(Comparator.naturalOrder());
     }
+
+    @Override
+    public void notifyDataSetChanged() {
+        sortDataSet();
+        super();
+    }
+
 
     @NonNull
     @Override
@@ -91,7 +103,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
             viewHolder = (ViewHolder) convertView.getTag();
         }
 
-        //todo maybe
+        //TODO maybe add animation
         /*
         Animation animation = AnimationUtils.loadAnimation(mContext, (position > lastPosition) ? R.anim.up_from_bottom : R.anim.down_from_top);
         result.startAnimation(animation);

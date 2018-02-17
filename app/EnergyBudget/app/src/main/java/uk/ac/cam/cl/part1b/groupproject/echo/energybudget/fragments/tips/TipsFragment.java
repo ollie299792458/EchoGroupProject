@@ -23,6 +23,7 @@ public class TipsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.tips_fragment, container, false);
 
+        //initialise objects
         listView = view.findViewById(R.id.tips_listview);
 
         //todo initialise database
@@ -40,7 +41,6 @@ public class TipsFragment extends Fragment {
         tips.add(new Tip("First tip","Hello world",true,false, 5));
         tips.add(new Tip("Second tip", "Henry sucks", false, false, 1));
 
-        listAdapter.sortDataSet();
         listAdapter.notifyDataSetChanged();
 
         //todo populate listview from database - order list

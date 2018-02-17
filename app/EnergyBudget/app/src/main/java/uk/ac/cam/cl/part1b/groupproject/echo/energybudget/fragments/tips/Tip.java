@@ -6,8 +6,9 @@ import java.util.Comparator;
 
 /**
  * Created by oliver on 13/02/18.
+ *
+ * Basic data class for tips to be displayed, to complement the database
  */
-
 public class Tip implements Comparable<Tip>{
     private String title = "";
     private String description = "";
@@ -63,6 +64,17 @@ public class Tip implements Comparable<Tip>{
         this.importance = importance;
     }
 
+    /**
+     * Imposes an order on lists
+     * Not Done or Ignored
+     * Done
+     * Ignored
+     *
+     * Ties are broken by importance (higher at top), followed by title (alphabetically first at top)
+     *
+     * @param o tip to compare to
+     * @return
+     */
     @Override
     public int compareTo(@NonNull Tip o) {
         Tip tip1 = this;
