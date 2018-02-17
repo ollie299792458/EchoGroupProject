@@ -1,5 +1,10 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.OptionalDouble;
+
 /**
  * Created by henrymattinson on 17/02/2018.
  */
@@ -7,6 +12,10 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 public class Analytics {
 
     public UserData userData;
+
+    // Average consumptions for efficiency comparisons
+    // WILL NEED TWEAKING
+    private double FridgeConsumption = 10;
 
     private boolean badge1Computed;
     private boolean badge1;
@@ -32,10 +41,51 @@ public class Analytics {
 
     /* Tips checks */
 
+    //For each appliance carry out the following calculations as appropriate
+    // compare to average
+    // usage frequency
+    // compare to past usage
+    // energy per use
+
     public void checkAppliance(int applianceTypeID) {
         if (applianceTypeID == 1010101010) {
-            checkFridge();
+            //make vlad get data
+            // checkFridge() as callback using lazy version
         }
+    }
+
+    //returns the efficiency compared to a recommended baseline
+    private double checkFridge() {
+        ApplianceData fridgeData = userData.getAppliance(1010101010);
+        // Get last 2 days of data in one hour slices
+        Map<Integer,Double> fridgeUsageHour = fridgeData.getData().get(UserData.TimeUnit.HOUR);
+
+        // Check if usage in the last week has been higher than usual
+        userData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+            double oldUsage = 0;
+            double newUsage = 0;
+            for (int i=0; i<28; i++) {
+                if (i<21) {
+                    oldUsage += result[i];
+                }
+                else {
+                    newUsage += result[i];
+                }
+            }
+            oldUsage = oldUsage/21;
+            newUsage = newUsage/7;
+        });
+
+
+        // Check efficiency
+        // find average from last 2 hours
+        OptionalDouble averageHourlyUsageOpt = fridgeUsageHour.values().stream().mapToDouble(a -> a).average();
+        if (averageHourlyUsageOpt.isPresent()) {
+            double averageHourlyUsage = averageHourlyUsageOpt.getAsDouble();
+            // return as a percentage of the benchmark efficiency
+            return FridgeConsumption/averageHourlyUsage;
+        }
+        return 0;
     }
 
 }

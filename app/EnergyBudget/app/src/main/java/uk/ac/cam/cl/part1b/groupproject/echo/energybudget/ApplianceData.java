@@ -80,4 +80,6 @@ public class ApplianceData {
     public String getMac() {
         return mac;
     }
+
+    public  Map<UserData.TimeUnit, Map<Integer, Double>> getData() { return this.data; }
 }
