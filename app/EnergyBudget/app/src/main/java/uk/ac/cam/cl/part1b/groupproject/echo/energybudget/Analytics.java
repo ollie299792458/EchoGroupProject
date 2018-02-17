@@ -63,7 +63,7 @@ public class Analytics {
 
         // Check if usage in the last week has been higher than usual
         //TODO:MAke this compatable
-//        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+//        fridgeData.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
 //            double oldUsage = 0;
 //            double newUsage = 0;
 //            for (int i=0; i<28; i++) {
@@ -86,7 +86,7 @@ public class Analytics {
         // Check efficiency
         // find average from last 2 hours
         //TODO: Make this actually compatable
-//        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+//        fridgeData.getRecentUsage(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
 //            double hourlyUsage = 0;
 //            for (int i: result) {
 //                hourlyUsage += i;
@@ -101,15 +101,17 @@ public class Analytics {
     Less than 0 if energy saved
     */
     public double percentageChangeTotal(int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
-        //Use Vlad's data call
-        return(percentageChange(userData.getTotalUsage().get(unit)));
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
+        // TODO: Use Vlad's data call
+//        return(percentageChange(userData.getTotalUsage().get(unit)));
+        return 0.0;
     }
 
     public double percentageChangeAppliance(int applianceID, int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
-        //Use Vlad's data call
-        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
+        // TODO: Use Vlad's data call
+//        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+        return 0.0;
     }
 
     private double percentageChange(Map<Integer, Double> times) {
