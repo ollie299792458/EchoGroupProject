@@ -79,9 +79,9 @@ public class Analytics {
     /* Tips checks */
 
     //For each appliance carry out the following calculations as appropriate
-    // compare to average
+    // compare to benchmark for efficiency √
     // usage frequency
-    // compare to past usage
+    // compare to past usage √
     // energy per use
 
     public void checkAppliance(int applianceTypeID) {
@@ -127,8 +127,8 @@ public class Analytics {
 //                    newUsage += result[i];
 //                }
 //            }
-//            oldUsage = oldUsage/21;
-//            newUsage = newUsage/7;
+//            oldUsage = oldUsage/3;
+//            newUsage = newUsage;
 //
 //            //check if there has been a significant increase
 //            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
