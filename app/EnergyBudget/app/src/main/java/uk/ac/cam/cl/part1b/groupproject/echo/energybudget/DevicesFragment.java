@@ -44,6 +44,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     public static final String heating = "heating";
     public static final String light = "light";
     public static String currentCategory = "";
+    public int viewCount;
 
     ListView listView;
     String[] deviceNames ={
@@ -163,12 +164,19 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
         // Fill pie chart with bogus data for now
         List<PieEntry> entries = new ArrayList<>();
-        entries.add(new PieEntry(27.3f, kitchen));
-        entries.add(new PieEntry(8.32f, bathroom));
-        entries.add(new PieEntry(32.12f, entertainment));
-        entries.add(new PieEntry(8.56f, housekeeping));
-        entries.add(new PieEntry(22.67f, heating));
-        entries.add(new PieEntry(18.12f, light));
+        PieEntry kitchenEntry = new PieEntry(27.3f, kitchen);
+        PieEntry bathroomEntry = new PieEntry(8.32f, bathroom);
+        PieEntry entertainmentEntry = new PieEntry(32.12f, entertainment);
+        PieEntry housekeepingEntry = new PieEntry(8.56f, housekeeping);
+        PieEntry heatingEntry = new PieEntry(22.67f, heating);
+        PieEntry lightEntry = new PieEntry(18.12f, light);
+
+        entries.add(kitchenEntry);
+        entries.add(bathroomEntry);
+        entries.add(entertainmentEntry);
+        entries.add(housekeepingEntry);
+        entries.add(heatingEntry);
+        entries.add(lightEntry);
 
         PieDataSet dataSet = new PieDataSet(entries, "");
         dataSet.setColors(ContextCompat.getColor(getContext(), R.color.kitchen_icon),
@@ -184,10 +192,40 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         pieChart.setOnChartValueSelectedListener(this);
 
         //pieChart.invalidate();
-        pieChart.animateX(1800, Easing.EasingOption.EaseInOutBounce);
 
-        currentCategory = "";
-        adapter.updateCurrentCategory();
+        Highlight highlight;
+        switch(currentCategory){
+            case kitchen:
+                highlight = new Highlight(0.0f, kitchenEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case bathroom:
+                highlight = new Highlight(1.0f, bathroomEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case entertainment:
+                highlight = new Highlight(2.0f, entertainmentEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case housekeeping:
+                highlight = new Highlight(3.0f, housekeepingEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case heating:
+                highlight = new Highlight(4.0f, heatingEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case light:
+                highlight = new Highlight(5.0f, lightEntry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+            case "":
+                if (viewCount == 1){
+                    pieChart.animateX(1800, Easing.EasingOption.Linear);
+                }
+                break;
+        }
+
 
         return view;
     }
@@ -222,7 +260,10 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     }
 
     @Override
-    public void onNothingSelected() {}
+    public void onNothingSelected() {
+        currentCategory = "";
+        adapter.updateCurrentCategory();
+    }
 
     public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon

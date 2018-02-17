@@ -2,6 +2,10 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 
 import android.os.AsyncTask;
+
+import android.os.Build;
+import android.support.annotation.RequiresApi;
+
 import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -17,6 +21,15 @@ import java.sql.Time;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.function.Consumer;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class UserData {
     private static String TAG = "UserData";
@@ -166,6 +179,8 @@ public class UserData {
         return appliances.get(applianceID);
     }
 
+    public HashMap<TimeUnit, HashMap<Integer, Double>> getTotalUsage() { return totalUsage; }
+
     private int[] convertJsonIntArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -198,6 +213,7 @@ public class UserData {
         return usage;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     public void updateData(JSONObject json) throws JSONException {
         JSONArray data = json.getJSONArray("data");
         int dataLen = data.length();
@@ -240,5 +256,9 @@ public class UserData {
 
             this.totalUsage.get(unit).putAll(totalMap);
         }
+    }
+
+    public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
+        return null;
     }
 }

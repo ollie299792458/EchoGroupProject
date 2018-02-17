@@ -15,6 +15,12 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFra
 public class MainActivity extends AppCompatActivity {
     public static final String TAG = "MainActivity";
 
+    private HomeFragment homeFragment;
+    private DevicesFragment devicesFragment;
+    private UsageFragment usageFragment;
+    private BadgesFragment badgesFragment;
+    private TipsFragment tipsFragment;
+
     private BottomNavigationView.OnNavigationItemSelectedListener mOnNavigationItemSelectedListener
             = new BottomNavigationView.OnNavigationItemSelectedListener() {
 
@@ -22,19 +28,33 @@ public class MainActivity extends AppCompatActivity {
         public boolean onNavigationItemSelected(@NonNull MenuItem item) {
             switch (item.getItemId()) {
                 case R.id.navigation_home:
-                    changeFragment(new HomeFragment());
+                    changeFragment(homeFragment);
                     return true;
                 case R.id.navigation_devices:
-                    changeFragment(new DevicesFragment());
+                    if (devicesFragment == null){
+                        devicesFragment = new DevicesFragment();
+                        devicesFragment.viewCount = 0;
+                    }
+                    devicesFragment.viewCount++;
+                    changeFragment(devicesFragment);
                     return true;
                 case R.id.navigation_usage:
-                    changeFragment(new UsageFragment());
+                    if (usageFragment == null){
+                        usageFragment = new UsageFragment();
+                    }
+                    changeFragment(usageFragment);
                     return true;
                 case R.id.navigation_badges:
-                    changeFragment(new BadgesFragment());
+                    if (badgesFragment == null){
+                        badgesFragment = new BadgesFragment();
+                    }
+                    changeFragment(badgesFragment);
                     return true;
                 case R.id.navigation_tips:
-                    changeFragment(new TipsFragment());
+                    if (tipsFragment == null){
+                        tipsFragment = new TipsFragment();
+                    }
+                    changeFragment(tipsFragment);
                     return true;
             }
             return false;
@@ -45,7 +65,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        getSupportFragmentManager().beginTransaction().add(R.id.fragment_container, new HomeFragment()).commit();
+        this.homeFragment = new HomeFragment();
+        getSupportFragmentManager().beginTransaction().add(R.id.fragment_container, homeFragment).commit();
 
         BottomNavigationView navigation = findViewById(R.id.navigation);
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);

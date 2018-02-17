@@ -1,0 +1,126 @@
+package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Created by henrymattinson on 17/02/2018.
+ */
+
+public class Analytics {
+
+    public UserData userData;
+
+    // Average consumptions for efficiency comparisons
+    // WILL NEED TWEAKING
+    private double FridgeConsumption = 10;
+    private double FridgePercentageIncrease = 1.3;
+
+    private boolean badge1Computed;
+    private boolean badge1;
+
+    public Analytics(UserData userData) {
+        this.userData = userData;
+        this.badge1Computed = false;
+    }
+
+    /* Badges checks
+    * Badges class calls the check badge function for each badge */
+
+    public boolean checkBadge1() {
+        if (this.badge1Computed) {
+            return this.badge1;
+        }
+        // Calculate Badge1
+
+        this.badge1 = true;
+        this.badge1Computed = true;
+        return this.badge1;
+    }
+
+    /* Tips checks */
+
+    //For each appliance carry out the following calculations as appropriate
+    // compare to average
+    // usage frequency
+    // compare to past usage
+    // energy per use
+
+    public void checkAppliance(int applianceTypeID) {
+        if (applianceTypeID == 24) {
+            checkFridge();
+        }
+    }
+
+    //returns the efficiency compared to a recommended baseline
+    private double checkFridge() {
+        ApplianceData fridgeData = userData.getAppliance(24);
+
+        // Check if usage in the last week has been higher than usual
+        //TODO:MAke this compatable
+//        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+//            double oldUsage = 0;
+//            double newUsage = 0;
+//            for (int i=0; i<28; i++) {
+//                if (i<21) {
+//                    oldUsage += result[i];
+//                }
+//                else {
+//                    newUsage += result[i];
+//                }
+//            }
+//            oldUsage = oldUsage/21;
+//            newUsage = newUsage/7;
+//
+//            //check if there has been a significant increase
+//            if (newUsage/oldUsage > FridgePercentageIncrease) {
+//                //TODO: make a new tip
+//            }
+//        });
+
+        // Check efficiency
+        // find average from last 2 hours
+        //TODO: Make this actually compatable
+//        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+//            double hourlyUsage = 0;
+//            for (int i: result) {
+//                hourlyUsage += i;
+//            }
+//            hourlyUsage/result.length;
+//            return FridgeConsumption/hourlyUsage;
+//        });
+        return 0;
+    }
+
+    /* Returns the percentage change in energy usage since last week
+    Less than 0 if energy saved
+    */
+    public double percentageChangeTotal(int timeUnit) {
+        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getTotalUsage().get(unit)));
+    }
+
+    public double percentageChangeAppliance(int applianceID, int timeUnit) {
+        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+    }
+
+    private double percentageChange(Map<Integer, Double> times) {
+        if(times.size() > 1) {
+            TreeMap<Integer, Double> keys = new TreeMap<>(times);
+            int stamp = keys.lastKey();
+            double thisWeek = keys.get(stamp);
+            double lastWeek = keys.get(keys.lowerKey(stamp));
+
+            return ((thisWeek/lastWeek - 1)*100);
+        }
+        return 0.0;
+    }
+}

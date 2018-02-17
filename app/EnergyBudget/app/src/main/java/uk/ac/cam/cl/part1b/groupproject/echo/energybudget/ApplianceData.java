@@ -20,7 +20,10 @@ public class ApplianceData {
     private String modelNumber; // Also probably empty
     private String mac; // sensor mac
 
+    //For each time unit put timestamp and average usage
     private Map<UserData.TimeUnit, Map<Integer, Double>> data = new HashMap<>();
+    //
+    private Map<UserData.TimeUnit, Map<Integer, Integer>> usageCount = new HashMap<>();
 
     /**
      * @param json Customer Metadata meter json
@@ -47,6 +50,10 @@ public class ApplianceData {
 
     public void updateData(UserData.TimeUnit timeUnit, HashMap<Integer, Double> usage) {
         data.get(timeUnit).putAll(usage);
+    }
+
+    public void updateUsageCount() {
+        //To fill
     }
 
     public int getId() {
@@ -84,4 +91,8 @@ public class ApplianceData {
     public String getMac() {
         return mac;
     }
+
+    public Map<UserData.TimeUnit, Map<Integer, Integer>> getUsageCount() { return this.usageCount; }
+
+    public  Map<UserData.TimeUnit, Map<Integer, Double>> getData() { return this.data; }
 }

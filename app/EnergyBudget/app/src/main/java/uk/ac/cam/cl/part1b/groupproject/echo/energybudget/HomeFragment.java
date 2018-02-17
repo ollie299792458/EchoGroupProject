@@ -36,6 +36,8 @@ public class HomeFragment extends Fragment {
     private ImageView mTree2;
     private ImageView mSheep;
     private ImageView mFruitTree;
+    private ImageView mMountain;
+    private ImageView mBigDipper;
 
     private double rootWidth;
     private double rootHeight;
@@ -89,15 +91,16 @@ public class HomeFragment extends Fragment {
         int skyColour;
         if (time < 310 || time > 1265) {
             skyColour = R.color.night;
+            mBigDipper.setVisibility(View.VISIBLE);
         }
         else if (time >= 310 && time < 355 || time <= 1265 && time >1220) {
             skyColour = R.color.astronomical_twilight;
         }
         else if (time >= 355 && time < 395 || time <= 1220 && time >1180) {
-            skyColour = R.color.astronomical_twilight;
+            skyColour = R.color.nautical_twilight;
         }
         else if (time >= 395 && time < 420 || time <= 1180 && time >1140) {
-            skyColour = R.color.nautical_twilight;
+            skyColour = R.color.civil_twilight;
         }
         else {
             skyColour = R.color.daylight;
@@ -118,6 +121,10 @@ public class HomeFragment extends Fragment {
     }
 
     private boolean hasUnlockedSheep() {
+        return true;
+    }
+
+    private boolean hasUnlockedMountain() {
         return true;
     }
 
@@ -173,6 +180,10 @@ public class HomeFragment extends Fragment {
             mSheep.setVisibility(View.GONE);
         }
 
+        if (!hasUnlockedMountain()) {
+            mMountain.setVisibility(View.GONE);
+        }
+
         performAnimations();
     }
 
@@ -188,11 +199,8 @@ public class HomeFragment extends Fragment {
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) {
-                    layout.getViewTreeObserver().removeGlobalOnLayoutListener(this);
-                } else {
-                    layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                }
+                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
                 int width  = layout.getMeasuredWidth();
                 int height = layout.getMeasuredHeight();
                 HomeFragment.this.rootWidth = width;
@@ -214,7 +222,9 @@ public class HomeFragment extends Fragment {
         mTree2 = rootView.findViewById(R.id.Tree2);
         mSheep = rootView.findViewById(R.id.Sheep);
         mFruitTree = rootView.findViewById(R.id.FruitTree);
-
+        mMountain = rootView.findViewById(R.id.Mountain);
+        mBigDipper = rootView.findViewById(R.id.BigDipper);
+        mBigDipper.setVisibility(View.GONE);
 //        drawLandscape();
 
 

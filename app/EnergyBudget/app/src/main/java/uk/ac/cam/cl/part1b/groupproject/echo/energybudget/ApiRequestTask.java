@@ -59,7 +59,7 @@ class ApiRequestTask extends AsyncTask<URL, Integer, JSONObject> {
             }
         }
         String resultStr = out.toString();
-        Log.i(TAG, "Got response: " + resultStr);
+
         JSONObject result = null;
         try {
             result = new JSONObject(resultStr);

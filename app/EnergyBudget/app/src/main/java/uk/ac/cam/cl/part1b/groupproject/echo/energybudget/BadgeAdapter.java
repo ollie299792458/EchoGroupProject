@@ -17,6 +17,7 @@ import java.util.Map;
 public class BadgeAdapter extends BaseAdapter {
     private Context mContext;
     private Map<Integer,Boolean> badgeState;
+    private Analytics analytics;
 
     public BadgeAdapter(Context c) {
         mContext = c;
@@ -24,13 +25,16 @@ public class BadgeAdapter extends BaseAdapter {
         for(Integer icon : badgeIcons){
             badgeState.put(icon, false);
         }
-        calculateBadges();
+        UserData.getUser(user -> {
+            analytics = new Analytics(user);
+            calculateBadges();
+        });
     }
 
     //hardcoded for now
-    public void calculateBadges(){
-        setBadgeState(R.drawable.badge_fridge,true);
-        setBadgeState(R.drawable.badge_light, true);
+    public void calculateBadges() {
+        setBadgeState(R.drawable.badge_fridge,analytics.checkBadge1());
+        setBadgeState(R.drawable.badge_light, analytics.checkBadge1());
     }
 
     public void setBadgeState(Integer icon, Boolean value){
