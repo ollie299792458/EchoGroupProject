@@ -1,8 +1,5 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
-import android.os.Build;
-import android.support.annotation.RequiresApi;
-
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -12,8 +9,8 @@ import org.json.JSONObject;
 
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.Locale;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 
 import java.util.Map;
@@ -63,38 +60,12 @@ public class UserData {
         callback.accept(user);
     }
 
-    public enum TimeUnit { SEC, MIN, HALFHOUR, HOUR, DAY, WEEK, MONTH, YEAR }
+    private String customerId;
+    private String postcode; // Only the first 4 digits provided
 
-    public static final SparseArray<TimeUnit> timeUnitFromId;
-    public static final HashMap<TimeUnit, Integer> timeUnitToSec;
 
-    static {
-        timeUnitFromId = new SparseArray<>();
-        timeUnitFromId.put(10, TimeUnit.SEC);
-        timeUnitFromId.put(20, TimeUnit.MIN);
-        timeUnitFromId.put(25, TimeUnit.HALFHOUR);
-        timeUnitFromId.put(30, TimeUnit.HOUR);
-        timeUnitFromId.put(40, TimeUnit.DAY);
-        timeUnitFromId.put(45, TimeUnit.WEEK); // Not in database but we might need it
-        timeUnitFromId.put(50, TimeUnit.MONTH);
-        timeUnitFromId.put(60, TimeUnit.YEAR);
-
-        timeUnitToSec = new HashMap<>();
-        timeUnitToSec.put(TimeUnit.SEC, 1);
-        timeUnitToSec.put(TimeUnit.MIN, 60);
-        timeUnitToSec.put(TimeUnit.HALFHOUR, timeUnitToSec.get(TimeUnit.MIN) * 30);
-        timeUnitToSec.put(TimeUnit.HOUR, timeUnitToSec.get(TimeUnit.MIN) * 60);
-        timeUnitToSec.put(TimeUnit.DAY, timeUnitToSec.get(TimeUnit.HOUR) * 24);
-        timeUnitToSec.put(TimeUnit.WEEK, timeUnitToSec.get(TimeUnit.DAY) * 7);
-        timeUnitToSec.put(TimeUnit.MONTH, timeUnitToSec.get(TimeUnit.DAY) * 31); // round up
-        timeUnitToSec.put(TimeUnit.YEAR, timeUnitToSec.get(TimeUnit.DAY) * 366); // round up
-    }
-
-    public String customerId;
-    public String postcode; // Only the first 4 digits provided
-
-    public SparseArray<ApplianceData> appliances;
-    private HashMap<TimeUnit, HashMap<Integer, Double>> totalUsage = new HashMap<>();
+    public SparseArray<ApplianceData> appliances = new SparseArray<>();
+    private UsageData totalUsage = new UsageData();
 
     /**
      * @param json CM customer json
@@ -107,15 +78,10 @@ public class UserData {
         JSONArray meters = json.getJSONArray("meters");
         int len = meters.length();
 
-        appliances = new SparseArray<>();
         for (int i = 0; i < len; i += 1) {
             JSONObject meter = meters.getJSONObject(i);
             ApplianceData appliance = new ApplianceData(meter);
             appliances.put(appliance.getId(), appliance);
-        }
-
-        for (TimeUnit t : TimeUnit.values()) {
-            totalUsage.put(t, new HashMap<>());
         }
     }
 
@@ -141,11 +107,12 @@ public class UserData {
     }
 
     private void cacheUsageRange(TimeUnit unit, int endTime, int numUnits) {
+        // We don't support weekly yet
         if (unit == TimeUnit.WEEK) return;
 
-        int timeUnitId = timeUnitFromId.keyAt(timeUnitFromId.indexOfValue(unit));
+        int timeUnitId = TimeUnit.toId(unit);
 
-        int unitSecs = timeUnitToSec.get(unit);
+        int unitSecs = TimeUnit.toSec(unit);
 
         int sts = endTime - (unitSecs * numUnits);
         int ets = endTime + 1;
@@ -177,8 +144,6 @@ public class UserData {
         return appliances.get(applianceID);
     }
 
-    public HashMap<TimeUnit, HashMap<Integer, Double>> getTotalUsage() { return totalUsage; }
-
     private int[] convertJsonIntArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -199,19 +164,18 @@ public class UserData {
         return result;
     }
 
-    private HashMap<Integer, Double> buildUsageMap(int[] timestamps, double[] powers) throws JSONException {
+    private TreeMap<Integer, Double> buildUsageMap(int[] timestamps, double[] powers) throws JSONException {
         if (powers.length != timestamps.length) {
             throw new JSONException("Timestamps and data do not match.");
         }
 
-        HashMap<Integer, Double> usage = new HashMap<>();
+        TreeMap<Integer, Double> usage = new TreeMap<>();
         for (int l = 0; l < powers.length; l += 1) {
             usage.put(timestamps[l], powers[l]);
         }
         return usage;
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
     public void updateData(JSONObject json) throws JSONException {
         JSONArray data = json.getJSONArray("data");
         int dataLen = data.length();
@@ -220,7 +184,7 @@ public class UserData {
         for (int i = 0; i < dataLen; i += 1) {
             JSONObject datum = data.getJSONObject(i);
 
-            TimeUnit unit = timeUnitFromId.get(datum.getInt("time_unit_id"));
+            TimeUnit unit = TimeUnit.fromId(datum.getInt("time_unit_id"));
             int[] timestamps = convertJsonIntArray(datum.getJSONArray("timestamps"));
 
             JSONArray types = datum.getJSONArray("appliance_types");
@@ -243,27 +207,36 @@ public class UserData {
 
                     double[] powers = convertJsonDoubleArray(appliance.getJSONArray("powers"));
 
-                    HashMap<Integer, Double> usage = buildUsageMap(timestamps, powers);
+                    TreeMap<Integer, Double> usage = buildUsageMap(timestamps, powers);
 
                     this.appliances.get(applianceId).updateData(unit, usage);
                 }
             }
 
             double[] totalPowers = convertJsonDoubleArray(datum.getJSONArray("root_powers"));
-            HashMap<Integer, Double> totalMap = buildUsageMap(timestamps, totalPowers);
+            TreeMap<Integer, Double> totalMap = buildUsageMap(timestamps, totalPowers);
 
-            this.totalUsage.get(unit).putAll(totalMap);
+            this.totalUsage.putRange(unit, totalMap);
         }
     }
 
-//    public void getUsageRange(TimeUnit timeUnit, int endTime, int numUnits, Consumer<double[]> callback) {
-//        boolean isCached = true;
-//
-//        int startTime = endTime - numUnits *
-//        for (int t = endTime - numUnits * )
-//    }
-
     public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
         return null;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public String getPostcode() {
+        return postcode;
+    }
+
+    public SparseArray<ApplianceData> getAppliances() {
+        return appliances;
+    }
+
+    public UsageData getTotalUsageData() {
+        return totalUsage;
     }
 }

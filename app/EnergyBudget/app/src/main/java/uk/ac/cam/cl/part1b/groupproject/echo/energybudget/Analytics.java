@@ -15,39 +15,47 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
-    private static HashMap<Integer, UserData.TimeUnit> deviceUseTime = new HashMap<>();
+    private static HashMap<Integer,Double> efficiencyBenchmark = new HashMap<>();
+    private static HashMap<Integer,Double> usagePercentageIncreases = new HashMap<>();
+
+    private static HashMap<Integer, TimeUnit> deviceUseTime = new HashMap<>();
+
+    private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
     static {
-        deviceUseTime.put(5, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(6, UserData.TimeUnit.MIN);
-        deviceUseTime.put(8, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(9, UserData.TimeUnit.MIN);
-        deviceUseTime.put(15, UserData.TimeUnit.MIN);
-        deviceUseTime.put(16, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(20, UserData.TimeUnit.MIN);
-        deviceUseTime.put(24, UserData.TimeUnit.MONTH);
-        deviceUseTime.put(28, UserData.TimeUnit.MIN);
-        deviceUseTime.put(30, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(31, UserData.TimeUnit.MIN);
-        deviceUseTime.put(33, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(34, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(35, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(36, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(37, UserData.TimeUnit.MIN);
-        deviceUseTime.put(41, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(42, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(43, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(44, UserData.TimeUnit.MONTH);
-        deviceUseTime.put(304, UserData.TimeUnit.HALFHOUR);
-    }
+        deviceUseTime.put(5, TimeUnit.HOUR);
+        deviceUseTime.put(6, TimeUnit.MIN);
+        deviceUseTime.put(8, TimeUnit.HOUR);
+        deviceUseTime.put(9, TimeUnit.MIN);
+        deviceUseTime.put(15, TimeUnit.MIN);
+        deviceUseTime.put(16, TimeUnit.HALFHOUR);
+        deviceUseTime.put(20, TimeUnit.MIN);
+        deviceUseTime.put(24, TimeUnit.MONTH);
+        deviceUseTime.put(28, TimeUnit.MIN);
+        deviceUseTime.put(30, TimeUnit.HALFHOUR);
+        deviceUseTime.put(31, TimeUnit.MIN);
+        deviceUseTime.put(33, TimeUnit.HALFHOUR);
+        deviceUseTime.put(34, TimeUnit.HOUR);
+        deviceUseTime.put(35, TimeUnit.HOUR);
+        deviceUseTime.put(36, TimeUnit.HOUR);
+        deviceUseTime.put(37, TimeUnit.MIN);
+        deviceUseTime.put(41, TimeUnit.HOUR);
+        deviceUseTime.put(42, TimeUnit.HOUR);
+        deviceUseTime.put(43, TimeUnit.HOUR);
+        deviceUseTime.put(44, TimeUnit.MONTH);
+        deviceUseTime.put(304, TimeUnit.HALFHOUR);
 
-    // Average consumptions for efficiency comparisons
-    // WILL NEED TWEAKING
-    private double FridgeConsumption = 10;
-    private double FridgePercentageIncrease = 1.3;
+        for (int i : applianceIDs) {
+            //TODO: make this actual sensible amounts of data
+            efficiencyBenchmark.put(i,10.0);
+            usagePercentageIncreases.put(i,1.3);
+        }
+    }
 
     private boolean badge1Computed;
     private boolean badge1;
+
+    private ApplianceData appDataCache;
 
     public Analytics(UserData userData) {
         this.userData = userData;
@@ -71,26 +79,46 @@ public class Analytics {
     /* Tips checks */
 
     //For each appliance carry out the following calculations as appropriate
-    // compare to average
+    // compare to benchmark for efficiency √
     // usage frequency
-    // compare to past usage
+    // compare to past usage √
     // energy per use
 
     public void checkAppliance(int applianceTypeID) {
-        if (applianceTypeID == 24) {
-            checkFridge();
+        // See if data for appliance is already cached
+        if (this.appDataCache.getId() != applianceTypeID) {
+            this.appDataCache = this.userData.getAppliance(applianceTypeID);
         }
+
+        updateEfficiency(applianceTypeID);
+        checkForIncreasedUsage(applianceTypeID);
     }
 
-    //returns the efficiency compared to a recommended baseline
-    private double checkFridge() {
-        ApplianceData fridgeData = userData.getAppliance(24);
+    // returns the efficiency compared to a recommended baseline
+    public void updateEfficiency(int applianceTypeID) {
+        // Check efficiency
+        //TODO: Make this actually compatable
+//        appDataCache.getRecentUsage(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+//            // find average from last 2 hours
+//        }
+//            double hourlyUsage = 0;
+//            for (int i: result) {
+//                hourlyUsage += i;
+//            }
+//            hourlyUsage = hourlyUsage/result.length;
+//            //compare with benchmark
+//            double applianceComparisonEfficiency = this.efficiencyBenchmarks.get(applianceTypeID)/hourlyUsage;
+//            // TODO: Put somewhere useful
+////        });
+    }
 
-        // Check if usage in the last week has been higher than usual
+    //Compare to past usage
+    public void checkForIncreasedUsage(int applianceTypeID) {
         //TODO:MAke this compatable
-//        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+//        appDataCache.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
 //            double oldUsage = 0;
 //            double newUsage = 0;
+//            //comparing last week with the 3 weeks before it
 //            for (int i=0; i<28; i++) {
 //                if (i<21) {
 //                    oldUsage += result[i];
@@ -99,42 +127,31 @@ public class Analytics {
 //                    newUsage += result[i];
 //                }
 //            }
-//            oldUsage = oldUsage/21;
-//            newUsage = newUsage/7;
+//            oldUsage = oldUsage/3;
+//            newUsage = newUsage;
 //
 //            //check if there has been a significant increase
-//            if (newUsage/oldUsage > FridgePercentageIncrease) {
+//            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
 //                //TODO: make a new tip
 //            }
 //        });
-
-        // Check efficiency
-        // find average from last 2 hours
-        //TODO: Make this actually compatable
-//        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
-//            double hourlyUsage = 0;
-//            for (int i: result) {
-//                hourlyUsage += i;
-//            }
-//            hourlyUsage/result.length;
-//            return FridgeConsumption/hourlyUsage;
-//        });
-        return 0;
     }
 
     /* Returns the percentage change in energy usage since last week
     Less than 0 if energy saved
     */
     public double percentageChangeTotal(int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
-        return(percentageChange(userData.getTotalUsage().get(unit)));
+//        return(percentageChange(userData.getTotalUsage().get(unit)));
+        return 0.0;
     }
 
     public double percentageChangeAppliance(int applianceID, int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
-        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+//        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+        return 0.0;
     }
 
     private double percentageChange(Map<Integer, Double> times) {
