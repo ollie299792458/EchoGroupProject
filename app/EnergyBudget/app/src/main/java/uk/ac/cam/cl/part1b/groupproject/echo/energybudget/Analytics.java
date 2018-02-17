@@ -1,6 +1,7 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -48,9 +49,17 @@ public class Analytics {
     */
     public double percentageChangeTotal(int timeUnit) {
         UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getTotalUsage().get(unit)));
+    }
 
-        HashMap<Integer, Double> times = userData.getTotalUsage().get(unit);
+    public double percentageChangeAppliance(int applianceID, int timeUnit) {
+        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+    }
 
+    private double percentageChange(Map<Integer, Double> times) {
         if(times.size() > 1) {
             TreeMap<Integer, Double> keys = new TreeMap<>(times);
             int stamp = keys.lastKey();
@@ -61,7 +70,4 @@ public class Analytics {
         }
         return 0.0;
     }
-
-    public double percentageChangeAppliance()
-
 }
