@@ -8,3 +8,7 @@
 .externalNativeBuild
 node_modules/
 package-lock.json
+
+cm_customers.json
+customer_ids.json
+appliance_types.json

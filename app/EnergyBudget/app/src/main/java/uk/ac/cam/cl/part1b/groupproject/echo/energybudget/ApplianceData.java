@@ -39,10 +39,14 @@ public class ApplianceData {
         manufacturer = json.isNull("manufacturer") ? "" : json.getString("manufacturer");
         modelNumber = json.isNull("model_number") ? "" : json.getString("model_number");
         mac = json.getString("mac");
+
+        for (UserData.TimeUnit t : UserData.TimeUnit.values()) {
+            data.put(t, new HashMap<>());
+        }
     }
 
     public void updateData(UserData.TimeUnit timeUnit, HashMap<Integer, Double> usage) {
-        data.computeIfAbsent(timeUnit, k -> new HashMap<>()).putAll(usage);
+        data.get(timeUnit).putAll(usage);
     }
 
     public int getId() {
