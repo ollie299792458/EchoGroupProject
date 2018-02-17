@@ -1,6 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 
+import android.os.Build;
+import android.support.annotation.RequiresApi;
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -8,7 +10,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class UserData {
     public static UserData user;
@@ -60,6 +69,8 @@ public class UserData {
         return appliances.get(applianceID);
     }
 
+    public HashMap<TimeUnit, HashMap<Integer, Double>> getTotalUsage() { return totalUsage; }
+
     private int[] convertJsonIntArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -93,6 +104,7 @@ public class UserData {
         return usage;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     public void updateData(JSONObject json) throws JSONException {
         JSONArray data = json.getJSONArray("data");
         int dataLen = data.length();
@@ -134,5 +146,9 @@ public class UserData {
             HashMap<Integer, Double> totalMap = buildUsageMap(timestamps, totalPowers);
             this.totalUsage.computeIfAbsent(unit, k -> new HashMap<>()).putAll(totalMap);
         }
+    }
+
+    public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
+        return null;
     }
 }
