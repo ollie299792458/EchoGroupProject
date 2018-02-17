@@ -11,6 +11,7 @@ import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -145,6 +146,12 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
+                // adapter.insert(, i);
+            }
+        });
 
         // Initialise pie chart
         pieChart = view.findViewById(R.id.pieChart);
