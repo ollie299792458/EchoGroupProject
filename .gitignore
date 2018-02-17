@@ -12,3 +12,9 @@ package-lock.json
 cm_customers.json
 customer_ids.json
 appliance_types.json
+
+app/EnergyBudget/.project
+app/EnergyBudget/.settings/
+app/EnergyBudget/app/.classpath
+app/EnergyBudget/app/.project
+app/EnergyBudget/app/.settings/

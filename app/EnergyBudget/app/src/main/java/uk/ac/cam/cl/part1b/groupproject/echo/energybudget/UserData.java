@@ -1,35 +1,22 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
-
-import android.os.AsyncTask;
-
 import android.os.Build;
 import android.support.annotation.RequiresApi;
 
 import android.util.Log;
 import android.util.SparseArray;
-import android.util.SparseIntArray;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.sql.Time;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 public class UserData {
     private static String TAG = "UserData";
@@ -37,6 +24,14 @@ public class UserData {
     private static UserData user = null;
 
     public static final String CUSTOMER = "0055_UK00000008";
+
+    /**
+     * Returns the user is it exists or null otherwise
+     * @return
+     */
+    public static UserData getUserSync() {
+        return user;
+    }
 
     public static void getUser(Consumer<UserData> callback) {
         if (user == null) {
@@ -128,11 +123,11 @@ public class UserData {
      * Will query populate the data we are most likely to use
      */
     public void populateUsageData() {
-        getRecentUsage(TimeUnit.MIN, 120);
-        getRecentUsage(TimeUnit.HOUR, 48);
-        getRecentUsage(TimeUnit.DAY, 60);
-        getRecentUsage(TimeUnit.MONTH, 12);
-        getRecentUsage(TimeUnit.YEAR, 2);
+        cacheRecentUsage(TimeUnit.MIN, 120);
+        cacheRecentUsage(TimeUnit.HOUR, 48);
+        cacheRecentUsage(TimeUnit.DAY, 60);
+        cacheRecentUsage(TimeUnit.MONTH, 12);
+        cacheRecentUsage(TimeUnit.YEAR, 2);
     }
 
     /**
@@ -141,20 +136,23 @@ public class UserData {
      * @param unit TimeUnit for which to pull data.
      * @param numUnits how many units back to fetch(note API limitations)
      */
-    public void getRecentUsage(TimeUnit unit, int numUnits) {
+    private void cacheRecentUsage(TimeUnit unit, int numUnits) {
+        cacheUsageRange(unit, (int) (System.currentTimeMillis() / 1000), numUnits);
+    }
+
+    private void cacheUsageRange(TimeUnit unit, int endTime, int numUnits) {
         if (unit == TimeUnit.WEEK) return;
 
         int timeUnitId = timeUnitFromId.keyAt(timeUnitFromId.indexOfValue(unit));
 
-        int now = (int) (System.currentTimeMillis() / 1000);
         int unitSecs = timeUnitToSec.get(unit);
 
-        int sts = now - (unitSecs * numUnits);
-        int ets = now + 1;
+        int sts = endTime - (unitSecs * numUnits);
+        int ets = endTime + 1;
 
         String queryString = String.format(Locale.US,
                 "https://api.energybudget.co.uk/observed_data?" +
-                "customer=%s&sts=%d&ets=%d&time_units=%d", CUSTOMER, sts, ets, timeUnitId);
+                        "customer=%s&sts=%d&ets=%d&time_units=%d", CUSTOMER, sts, ets, timeUnitId);
 
         try {
             URL url = new URL(queryString);
@@ -257,6 +255,13 @@ public class UserData {
             this.totalUsage.get(unit).putAll(totalMap);
         }
     }
+
+//    public void getUsageRange(TimeUnit timeUnit, int endTime, int numUnits, Consumer<double[]> callback) {
+//        boolean isCached = true;
+//
+//        int startTime = endTime - numUnits *
+//        for (int t = endTime - numUnits * )
+//    }
 
     public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
         return null;
