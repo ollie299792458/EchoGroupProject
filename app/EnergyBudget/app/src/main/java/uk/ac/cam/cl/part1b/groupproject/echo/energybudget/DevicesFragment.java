@@ -29,6 +29,7 @@ import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Random;
 
@@ -48,94 +49,118 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     public int viewCount;
 
     ListView listView;
-    String[] deviceNames ={
-            "Coffee machine",
-            "Kettle",
-            "Electric pot",
-            "Food mixer",
-            "Heated table",
-            "Microwave",
-            "Fridge",
-            "Rice cooker",
-            "Toaster",
-            "Dishwasher",
-            "Oven",
-            "Bread machine",
-            "Inductive heater",
-            "Iron",
-            "Washing machine",
-            "Hair drier",
-            "Toilet",
-            "Drier",
-            "Electric piano",
-            "Gaming",
-            "Scanner",
-            "Laptop",
-            "Music player",
-            "Printer",
-            "Tablet",
-            "Telephone",
-            "Tv",
-            "Video recorder",
-            "Air cleaner",
-            "Humidifier",
-            "Vacuum cleaner",
-            "Sewing machine",
-            "Ceiling fan",
-            "Electric heater",
-            "Floor heating",
-            "Vent fan",
-            "Heater",
-            "Desk lamp",
-            "Overhead light",
-            "Light"
-    };
 
-    int[] icons={
-            R.drawable.coffee_machine,
-            R.drawable.kettle,
-            R.drawable.electric_pot,
-            R.drawable.food_mixer,
-            R.drawable.heated_table,
-            R.drawable.microwave,
-            R.drawable.fridge,
-            R.drawable.rice_cooker,
-            R.drawable.toaster,
-            R.drawable.dishwasher,
-            R.drawable.oven,
-            R.drawable.bread_machine,
-            R.drawable.inductive_heater,
-            R.drawable.iron,
-            R.drawable.washing_machine,
-            R.drawable.hair_drier,
-            R.drawable.toilet,
-            R.drawable.drier,
-            R.drawable.electric_piano,
-            R.drawable.gaming,
-            R.drawable.scanner,
-            R.drawable.laptop,
-            R.drawable.music_player,
-            R.drawable.printer,
-            R.drawable.tablet,
-            R.drawable.telephone,
-            R.drawable.tv,
-            R.drawable.video_recorder,
-            R.drawable.air_cleaner,
-            R.drawable.humidifier,
-            R.drawable.vacuum_cleaner,
-            R.drawable.sewing_machine,
-            R.drawable.ceiling_fan,
-            R.drawable.electric_heater,
-            R.drawable.floor_heating,
-            R.drawable.vent_fan,
-            R.drawable.heater,
-            R.drawable.desk_lamp,
-            R.drawable.overhead_light,
-            R.drawable.light
-    };
+    public static LinkedHashMap<Integer, Integer> iconMap;
+    public static LinkedHashMap<Integer, String> nameMap;
+
+    static {
+        nameMap = new LinkedHashMap<>();
+        nameMap.put(1, "Air cleaner");
+        nameMap.put(2, "Air conditioner");
+        nameMap.put(3, "Ceiling fan");
+        nameMap.put(4, "Iron");
+        nameMap.put(5, "Washing machine");
+        nameMap.put(6, "Coffee machine");
+        nameMap.put(7, "Desk lamp");
+        nameMap.put(8, "Electric heater");
+        nameMap.put(9, "Kettle");
+        nameMap.put(10, "Electric piano");
+        nameMap.put(11, "Electric pot");
+        nameMap.put(12, "Floor heating");
+        nameMap.put(13, "Food mixer");
+        nameMap.put(14, "Gaming");
+        nameMap.put(15, "Hair dryer");
+        nameMap.put(16, "Humidifier");
+        nameMap.put(17, "Scanner");
+        nameMap.put(18, "Heated table");
+        nameMap.put(19, "Laptop");
+        nameMap.put(20, "Microwave");
+        nameMap.put(21, "Music player");
+        nameMap.put(22, "Overhead light");
+        nameMap.put(23, "Printer");
+        nameMap.put(24, "Fridge");
+        nameMap.put(25, "Rice cooker");
+        nameMap.put(26, "Tablet");
+        nameMap.put(27, "Telephone");
+        nameMap.put(28, "Toaster");
+        nameMap.put(29, "Toilet");
+        nameMap.put(30, "TV");
+        nameMap.put(31, "Vacuum cleaner");
+        nameMap.put(32, "Vent fan");
+        nameMap.put(33, "Video recorder");
+        nameMap.put(34, "Dishwasher");
+        nameMap.put(35, "Oven");
+        nameMap.put(36, "Bread machine");
+        nameMap.put(37, "Inductive Heater");
+        nameMap.put(38, "Bath dryer");
+        nameMap.put(39, "Ecocute");
+        nameMap.put(40, "Heater");
+        nameMap.put(41, "Electric water heater");
+        nameMap.put(42, "Electric cooker");
+        nameMap.put(43, "Tumble dryer");
+        nameMap.put(44, "Freezer");
+        nameMap.put(302, "Sewing machine");
+        nameMap.put(304, "Light");
+        nameMap.put(310, "Outlet load");
+        nameMap.put(995, "Main breaker");
+        nameMap.put(997, "PV");
+    }
+    static {
+        iconMap = new LinkedHashMap<>();
+        iconMap.put(1, R.drawable.air_cleaner);
+        iconMap.put(2, R.drawable.air_conditioner);
+        iconMap.put(3, R.drawable.ceiling_fan);
+        iconMap.put(4, R.drawable.iron);
+        iconMap.put(5, R.drawable.washing_machine);
+        iconMap.put(6, R.drawable.coffee_machine);
+        iconMap.put(7, R.drawable.desk_lamp);
+        iconMap.put(8, R.drawable.electric_heater);
+        iconMap.put(9, R.drawable.kettle);
+        iconMap.put(10, R.drawable.electric_piano);
+        iconMap.put(11, R.drawable.electric_pot);
+        iconMap.put(12, R.drawable.floor_heating);
+        iconMap.put(13, R.drawable.food_mixer);
+        iconMap.put(14, R.drawable.gaming);
+        iconMap.put(15, R.drawable.hair_drier);
+        iconMap.put(16, R.drawable.humidifier);
+        iconMap.put(17, R.drawable.scanner);
+        iconMap.put(18, R.drawable.heated_table);
+        iconMap.put(19, R.drawable.laptop);
+        iconMap.put(20, R.drawable.microwave);
+        iconMap.put(21, R.drawable.music_player);
+        iconMap.put(22, R.drawable.overhead_light);
+        iconMap.put(23, R.drawable.printer);
+        iconMap.put(24, R.drawable.fridge);
+        iconMap.put(25, R.drawable.rice_cooker);
+        iconMap.put(26, R.drawable.tablet);
+        iconMap.put(27, R.drawable.telephone);
+        iconMap.put(28, R.drawable.toaster);
+        iconMap.put(29, R.drawable.toilet);
+        iconMap.put(30, R.drawable.tv);
+        iconMap.put(31, R.drawable.vacuum_cleaner);
+        iconMap.put(32, R.drawable.vent_fan);
+        iconMap.put(33, R.drawable.video_recorder);
+        iconMap.put(34, R.drawable.dishwasher);
+        iconMap.put(35, R.drawable.oven);
+        iconMap.put(36, R.drawable.bread_machine);
+        iconMap.put(37, R.drawable.inductive_heater);
+        iconMap.put(38, R.drawable.drier);
+        iconMap.put(39, R.drawable.pv);
+        iconMap.put(40, R.drawable.heater);
+        iconMap.put(41, R.drawable.heater);
+        iconMap.put(42, R.drawable.electric_pot);
+        iconMap.put(43, R.drawable.drier);
+        iconMap.put(44, R.drawable.freezer);
+        iconMap.put(302, R.drawable.sewing_machine);
+        iconMap.put(304, R.drawable.light);
+        iconMap.put(310, R.drawable.outled_load);
+        iconMap.put(995, R.drawable.main_breaker);
+        iconMap.put(997, R.drawable.pv);
+    }
 
     private PieChart pieChart;
     CustomListAdapter adapter;
+    public static UserData userData;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -143,7 +168,14 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.devices_fragment, container, false);
         populateIconCategories();
-        adapter = new CustomListAdapter(getActivity(), deviceNames, icons);
+
+        ArrayList<String> deviceNames = new ArrayList<>(nameMap.values());
+
+        UserData.getUser(userData ->{
+            this.userData = userData;
+        });
+
+        adapter = new CustomListAdapter(getActivity(), deviceNames);
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -319,6 +351,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         iconCategories.put(R.drawable.oven, kitchen);
         iconCategories.put(R.drawable.bread_machine, kitchen);
         iconCategories.put(R.drawable.inductive_heater, kitchen);
+        iconCategories.put(R.drawable.freezer, kitchen);
         //populate bathroom icons
         iconCategories.put(R.drawable.iron, bathroom);
         iconCategories.put(R.drawable.washing_machine, bathroom);
@@ -351,6 +384,10 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         iconCategories.put(R.drawable.desk_lamp, light);
         iconCategories.put(R.drawable.overhead_light, light);
         iconCategories.put(R.drawable.light, light);
+        iconCategories.put(R.drawable.main_breaker, light);
+        iconCategories.put(R.drawable.outled_load, light);
+        iconCategories.put(R.drawable.pv, light);
+
     }
 
     /*public void setAllIconColours(LinearLayout linearLayout){

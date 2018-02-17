@@ -93,7 +93,7 @@ public class UserData {
     public String customerId;
     public String postcode; // Only the first 4 digits provided
 
-    private SparseArray<ApplianceData> appliances;
+    public SparseArray<ApplianceData> appliances;
     private HashMap<TimeUnit, HashMap<Integer, Double>> totalUsage = new HashMap<>();
 
     /**
