@@ -75,6 +75,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         notifyDataSetChanged();
     }
 
+    //todo use recycled view (see fragment tips adapter)
     @NonNull
     public View getView(int position, View view, @NonNull ViewGroup parent) {
         updateCurrentCategory();

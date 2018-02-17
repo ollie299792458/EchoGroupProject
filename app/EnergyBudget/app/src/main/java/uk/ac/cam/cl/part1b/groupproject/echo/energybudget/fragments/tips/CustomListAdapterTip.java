@@ -43,21 +43,21 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     public void onClick(View v) {
 
         int position=(Integer) v.getTag();
-        Tip dataModel=(Tip) getItem(position);
 
         switch (v.getId())
         {
             case R.id.tips_done:
-                //todo fill in
+                dataSet.get(position).setDone(true);
+                this.notifyDataSetChanged();
                 break;
             case R.id.tips_ignore:
-                //todo fill in
+                dataSet.get(position).setIgnored(true);
+                this.notifyDataSetChanged();
                 break;
         }
     }
 
-    private int lastPosition = -1;
-
+    @NonNull
     @Override
     public View getView(int position, View convertView, @NonNull ViewGroup parent) {
         // Get the data item for this position
@@ -65,24 +65,22 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         // Check if an existing view is being reused, otherwise inflate the view
         ViewHolder viewHolder; // view lookup cache stored in tag
 
-        final View result;
+        //sort dataset
+
 
         if (convertView == null) {
 
             viewHolder = new ViewHolder();
-            LayoutInflater inflater = LayoutInflater.from(getContext());
+            LayoutInflater inflater = LayoutInflater.from(mContext);
             convertView = inflater.inflate(R.layout.tips_custom_list_item, parent, false);
             viewHolder.tipTitle = convertView.findViewById(R.id.tip_title);
             viewHolder.tipDescription = convertView.findViewById(R.id.tip_description);
             viewHolder.tipDone = convertView.findViewById(R.id.tips_done);
             viewHolder.tipIgnored = convertView.findViewById(R.id.tips_ignore);
 
-            result=convertView;
-
             convertView.setTag(viewHolder);
         } else {
             viewHolder = (ViewHolder) convertView.getTag();
-            result=convertView;
         }
 
         //todo maybe
@@ -95,6 +93,8 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         viewHolder.tipDescription.setText(tip.getDescription());
         viewHolder.tipIgnored.setOnClickListener(this);
         viewHolder.tipDone.setOnClickListener(this);
+        viewHolder.tipIgnored.setTag(position);
+        viewHolder.tipDone.setTag(position);
         // Return the completed view to render on screen
         return convertView;
     }
