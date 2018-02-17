@@ -1,10 +1,12 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
+import android.support.annotation.NonNull;
+
 /**
  * Created by oliver on 13/02/18.
  */
 
-public class Tip {
+public class Tip implements Comparable{
     private String title = "";
     private String description = "";
     private boolean ignored;
@@ -57,5 +59,38 @@ public class Tip {
 
     public void setImportance(int importance) {
         this.importance = importance;
+    }
+
+    @Override
+    public int compareTo(@NonNull Object o) {
+        Tip tip1 = this;
+        Tip tip2 = (Tip) o;
+        int less = 1;
+        int more = -1;
+        if (tip1.isDone() && !tip2.isDone()) {
+            return less;
+        } else if (!tip1.isDone() && tip2.isDone()) {
+            return more;
+        } else {
+            if (tip1.isIgnored() && !tip2.isIgnored()) {
+                return less;
+            } else if (!tip1.isIgnored() && tip2.isIgnored()) {
+                return more;
+            } else {
+                if (tip1.isDone() && tip2.isIgnored()) {
+                    return less;
+                }
+                if (tip1.isIgnored() && tip2.isDone()) {
+                    return more;
+                }
+                if (tip1.getImportance() > tip2.getImportance()) {
+                    return more;
+                }
+                if (tip2.getImportance() > tip1.getImportance()) {
+                    return less;
+                }
+                return tip1.getTitle().compareTo(tip2.getTitle());
+            }
+        }
     }
 }

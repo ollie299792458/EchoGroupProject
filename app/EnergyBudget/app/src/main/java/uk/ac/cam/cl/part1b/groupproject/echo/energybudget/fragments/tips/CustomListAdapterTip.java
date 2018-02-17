@@ -55,6 +55,11 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         }
     }
 
+    //todo if done don't show done, if ignored don't show ignore
+    //todo add seperators
+    //todo shade done and ignored
+    //todo pad tips
+
     public void sortDataSet() {
         dataSet.sort((tip1, tip2) -> {
             int less = 1;
