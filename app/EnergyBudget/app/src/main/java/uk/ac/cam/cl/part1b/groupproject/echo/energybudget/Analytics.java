@@ -18,6 +18,7 @@ public class Analytics {
     // Average consumptions for efficiency comparisons
     // WILL NEED TWEAKING
     private double FridgeConsumption = 10;
+    private double FridgePercentageIncrease = 1.3;
 
     private boolean badge1Computed;
     private boolean badge1;
@@ -51,8 +52,7 @@ public class Analytics {
 
     public void checkAppliance(int applianceTypeID) {
         if (applianceTypeID == 1010101010) {
-            //make vlad get data
-            // checkFridge() as callback using lazy version
+            checkFridge();
         }
     }
 
@@ -76,17 +76,23 @@ public class Analytics {
             }
             oldUsage = oldUsage/21;
             newUsage = newUsage/7;
-        });
 
+            //check if there has been a significant increase
+            if (newUsage > FridgePercentageIncrease) {
+                //TODO: make a new tip
+            }
+        });
 
         // Check efficiency
         // find average from last 2 hours
-        OptionalDouble averageHourlyUsageOpt = fridgeUsageHour.values().stream().mapToDouble(a -> a).average();
-        if (averageHourlyUsageOpt.isPresent()) {
-            double averageHourlyUsage = averageHourlyUsageOpt.getAsDouble();
-            // return as a percentage of the benchmark efficiency
-            return FridgeConsumption/averageHourlyUsage;
-        }
+        userData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+            double hourlyUsage = 0;
+            for (int i: result) {
+                hourlyUsage += i;
+            }
+            hourlyUsage/result.length;
+            return FridgeConsumption/hourlyUsage;
+        });
         return 0;
     }
 
