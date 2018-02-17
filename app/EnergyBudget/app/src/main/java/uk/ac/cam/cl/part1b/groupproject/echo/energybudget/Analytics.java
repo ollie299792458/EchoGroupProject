@@ -15,8 +15,8 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
-    private static HashMap<Integer,Double> efficiencyBenchmark;
-    private static HashMap<Integer,Double> usagePercentageIncreases;
+    private static HashMap<Integer,Double> efficiencyBenchmark = new HashMap<>();
+    private static HashMap<Integer,Double> usagePercentageIncreases = new HashMap<>();
 
     private static HashMap<Integer, TimeUnit> deviceUseTime = new HashMap<>();
 
