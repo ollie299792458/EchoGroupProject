@@ -199,11 +199,8 @@ public class HomeFragment extends Fragment {
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) {
-                    layout.getViewTreeObserver().removeGlobalOnLayoutListener(this);
-                } else {
-                    layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                }
+                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
                 int width  = layout.getMeasuredWidth();
                 int height = layout.getMeasuredHeight();
                 HomeFragment.this.rootWidth = width;

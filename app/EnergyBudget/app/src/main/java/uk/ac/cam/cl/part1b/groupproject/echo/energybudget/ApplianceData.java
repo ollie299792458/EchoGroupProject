@@ -88,7 +88,7 @@ public class ApplianceData {
         return mac;
     }
 
-    public Map<UserData.TimeUnit, Map<Integer, Double>> getData(){ return data; }
+    public Map<UserData.TimeUnit, Map<Integer, Integer>> getUsageCount() { return this.usageCount; }
 
-    public Map<UserData.TimeUnit, Map<Integer, Integer>> getUsageCount() { return usageCount; }
+    public  Map<UserData.TimeUnit, Map<Integer, Double>> getData() { return this.data; }
 }
