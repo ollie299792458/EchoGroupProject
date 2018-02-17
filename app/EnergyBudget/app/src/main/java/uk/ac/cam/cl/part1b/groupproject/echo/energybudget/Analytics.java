@@ -15,6 +15,31 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
+    private static HashMap<Integer, UserData.TimeUnit> deviceUseTime = new HashMap<>();
+
+    static {
+        deviceUseTime.put(5, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(6, UserData.TimeUnit.MIN);
+        deviceUseTime.put(8, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(9, UserData.TimeUnit.MIN);
+        deviceUseTime.put(15, UserData.TimeUnit.MIN);
+        deviceUseTime.put(16, UserData.TimeUnit.HALFHOUR);
+        deviceUseTime.put(20, UserData.TimeUnit.MIN);
+        deviceUseTime.put(24, UserData.TimeUnit.MONTH);
+        deviceUseTime.put(28, UserData.TimeUnit.MIN);
+        deviceUseTime.put(30, UserData.TimeUnit.HALFHOUR);
+        deviceUseTime.put(31, UserData.TimeUnit.MIN);
+        deviceUseTime.put(33, UserData.TimeUnit.HALFHOUR);
+        deviceUseTime.put(34, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(35, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(36, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(37, UserData.TimeUnit.MIN);
+        deviceUseTime.put(41, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(42, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(43, UserData.TimeUnit.HOUR);
+        deviceUseTime.put(44, UserData.TimeUnit.MONTH);
+        deviceUseTime.put(304, UserData.TimeUnit.HALFHOUR);
+    }
 
     // Average consumptions for efficiency comparisons
     // WILL NEED TWEAKING
@@ -102,13 +127,13 @@ public class Analytics {
     */
     public double percentageChangeTotal(int timeUnit) {
         UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
-        //Use Vlad's data call
+        //TODO: Use Vlad's data call
         return(percentageChange(userData.getTotalUsage().get(unit)));
     }
 
     public double percentageChangeAppliance(int applianceID, int timeUnit) {
         UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
-        //Use Vlad's data call
+        //TODO: Use Vlad's data call
         return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
     }
 
@@ -122,5 +147,11 @@ public class Analytics {
             return ((thisWeek/lastWeek - 1)*100);
         }
         return 0.0;
+    }
+
+
+
+    public int getNumUsage(int applianceID, int timeframe) {
+        return 0;
     }
 }
