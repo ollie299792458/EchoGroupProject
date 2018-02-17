@@ -24,6 +24,8 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
 
     private List<Tip> dataSet;
     Context mContext;
+    private int oldDescColor;
+    private int oldTitleColor;
 
     // View lookup cache
     private static class ViewHolder {
@@ -47,20 +49,19 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
 
         switch (v.getId())
         {
+            //todo add undo toast
             case R.id.tips_done:
-                dataSet.get(position).setDone(true);
+                dataSet.get(position).setDone(!dataSet.get(position).isDone());
                 this.notifyDataSetChanged();
                 break;
             case R.id.tips_ignore:
-                dataSet.get(position).setIgnored(true);
+                dataSet.get(position).setIgnored(!dataSet.get(position).isIgnored());
                 this.notifyDataSetChanged();
                 break;
         }
     }
 
-    //todo if done don't show done, if ignored don't show ignore
     //todo add separators
-    //todo shade done and ignored
     //todo pad tips
 
     /**
@@ -98,6 +99,9 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
             viewHolder.tipDone = convertView.findViewById(R.id.tips_done);
             viewHolder.tipIgnored = convertView.findViewById(R.id.tips_ignore);
 
+            oldDescColor = viewHolder.tipDescription.getCurrentTextColor();
+            oldTitleColor = viewHolder.tipTitle.getCurrentTextColor();
+
             convertView.setTag(viewHolder);
         } else {
             viewHolder = (ViewHolder) convertView.getTag();
@@ -117,13 +121,30 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         viewHolder.tipDone.setTag(position);
         viewHolder.tipDone.setEnabled(true);
         viewHolder.tipIgnored.setEnabled(true);
+        viewHolder.tipDone.setText(R.string.done);
+        viewHolder.tipIgnored.setText(R.string.ignore);
+        deshade(viewHolder);
         if (tip.isDone()) {
-            viewHolder.tipDone.setEnabled(false);
+            viewHolder.tipIgnored.setEnabled(false);
+            viewHolder.tipDone.setText(R.string.not_done);
+            shade(viewHolder);
         }
         if (tip.isIgnored()) {
-            viewHolder.tipIgnored.setEnabled(false);
+            viewHolder.tipDone.setEnabled(false);
+            viewHolder.tipIgnored.setText(R.string.not_ignored);
+            shade(viewHolder);
         }
         // Return the completed view to render on screen
         return convertView;
+    }
+
+    private void deshade(ViewHolder viewHolder) {
+        viewHolder.tipTitle.setTextColor(oldTitleColor);
+        viewHolder.tipDescription.setTextColor(oldDescColor);
+    }
+
+    private void shade(ViewHolder viewHolder) {
+        viewHolder.tipTitle.setTextColor(mContext.getColor(R.color.greyed_out));
+        viewHolder.tipDescription.setTextColor(mContext.getColor(R.color.greyed_out));
     }
 }

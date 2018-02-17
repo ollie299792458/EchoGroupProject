@@ -9,5 +9,7 @@
     <string name="title_badges">Badges</string>
     <string name="done">Done</string>
     <string name="ignore">Ignore</string>
+    <string name="not_done">Undo</string>
+    <string name="not_ignored">Restore</string>
 
 </resources>
