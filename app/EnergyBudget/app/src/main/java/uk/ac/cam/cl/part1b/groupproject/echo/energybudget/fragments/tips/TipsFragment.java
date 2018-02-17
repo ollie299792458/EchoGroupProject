@@ -28,7 +28,7 @@ public class TipsFragment extends Fragment {
         //todo initialise database
         tips = new ArrayList<>();
 
-        tips.add(new Tip("First tip","Hello world",true,true.1))
+        tips.add(new Tip("First tip","Hello world",true,true, 1));
 
         return view;
     }
