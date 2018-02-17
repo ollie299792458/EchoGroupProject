@@ -7,11 +7,13 @@ import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v7.app.AppCompatActivity;
+import android.util.Log;
 import android.view.MenuItem;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
 public class MainActivity extends AppCompatActivity {
+    public static final String TAG = "MainActivity";
 
     private HomeFragment homeFragment;
     private DevicesFragment devicesFragment;
@@ -68,6 +70,10 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView navigation = findViewById(R.id.navigation);
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
+
+        UserData.getUser(user -> {
+            Log.d(TAG, "Use data fetched.");
+        });
     }
 
     public void changeFragment (Fragment fragment) {
