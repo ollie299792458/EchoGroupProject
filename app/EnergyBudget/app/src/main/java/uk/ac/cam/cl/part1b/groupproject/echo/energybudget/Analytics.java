@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -51,48 +52,48 @@ public class Analytics {
     // energy per use
 
     public void checkAppliance(int applianceTypeID) {
-        if (applianceTypeID == 1010101010) {
+        if (applianceTypeID == 24) {
             checkFridge();
         }
     }
 
     //returns the efficiency compared to a recommended baseline
     private double checkFridge() {
-        ApplianceData fridgeData = userData.getAppliance(1010101010);
-        // Get last 2 days of data in one hour slices
-        Map<Integer,Double> fridgeUsageHour = fridgeData.getData().get(UserData.TimeUnit.HOUR);
+        ApplianceData fridgeData = userData.getAppliance(24);
 
         // Check if usage in the last week has been higher than usual
-        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
-            double oldUsage = 0;
-            double newUsage = 0;
-            for (int i=0; i<28; i++) {
-                if (i<21) {
-                    oldUsage += result[i];
-                }
-                else {
-                    newUsage += result[i];
-                }
-            }
-            oldUsage = oldUsage/21;
-            newUsage = newUsage/7;
-
-            //check if there has been a significant increase
-            if (newUsage/oldUsage > FridgePercentageIncrease) {
-                //TODO: make a new tip
-            }
-        });
+        //TODO:MAke this compatable
+//        fridgeData.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+//            double oldUsage = 0;
+//            double newUsage = 0;
+//            for (int i=0; i<28; i++) {
+//                if (i<21) {
+//                    oldUsage += result[i];
+//                }
+//                else {
+//                    newUsage += result[i];
+//                }
+//            }
+//            oldUsage = oldUsage/21;
+//            newUsage = newUsage/7;
+//
+//            //check if there has been a significant increase
+//            if (newUsage/oldUsage > FridgePercentageIncrease) {
+//                //TODO: make a new tip
+//            }
+//        });
 
         // Check efficiency
         // find average from last 2 hours
-        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
-            double hourlyUsage = 0;
-            for (int i: result) {
-                hourlyUsage += i;
-            }
-            hourlyUsage/result.length;
-            return FridgeConsumption/hourlyUsage;
-        });
+        //TODO: Make this actually compatable
+//        fridgeData.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+//            double hourlyUsage = 0;
+//            for (int i: result) {
+//                hourlyUsage += i;
+//            }
+//            hourlyUsage/result.length;
+//            return FridgeConsumption/hourlyUsage;
+//        });
         return 0;
     }
 
@@ -101,9 +102,17 @@ public class Analytics {
     */
     public double percentageChangeTotal(int timeUnit) {
         UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getTotalUsage().get(unit)));
+    }
 
-        HashMap<Integer, Double> times = userData.getTotalUsage().get(unit);
+    public double percentageChangeAppliance(int applianceID, int timeUnit) {
+        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        //Use Vlad's data call
+        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+    }
 
+    private double percentageChange(Map<Integer, Double> times) {
         if(times.size() > 1) {
             TreeMap<Integer, Double> keys = new TreeMap<>(times);
             int stamp = keys.lastKey();
@@ -114,7 +123,4 @@ public class Analytics {
         }
         return 0.0;
     }
-
-    public double percentageChangeAppliance()
-
 }

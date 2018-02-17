@@ -48,6 +48,10 @@ public class ApplianceData {
         data.computeIfAbsent(timeUnit, k -> new HashMap<>()).putAll(usage);
     }
 
+    public void updateUsageCount() {
+        //To fill
+    }
+
     public int getId() {
         return id;
     }
@@ -83,6 +87,8 @@ public class ApplianceData {
     public String getMac() {
         return mac;
     }
+
+    public Map<UserData.TimeUnit, Map<Integer, Integer>> getUsageCount() { return this.usageCount; }
 
     public  Map<UserData.TimeUnit, Map<Integer, Double>> getData() { return this.data; }
 }
