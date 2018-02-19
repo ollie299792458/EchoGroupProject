@@ -29,6 +29,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
 
     private final Activity context;
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
+    private int unclickedItemIndex = -1;
     private int clickedItemIndex = -1;
     private String displayedCategory = "";
     private Map<Integer,String> iconNames;
@@ -119,7 +120,12 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
 
         if (position == clickedItemIndex) {
             lineChart.setVisibility(View.VISIBLE);
-            lineChart.animateX(800);
+            //lineChart.animateX(800);
+            lineChart.invalidate();
+        }
+
+        if (position == unclickedItemIndex) {
+            lineChart.setVisibility(View.GONE);
         }
 
         //TODO:this should display usage or something later
@@ -129,6 +135,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     }
 
     public void setVisibleChartIndex(int i) {
+        unclickedItemIndex = clickedItemIndex;
         clickedItemIndex = i;
         notifyDataSetChanged();
     }
