@@ -4,8 +4,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.TreeMap;
 
 public class ApplianceData {
     private int id; // id of the appliance
@@ -21,9 +20,7 @@ public class ApplianceData {
     private String mac; // sensor mac
 
     //For each time unit put timestamp and average usage
-    private Map<UserData.TimeUnit, Map<Integer, Double>> data = new HashMap<>();
-    //
-    private Map<UserData.TimeUnit, Map<Integer, Integer>> usageCount = new HashMap<>();
+    private UsageData data = new UsageData();
 
     /**
      * @param json Customer Metadata meter json
@@ -42,14 +39,10 @@ public class ApplianceData {
         manufacturer = json.isNull("manufacturer") ? "" : json.getString("manufacturer");
         modelNumber = json.isNull("model_number") ? "" : json.getString("model_number");
         mac = json.getString("mac");
-
-        for (UserData.TimeUnit t : UserData.TimeUnit.values()) {
-            data.put(t, new HashMap<>());
-        }
     }
 
-    public void updateData(UserData.TimeUnit timeUnit, HashMap<Integer, Double> usage) {
-        data.get(timeUnit).putAll(usage);
+    public void updateData(TimeUnit timeUnit, TreeMap<Integer, Double> usage) {
+        data.putRange(timeUnit, usage);
     }
 
     public void updateUsageCount() {
@@ -92,7 +85,7 @@ public class ApplianceData {
         return mac;
     }
 
-    public Map<UserData.TimeUnit, Map<Integer, Integer>> getUsageCount() { return this.usageCount; }
-
-    public  Map<UserData.TimeUnit, Map<Integer, Double>> getData() { return this.data; }
+    public UsageData getUsageData() {
+        return data;
+    }
 }

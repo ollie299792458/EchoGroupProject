@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
 
         UserData.getUser(user -> {
-            Log.d(TAG, "Use data fetched.");
+            Log.d(TAG, "User data fetched.");
         });
     }
 

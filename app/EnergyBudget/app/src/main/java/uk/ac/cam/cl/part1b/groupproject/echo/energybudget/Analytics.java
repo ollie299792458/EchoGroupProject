@@ -15,35 +15,35 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
-    private static HashMap<Integer,Double> efficiencyBenchmark;
-    private static HashMap<Integer,Double> usagePercentageIncreases;
+    private static HashMap<Integer,Double> efficiencyBenchmark = new HashMap<>();
+    private static HashMap<Integer,Double> usagePercentageIncreases = new HashMap<>();
 
-    private static HashMap<Integer, UserData.TimeUnit> deviceUseTime = new HashMap<>();
+    private static HashMap<Integer, TimeUnit> deviceUseTime = new HashMap<>();
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
     static {
-        deviceUseTime.put(5, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(6, UserData.TimeUnit.MIN);
-        deviceUseTime.put(8, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(9, UserData.TimeUnit.MIN);
-        deviceUseTime.put(15, UserData.TimeUnit.MIN);
-        deviceUseTime.put(16, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(20, UserData.TimeUnit.MIN);
-        deviceUseTime.put(24, UserData.TimeUnit.MONTH);
-        deviceUseTime.put(28, UserData.TimeUnit.MIN);
-        deviceUseTime.put(30, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(31, UserData.TimeUnit.MIN);
-        deviceUseTime.put(33, UserData.TimeUnit.HALFHOUR);
-        deviceUseTime.put(34, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(35, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(36, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(37, UserData.TimeUnit.MIN);
-        deviceUseTime.put(41, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(42, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(43, UserData.TimeUnit.HOUR);
-        deviceUseTime.put(44, UserData.TimeUnit.MONTH);
-        deviceUseTime.put(304, UserData.TimeUnit.HALFHOUR);
+        deviceUseTime.put(5, TimeUnit.HOUR);
+        deviceUseTime.put(6, TimeUnit.MIN);
+        deviceUseTime.put(8, TimeUnit.HOUR);
+        deviceUseTime.put(9, TimeUnit.MIN);
+        deviceUseTime.put(15, TimeUnit.MIN);
+        deviceUseTime.put(16, TimeUnit.HALFHOUR);
+        deviceUseTime.put(20, TimeUnit.MIN);
+        deviceUseTime.put(24, TimeUnit.MONTH);
+        deviceUseTime.put(28, TimeUnit.MIN);
+        deviceUseTime.put(30, TimeUnit.HALFHOUR);
+        deviceUseTime.put(31, TimeUnit.MIN);
+        deviceUseTime.put(33, TimeUnit.HALFHOUR);
+        deviceUseTime.put(34, TimeUnit.HOUR);
+        deviceUseTime.put(35, TimeUnit.HOUR);
+        deviceUseTime.put(36, TimeUnit.HOUR);
+        deviceUseTime.put(37, TimeUnit.MIN);
+        deviceUseTime.put(41, TimeUnit.HOUR);
+        deviceUseTime.put(42, TimeUnit.HOUR);
+        deviceUseTime.put(43, TimeUnit.HOUR);
+        deviceUseTime.put(44, TimeUnit.MONTH);
+        deviceUseTime.put(304, TimeUnit.HALFHOUR);
 
         for (int i : applianceIDs) {
             //TODO: make this actual sensible amounts of data
@@ -98,7 +98,7 @@ public class Analytics {
     public void updateEfficiency(int applianceTypeID) {
         // Check efficiency
         //TODO: Make this actually compatable
-//        appDataCache.getRecentUsage(UserData.TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+//        appDataCache.getRecentUsage(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
 //            // find average from last 2 hours
 //        }
 //            double hourlyUsage = 0;
@@ -115,7 +115,7 @@ public class Analytics {
     //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
         //TODO:MAke this compatable
-//        appDataCache.getRecentUsage(UserData.TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
+//        appDataCache.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
 //            double oldUsage = 0;
 //            double newUsage = 0;
 //            //comparing last week with the 3 weeks before it
@@ -141,15 +141,17 @@ public class Analytics {
     Less than 0 if energy saved
     */
     public double percentageChangeTotal(int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
-        return(percentageChange(userData.getTotalUsage().get(unit)));
+//        return(percentageChange(userData.getTotalUsage().get(unit)));
+        return 0.0;
     }
 
     public double percentageChangeAppliance(int applianceID, int timeUnit) {
-        UserData.TimeUnit unit = userData.timeUnitFromId.get(timeUnit);
+        TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
-        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+//        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+        return 0.0;
     }
 
     private double percentageChange(Map<Integer, Double> times) {
