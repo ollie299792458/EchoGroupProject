@@ -25,6 +25,14 @@
     <color name="heating_icon">#ff8533</color>
     <color name="light_icon">#ffdb4d</color>
 
+
+    <color name = "kitchen_badge">#9fdfbf</color>
+    <color name = "bathroom_badge">#99c2ff</color>
+    <color name = "entertainment_badge">#df9fdf</color>
+    <color name = "housekeeping_badge">#ff80b3</color>
+    <color name = "heating_badge">#ffb380</color>
+    <color name = "light_badge">#ffe680</color>
+
     <color name="greyed_out">#cccccc</color>
 
     <color name="time_greyed">#cccccc</color>

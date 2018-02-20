@@ -66,7 +66,7 @@ public class BadgeAdapter extends BaseAdapter {
             // if it's not recycled, initialize some attributes
             imageView = new ImageView(mContext);
             DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
-            int width = (int) (displayMetrics.widthPixels * 0.25);
+            int width = displayMetrics.widthPixels / 3;
             int height = width;
             imageView.setLayoutParams(new GridView.LayoutParams(width, height));
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -80,7 +80,7 @@ public class BadgeAdapter extends BaseAdapter {
         if(!badgeState.get(icon)){
             imageView.clearColorFilter();
         } else {
-            DevicesFragment.setIconColour(imageView, DevicesFragment.colourSelection(category));
+            setIconColour(imageView, colourSelection(category));
         }
         return imageView;
     }
@@ -101,4 +101,36 @@ public class BadgeAdapter extends BaseAdapter {
             DevicesFragment.heating,
             DevicesFragment.light
     };
+
+    public static void setIconColour(ImageView imageView, int colour){
+        //Set the colour for the particular icon
+        imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), colour),
+                PorterDuff.Mode.SRC_ATOP);
+    }
+
+    public static int colourSelection(String category){
+        //get colour depending on category
+        int colour = 0;
+        switch(category){
+            case DevicesFragment.kitchen:
+                colour = R.color.kitchen_badge;
+                break;
+            case DevicesFragment.bathroom:
+                colour = R.color.bathroom_badge;
+                break;
+            case DevicesFragment.entertainment:
+                colour = R.color.entertainment_badge;
+                break;
+            case DevicesFragment.housekeeping:
+                colour = R.color.housekeeping_badge;
+                break;
+            case DevicesFragment.heating:
+                colour = R.color.heating_badge;
+                break;
+            case DevicesFragment.light:
+                colour = R.color.light_badge;
+                break;
+        }
+        return colour;
+    }
 }
