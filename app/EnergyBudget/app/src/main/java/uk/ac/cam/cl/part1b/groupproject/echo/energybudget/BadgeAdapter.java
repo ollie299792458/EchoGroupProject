@@ -1,5 +1,6 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import android.bluetooth.BluetoothClass;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.support.v4.content.ContextCompat;
@@ -22,7 +23,7 @@ public class BadgeAdapter extends BaseAdapter {
     public BadgeAdapter(Context c) {
         mContext = c;
         badgeState = new HashMap<>();
-        for(Integer icon : badgeIcons){
+        for(Integer icon : deviceBadgeIcons){
             badgeState.put(icon, false);
         }
         UserData.getUser(user -> {
@@ -33,8 +34,11 @@ public class BadgeAdapter extends BaseAdapter {
 
     //hardcoded for now
     public void calculateBadges() {
-        setBadgeState(R.drawable.badge_fridge,analytics.checkBadge1());
-        setBadgeState(R.drawable.badge_light, analytics.checkBadge1());
+        setBadgeState(R.drawable.kettle_badge,analytics.checkBadge1());
+        setBadgeState(R.drawable.drier_badge, analytics.checkBadge1());
+        setBadgeState(R.drawable.tv_badge, analytics.checkBadge1());
+        setBadgeState(R.drawable.heater_badge, analytics.checkBadge1());
+        setBadgeState(R.drawable.light_badge, analytics.checkBadge1());
     }
 
     public void setBadgeState(Integer icon, Boolean value){
@@ -44,7 +48,7 @@ public class BadgeAdapter extends BaseAdapter {
 
 
     public int getCount() {
-        return badgeIcons.length;
+        return deviceBadgeIcons.length;
     }
 
     public Object getItem(int position) {
@@ -70,29 +74,31 @@ public class BadgeAdapter extends BaseAdapter {
         } else {
             imageView = (ImageView) convertView;
         }
-        Integer icon = badgeIcons[position];
+        Integer icon = deviceBadgeIcons[position];
         imageView.setImageResource(icon);
+        String category = deviceBadgeCategories[position];
         if(!badgeState.get(icon)){
-            imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), R.color.greyed_out),
-                    PorterDuff.Mode.SRC_ATOP);
-        } else {
             imageView.clearColorFilter();
+        } else {
+            DevicesFragment.setIconColour(imageView, DevicesFragment.colourSelection(category));
         }
         return imageView;
     }
 
     // references to our images
-    private Integer[] badgeIcons = {
-            R.drawable.badge_fridge,
-            R.drawable.badge_light,
-            R.drawable.badge_tv,
-            R.drawable.badge_fridge,
-            R.drawable.badge_light,
-            R.drawable.badge_tv,
-            R.drawable.badge_fridge,
-            R.drawable.badge_light,
-            R.drawable.badge_tv,R.drawable.badge_fridge,
-            R.drawable.badge_light,
-            R.drawable.badge_tv
+    private Integer[] deviceBadgeIcons = {
+            R.drawable.kettle_badge,
+            R.drawable.drier_badge,
+            R.drawable.tv_badge,
+            R.drawable.heater_badge,
+            R.drawable.light_badge
+    };
+
+    private String[] deviceBadgeCategories = {
+            DevicesFragment.kitchen,
+            DevicesFragment.bathroom,
+            DevicesFragment.entertainment,
+            DevicesFragment.heating,
+            DevicesFragment.light
     };
 }
