@@ -8,14 +8,20 @@ import android.view.ViewGroup;
 import android.widget.GridView;
 
 public class BadgesFragment extends Fragment {
+    public final static String device = "device";
+    public final static String house = "house";
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.badges_fragment, container, false);
 
-        GridView gridview = view.findViewById(R.id.badges_grid);
-        gridview.setAdapter(new BadgeAdapter(getContext()));
+        ExpandableGridView deviceGridview = view.findViewById(R.id.device_badges_grid);
+        deviceGridview.setExpanded(true);
+        deviceGridview.setAdapter(new BadgeAdapter(getContext(), device));
+        ExpandableGridView houseGridview = view.findViewById(R.id.house_badges_grid);
+        houseGridview.setAdapter(new BadgeAdapter(getContext(), house));
+        houseGridview.setExpanded(true);
         return view;
     }
 }

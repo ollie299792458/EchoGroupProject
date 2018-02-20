@@ -17,25 +17,13 @@ import java.util.Map;
 
 public class BadgeAdapter extends BaseAdapter {
     private Context mContext;
+    private String mType;
     private Map<String,Integer> badgeState;
     private Analytics analytics;
     public final static String tree = "tree";
     public final static String flower = "flower";
     public final static String sheep = "sheep";
     public final static String mountain = "mountain";
-    private static ArrayList<String> badgeCategories;
-    static {
-        badgeCategories = new ArrayList<>();
-        badgeCategories.add(tree);
-        badgeCategories.add(flower);
-        badgeCategories.add(sheep);
-        badgeCategories.add(mountain);
-        badgeCategories.add(DevicesFragment.kitchen);
-        badgeCategories.add(DevicesFragment.bathroom);
-        badgeCategories.add(DevicesFragment.entertainment);
-        badgeCategories.add(DevicesFragment.heating);
-        badgeCategories.add(DevicesFragment.light);
-    };
 
     private static Map<Integer, Integer> badgeLevels;
     static{
@@ -57,7 +45,15 @@ public class BadgeAdapter extends BaseAdapter {
 
 
     // references to our images
-    private Integer[] badgeIcons = {
+    private Integer[] deviceBadgeIcons = {
+            R.drawable.kettle_badge,
+            R.drawable.drier_badge,
+            R.drawable.tv_badge,
+            R.drawable.heater_badge,
+            R.drawable.light_badge
+    };
+
+    private Integer[] houseBadgeIcons = {
             R.drawable.tree1_badge,
             R.drawable.tree2_badge,
             R.drawable.tree3_badge,
@@ -66,11 +62,6 @@ public class BadgeAdapter extends BaseAdapter {
             R.drawable.flower3_badge,
             R.drawable.sheep_badge,
             R.drawable.mountain_badge,
-            R.drawable.kettle_badge,
-            R.drawable.drier_badge,
-            R.drawable.tv_badge,
-            R.drawable.heater_badge,
-            R.drawable.light_badge
     };
 
     private static Map<Integer, String> badgeCategoryMap;
@@ -92,10 +83,14 @@ public class BadgeAdapter extends BaseAdapter {
     }
 
 
-    public BadgeAdapter(Context c) {
+    public BadgeAdapter(Context c, String type) {
         mContext = c;
+        mType = type;
         badgeState = new HashMap<>();
-        for(Integer icon : badgeIcons){
+        for(Integer icon : deviceBadgeIcons){
+            badgeState.put(badgeCategoryMap.get(icon), 0);
+        }
+        for(Integer icon : houseBadgeIcons){
             badgeState.put(badgeCategoryMap.get(icon), 0);
         }
         UserData.getUser(user -> {
@@ -106,7 +101,7 @@ public class BadgeAdapter extends BaseAdapter {
 
     //hardcoded for now
     public void calculateBadges() {
-        for(String category : badgeCategories){
+        for(String category : badgeCategoryMap.values()){
             setBadgeState(category,analytics.checkBadge1());
         }
     }
@@ -118,7 +113,11 @@ public class BadgeAdapter extends BaseAdapter {
 
 
     public int getCount() {
-        return badgeIcons.length;
+        if (mType.equals(BadgesFragment.device)){
+            return deviceBadgeIcons.length;
+        } else {
+            return houseBadgeIcons.length;
+        }
     }
 
     public Object getItem(int position) {
@@ -136,7 +135,7 @@ public class BadgeAdapter extends BaseAdapter {
             // if it's not recycled, initialize some attributes
             imageView = new ImageView(mContext);
             DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
-            int width = (int)(displayMetrics.widthPixels / 3.5);
+            int width = displayMetrics.widthPixels / 4;
             int height = width;
             imageView.setLayoutParams(new GridView.LayoutParams(width, height));
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -145,7 +144,14 @@ public class BadgeAdapter extends BaseAdapter {
             imageView = (ImageView) convertView;
         }
 
-        Integer icon = badgeIcons[position];
+        Integer[] currentIcons;
+        if (mType.equals(BadgesFragment.house)){
+            currentIcons = houseBadgeIcons;
+        } else {
+            currentIcons = deviceBadgeIcons;
+        }
+
+        Integer icon = currentIcons[position];
         imageView.setImageResource(icon);
         String category = badgeCategoryMap.get(icon);
         if(badgeState.get(category)<badgeLevels.get(icon)){
