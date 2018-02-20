@@ -211,7 +211,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     }
 
     private PieChart pieChart;
-    CustomListAdapter adapter;
+    DeviceCustomListAdapter adapter;
     public static UserData userData;
 
     @Override
@@ -229,7 +229,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         ArrayList<String> deviceNames = new ArrayList<>(nameMap.values());
 
         //set the listview adapter
-        adapter = new CustomListAdapter(getActivity(), deviceNames);
+        adapter = new DeviceCustomListAdapter(getActivity(), deviceNames);
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
 

@@ -24,9 +24,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CustomListAdapter extends ArrayAdapter<String> implements Filterable {
+public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Filterable {
 
-    private int clickedItemIndex = -1;
+    private int selectedDeviceItem = -1;
     private final Activity context;
     //keep a hidden positions list in order to dynamically adjust displayed content
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
@@ -37,9 +37,8 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
 
-    private int selectedDeviceItem = -1;
 
-    public CustomListAdapter(Activity context, List<String> deviceNames) {
+    public DeviceCustomListAdapter(Activity context, List<String> deviceNames) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
 
@@ -118,8 +117,9 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     //todo use recycled view (see fragment tips adapter)
     @NonNull
     public View getView(int position, View view, @NonNull ViewGroup parent) {
-        //check if need to update the dataset
+        //TODO: uncomment when pie chart uses data
         //updateCurrentCategory();
+
         //hide items as necessary
         for(Integer hiddenIndex : hiddenPositions) {
             if(hiddenIndex <= position) {
@@ -177,8 +177,11 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     }
 
     public void setVisibleChartIndex(int i) {
-        clickedItemIndex = i;
-        selectedDeviceItem = idList.get(visiblePositions.get(i));
+        if (selectedDeviceItem == idList.get(visiblePositions.get(i))) {
+            selectedDeviceItem = -1;
+        }else{
+            selectedDeviceItem = idList.get(visiblePositions.get(i));
+        }
         notifyDataSetChanged();
     }
 }
