@@ -43,15 +43,14 @@ public class HomeFragment extends Fragment {
     private double rootWidth;
     private double rootHeight;
 
+    private Calendar cal;
+
     private void moveSunAndMoon() {
         //Defining size of elipse the sun moves through
         double minorAxis = 0.4*rootHeight;
         double majorAxis = 0.35*rootWidth;
 
         //Finding the time
-        Date date = new Date();
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
         int hours = cal.get(Calendar.HOUR_OF_DAY);
         int minutes = cal.get(Calendar.MINUTE);
         double time = hours+minutes/60;
@@ -79,9 +78,6 @@ public class HomeFragment extends Fragment {
 
     private void colourSky() {
         //Finding the time
-        Date date = new Date();
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
         int hours = cal.get(Calendar.HOUR_OF_DAY);
         int minutes = cal.get(Calendar.MINUTE);
         int time = 60*hours+minutes;
@@ -120,9 +116,6 @@ public class HomeFragment extends Fragment {
         DevicesFragment.setIconColour(mCloud,getCloudColour());
 
         //Finding the time
-        Date date = new Date();
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
         int minutes = cal.get(Calendar.MINUTE);
         double time = (minutes-15)/30; //between -0.5 and 1.5
 
@@ -252,8 +245,12 @@ public class HomeFragment extends Fragment {
         mBigDipper = rootView.findViewById(R.id.BigDipper);
         mBigDipper.setVisibility(View.GONE);
         mCloud = rootView.findViewById(R.id.Cloud);
-//        drawLandscape();
 
+        //Finding the time
+        Date date = new Date();
+        this.cal = Calendar.getInstance();
+        cal.setTime(date);
+//        drawLandscape();
 
         // Inflate the layout for this fragment
         return rootView;
