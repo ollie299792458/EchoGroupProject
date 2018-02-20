@@ -6,6 +6,9 @@ import java.util.TreeMap;
 
 
 public class UsageData {
+    private HashMap<TimeUnit, TreeMap<Integer, Double>> data;
+    private HashMap<TimeUnit, TreeMap<Integer, Integer>> ranges;
+
     public UsageData() {
         data = new HashMap<>();
         ranges = new HashMap<>();
@@ -60,6 +63,7 @@ public class UsageData {
                 startTime = prevStart;
             }
         }
+        //Necessary?
         Integer nextStart = unitRange.higherKey(startTime);
         if (nextStart != null) {
             int nextEnd = unitRange.get(nextStart);
@@ -86,7 +90,4 @@ public class UsageData {
         return unitData.subMap(startTime, endTime + 1);
 //        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
     }
-
-    private HashMap<TimeUnit, TreeMap<Integer, Double>> data;
-    private HashMap<TimeUnit, TreeMap<Integer, Integer>> ranges;
 }

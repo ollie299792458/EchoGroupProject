@@ -2,13 +2,16 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.util.SparseArray;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
@@ -22,7 +25,10 @@ public class Analytics {
     private static SparseArray<Double> efficiencyBenchmark = new SparseArray<>();
     private static SparseArray<Double> usagePercentageIncreases = new SparseArray<>();
 
+    private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
+    private static double threshold = 0.5;
+    private static Integer lastCalculated = null;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
@@ -118,27 +124,26 @@ public class Analytics {
 
     //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
-        //TODO:MAke this compatable
-//        appDataCache.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
-//            double oldUsage = 0;
-//            double newUsage = 0;
-//            //comparing last week with the 3 weeks before it
-//            for (int i=0; i<28; i++) {
-//                if (i<21) {
-//                    oldUsage += result[i];
-//                }
-//                else {
-//                    newUsage += result[i];
-//                }
-//            }
-//            oldUsage = oldUsage/3;
-//            newUsage = newUsage;
-//
-//            //check if there has been a significant increase
-//            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
-//                //TODO: make a new tip
-//            }
-//        });
+        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSecs(), 28, result -> {
+            double oldUsage = 0;
+            double newUsage = 0;
+            //comparing last week with the 3 weeks before it
+            Object[] values = result.values().toArray();
+            for (int i=0; i<28; i++) {
+                if (i<21) {
+                    oldUsage += (double)values[i];;
+                }
+                else {
+                    newUsage += (double)values[i];
+                }
+            }
+            oldUsage = oldUsage/3;
+
+            //check if there has been a significant increase
+            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
+                //TODO: make a new tip
+            }
+        });
     }
 
     /* Returns the percentage change in energy usage since last week
@@ -170,7 +175,81 @@ public class Analytics {
         return 0.0;
     }
 
-    public int getNumUsage(int applianceID, int timeframe) {
-        return 0;
+    /* Calculates the number of usages and the time used for of the
+    appliance for the last day */
+    public void calculateUsage(int applianceID) {
+        ApplianceData app = userData.getAppliance(applianceID);
+        int endStamp = (int) System.currentTimeMillis()/1000;
+        TimeUnit t = deviceUseTime.get(applianceID);
+        TreeMap<Integer, Integer> numUsagesDaily = app.getNumUsagesDaily();
+        TreeMap<Integer, Integer> unitUsagesDaily = app.getTimeUsageDaily();
+        if(!numUsagesDaily.isEmpty()) {
+            if (endStamp > numUsagesDaily.firstKey() + 86400) {
+                endStamp = numUsagesDaily.firstKey() + 86400;
+            } else {
+                return;
+            }
+        }
+        final int end = endStamp;
+
+        userData.getRange(t, endStamp, 86400/TimeUnit.toSec(t), result -> {
+            int numUsages = 0;
+            int unitUsages = 0;
+            Double[] energies = (Double[]) result.values().toArray();
+            double appThreshold = threshold*TimeUnit.toSec(t);
+            boolean isOn = false;
+            if(energies[0] > appThreshold) {
+                isOn = true;
+                unitUsages++;
+            }
+
+            for(int i=1; i<energies.length; i++) {
+                if(isOn) {
+                    if(energies[i] < appThreshold) isOn = false;
+                    else unitUsages++;
+                } else {
+                    if(energies[i] > appThreshold) {
+                        isOn = true;
+                        numUsages++;
+                        unitUsages++;
+                    }
+                }
+            }
+
+            numUsagesDaily.put(end, numUsages);
+            unitUsagesDaily.put(end, unitUsages*TimeUnit.toSec(t));
+        });
+    }
+
+    /* Returns an estimate of the number of times the device has been used
+    for up to a maximum of numDays days returned as a number of uses per day
+     */
+    public List<Integer> getNumUsage(int applianceID, int numDays) {
+        calculateUsage(applianceID);
+        ApplianceData app = userData.getAppliance(applianceID);
+        List<Integer> usages = new ArrayList<>(app.getNumUsagesDaily().values());
+        if(numDays > usages.size()) return usages;
+        else { List<Integer> toReturn = usages
+                .stream()
+                .limit(numDays)
+                .collect(Collectors.toList());
+            return toReturn;
+        }
+    }
+
+    /* Returns an estimate of the amount of time the device has been used in seconds
+    for up to a maximum of numDays days returned as a list of seconds per day
+     */
+    public List<Integer> getUnitUsage(int applianceID, int numDays) {
+        calculateUsage(applianceID);
+        ApplianceData app = userData.getAppliance(applianceID);
+        List<Integer> usages = new ArrayList<>(app.getTimeUsageDaily().values());
+        if(numDays > usages.size()) return usages;
+        else { List<Integer> toReturn = usages
+                .stream()
+                .limit(numDays)
+                .collect(Collectors.toList());
+            return toReturn;
+        }
     }
 }

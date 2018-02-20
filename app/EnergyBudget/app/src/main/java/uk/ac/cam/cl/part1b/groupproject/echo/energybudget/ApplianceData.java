@@ -4,7 +4,13 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+<<<<<<< HEAD
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+=======
 import java.util.SortedMap;
+>>>>>>> 67bd0e6c57835c03b0e593f384eda60600c7ad40
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
@@ -22,6 +28,8 @@ public class ApplianceData {
     private String manufacturer; // Will probably be empty
     private String modelNumber; // Also probably empty
     private String mac; // sensor mac
+    private TreeMap<Integer, Integer> numUsagesDaily = new TreeMap<>(Comparator.reverseOrder());
+    private TreeMap<Integer, Integer> timeUsageDaily = new TreeMap<>(Comparator.reverseOrder());
 
     //For each time unit put timestamp and average usage
     private UsageData usage = new UsageData();
@@ -112,4 +120,8 @@ public class ApplianceData {
     public UsageData getUsageData() {
         return usage;
     }
+
+    public TreeMap<Integer, Integer> getNumUsagesDaily() { return numUsagesDaily; }
+
+    public TreeMap<Integer, Integer> getTimeUsageDaily() { return timeUsageDaily; }
 }

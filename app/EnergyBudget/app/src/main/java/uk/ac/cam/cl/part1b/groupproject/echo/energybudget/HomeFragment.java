@@ -38,6 +38,7 @@ public class HomeFragment extends Fragment {
     private ImageView mFruitTree;
     private ImageView mMountain;
     private ImageView mBigDipper;
+    private ImageView mCloud;
 
     private double rootWidth;
     private double rootHeight;
@@ -108,6 +109,30 @@ public class HomeFragment extends Fragment {
         mLandscape.setBackgroundColor(ResourcesCompat.getColor(getResources(), skyColour, null));
     }
 
+    private int getCloudColour() {
+        int cloudColour = R.color.happyCloud;
+        return cloudColour;
+    }
+
+    private void moveCloud() {
+
+        // Colour Cloud
+        DevicesFragment.setIconColour(mCloud,getCloudColour());
+
+        //Finding the time
+        Date date = new Date();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        int minutes = cal.get(Calendar.MINUTE);
+        double time = (minutes-15)/30; //between -0.5 and 1.5
+
+        // don't want it always on the screen so use time multiplier
+        double xCoord = time*rootWidth;
+
+        mCloud.animate().x((float)xCoord).setDuration(0);
+
+    }
+
     private boolean hasUnlockedPines() {
         return true;
     }
@@ -158,6 +183,7 @@ public class HomeFragment extends Fragment {
     private void drawLandscape() {
         moveSunAndMoon();
         colourSky();
+        moveCloud();
 
         if (!hasUnlockedPines()){
             mPines.setVisibility(View.GONE);
@@ -225,6 +251,7 @@ public class HomeFragment extends Fragment {
         mMountain = rootView.findViewById(R.id.Mountain);
         mBigDipper = rootView.findViewById(R.id.BigDipper);
         mBigDipper.setVisibility(View.GONE);
+        mCloud = rootView.findViewById(R.id.Cloud);
 //        drawLandscape();
 
 
