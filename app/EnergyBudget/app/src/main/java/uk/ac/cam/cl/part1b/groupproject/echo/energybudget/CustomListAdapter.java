@@ -13,17 +13,14 @@ import android.widget.Filterable;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,26 +28,39 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
 
     private int clickedItemIndex = -1;
     private final Activity context;
+    //keep a hidden positions list in order to dynamically adjust displayed content
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
-    private String displayedCategory = "";
+    //initialise displayedCategory to empty strng
+    private String displayedCategory;
+
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
 
     public CustomListAdapter(Activity context, List<String> deviceNames) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
+
+        //get a list of ids
         idList = new ArrayList<>(DevicesFragment.iconMap.keySet());
+
+        //map from typeIds which are used in iconMap and nameMap to actual Ids in user data
         idMap = new HashMap<>();
         for (int j=0; j<DevicesFragment.userData.appliances.size(); j++){
+            //for each available appliance for the user, map the typeId to actual id
             int key = DevicesFragment.userData.appliances.keyAt(j);
-            // get the object by the key.
-            ApplianceData ad = DevicesFragment.userData.appliances.get(key);
-            int typeId = ad.getTypeId();
+            int typeId = DevicesFragment.userData.appliances.get(key).getTypeId();
             idMap.put(typeId, key);
         }
+
+        displayedCategory = "";
+        sortIdList();
+        updateHiddenPositions();
+        notifyDataSetChanged();
     }
 
-    public void updateHiddenPositions(){
+    private void updateHiddenPositions(){
+        //add an id to hidden position if the user has no data for this appliance
+        //or if the category is different than the selected category
         hiddenPositions.clear();
         for(int i=0; i<idList.size(); i++){
             String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
@@ -61,46 +71,58 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         }
     }
 
-    public void sortIdList(){
+    private void sortIdList(){
+        //sort the list of appliances in list view
         idList.sort(new Comparator<Integer>(){
             public int compare(Integer id1,Integer id2){
+                //compare if both are in user data
+                //if not in user data treat as smaller
                 if (idMap.keySet().contains(id1)){
                     if (idMap.keySet().contains(id2)){
                         String name1 = DevicesFragment.userData.getAppliance(idMap.get(id1)).getTypeName();
                         String name2 = DevicesFragment.userData.getAppliance(idMap.get(id2)).getTypeName();
-                        return name2.compareTo(name1);
+                        return name1.compareTo(name2);
                     } else {
-                        return -1;
+                        return 1;
                     }
                 } else {
-                    return 1;
+                    if (idMap.keySet().contains(id2)) {
+                        return -1;
+                    }
+                    else{
+                        return 0;
+                    }
                 }
             }});
     }
 
+    //get count of visible objects
     public int getCount() {
         return idList.size() - hiddenPositions.size();
     }
 
     public void updateCurrentCategory(){
-        String currentCategory = DevicesFragment.currentCategory;
-        if (!currentCategory.equals(displayedCategory)){
-            displayedCategory = currentCategory;
-        }
+        //update the list
+        displayedCategory = DevicesFragment.currentCategory;
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
+
     }
 
     //todo use recycled view (see fragment tips adapter)
     @NonNull
     public View getView(int position, View view, @NonNull ViewGroup parent) {
-        updateCurrentCategory();
+        //check if need to update the dataset
+        //updateCurrentCategory();
+        //hide items as necessary
         for(Integer hiddenIndex : hiddenPositions) {
             if(hiddenIndex <= position) {
                 position = position + 1;
             }
         }
+
+        //inflate the template layout
         LayoutInflater inflater=context.getLayoutInflater();
         View rowView = inflater.inflate(R.layout.custom_list, null,true);
         TextView title = rowView.findViewById(R.id.item);
@@ -108,6 +130,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         TextView extra = rowView.findViewById(R.id.textView);
         LineChart lineChart = rowView.findViewById(R.id.lineChart);
 
+        //get the icon and name
         int id = idList.get(position);
         int icon = DevicesFragment.iconMap.get(id);
         title.setText(DevicesFragment.nameMap.get(id));
