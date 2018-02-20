@@ -63,7 +63,8 @@ public class Analytics {
     }
 
     private boolean badge1Computed;
-    private boolean badge1;
+    //badge state as integers to indicate levels for house badges
+    private int badge1;
 
     private ApplianceData appDataCache;
 
@@ -75,13 +76,13 @@ public class Analytics {
     /* Badges checks
     * Badges class calls the check badge function for each badge */
 
-    public boolean checkBadge1() {
+    public int checkBadge1() {
         if (this.badge1Computed) {
             return this.badge1;
         }
         // Calculate Badge1
 
-        this.badge1 = true;
+        this.badge1 = 1;
         this.badge1Computed = true;
         return this.badge1;
     }

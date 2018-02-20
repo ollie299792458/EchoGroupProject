@@ -26,6 +26,10 @@
     <color name="light_icon">#ffdb4d</color>
 
 
+    <color name = "tree_badge">#9fc69f</color>
+    <color name = "flower_badge">#ff6666</color>
+    <color name = "sheep_badge">#dfbf9f</color>
+    <color name = "mountain_badge">#afafcf</color>
     <color name = "kitchen_badge">#9fdfbf</color>
     <color name = "bathroom_badge">#99c2ff</color>
     <color name = "entertainment_badge">#df9fdf</color>

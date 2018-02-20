@@ -1,6 +1,5 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
-import android.bluetooth.BluetoothClass;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.support.v4.content.ContextCompat;
@@ -11,20 +10,93 @@ import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 
 public class BadgeAdapter extends BaseAdapter {
     private Context mContext;
-    private Map<Integer,Boolean> badgeState;
+    private Map<String,Integer> badgeState;
     private Analytics analytics;
+    public final static String tree = "tree";
+    public final static String flower = "flower";
+    public final static String sheep = "sheep";
+    public final static String mountain = "mountain";
+    private static ArrayList<String> badgeCategories;
+    static {
+        badgeCategories = new ArrayList<>();
+        badgeCategories.add(tree);
+        badgeCategories.add(flower);
+        badgeCategories.add(sheep);
+        badgeCategories.add(mountain);
+        badgeCategories.add(DevicesFragment.kitchen);
+        badgeCategories.add(DevicesFragment.bathroom);
+        badgeCategories.add(DevicesFragment.entertainment);
+        badgeCategories.add(DevicesFragment.heating);
+        badgeCategories.add(DevicesFragment.light);
+    };
+
+    private static Map<Integer, Integer> badgeLevels;
+    static{
+        badgeLevels = new HashMap<>();
+        badgeLevels.put(R.drawable.tree1_badge, 1);
+        badgeLevels.put(R.drawable.tree2_badge, 2);
+        badgeLevels.put(R.drawable.tree3_badge, 3);
+        badgeLevels.put(R.drawable.flower1_badge, 1);
+        badgeLevels.put(R.drawable.flower2_badge, 2);
+        badgeLevels.put(R.drawable.flower3_badge, 3);
+        badgeLevels.put(R.drawable.sheep_badge, 1);
+        badgeLevels.put(R.drawable.mountain_badge, 1);
+        badgeLevels.put(R.drawable.kettle_badge, 1);
+        badgeLevels.put(R.drawable.drier_badge, 1);
+        badgeLevels.put(R.drawable.tv_badge, 1);
+        badgeLevels.put(R.drawable.heater_badge, 1);
+        badgeLevels.put(R.drawable.light_badge, 1);
+    }
+
+
+    // references to our images
+    private Integer[] badgeIcons = {
+            R.drawable.tree1_badge,
+            R.drawable.tree2_badge,
+            R.drawable.tree3_badge,
+            R.drawable.flower1_badge,
+            R.drawable.flower2_badge,
+            R.drawable.flower3_badge,
+            R.drawable.sheep_badge,
+            R.drawable.mountain_badge,
+            R.drawable.kettle_badge,
+            R.drawable.drier_badge,
+            R.drawable.tv_badge,
+            R.drawable.heater_badge,
+            R.drawable.light_badge
+    };
+
+    private static Map<Integer, String> badgeCategoryMap;
+    static{
+        badgeCategoryMap = new HashMap<>();
+        badgeCategoryMap.put(R.drawable.tree1_badge, tree);
+        badgeCategoryMap.put(R.drawable.tree2_badge, tree);
+        badgeCategoryMap.put(R.drawable.tree3_badge, tree);
+        badgeCategoryMap.put(R.drawable.flower1_badge, flower);
+        badgeCategoryMap.put(R.drawable.flower2_badge, flower);
+        badgeCategoryMap.put(R.drawable.flower3_badge, flower);
+        badgeCategoryMap.put(R.drawable.sheep_badge, sheep);
+        badgeCategoryMap.put(R.drawable.mountain_badge, mountain);
+        badgeCategoryMap.put(R.drawable.kettle_badge, DevicesFragment.kitchen);
+        badgeCategoryMap.put(R.drawable.drier_badge, DevicesFragment.bathroom);
+        badgeCategoryMap.put(R.drawable.tv_badge, DevicesFragment.entertainment);
+        badgeCategoryMap.put(R.drawable.heater_badge, DevicesFragment.heating);
+        badgeCategoryMap.put(R.drawable.light_badge, DevicesFragment.light);
+    }
+
 
     public BadgeAdapter(Context c) {
         mContext = c;
         badgeState = new HashMap<>();
-        for(Integer icon : deviceBadgeIcons){
-            badgeState.put(icon, false);
+        for(Integer icon : badgeIcons){
+            badgeState.put(badgeCategoryMap.get(icon), 0);
         }
         UserData.getUser(user -> {
             analytics = new Analytics(user);
@@ -34,21 +106,19 @@ public class BadgeAdapter extends BaseAdapter {
 
     //hardcoded for now
     public void calculateBadges() {
-        setBadgeState(R.drawable.kettle_badge,analytics.checkBadge1());
-        setBadgeState(R.drawable.drier_badge, analytics.checkBadge1());
-        setBadgeState(R.drawable.tv_badge, analytics.checkBadge1());
-        setBadgeState(R.drawable.heater_badge, analytics.checkBadge1());
-        setBadgeState(R.drawable.light_badge, analytics.checkBadge1());
+        for(String category : badgeCategories){
+            setBadgeState(category,analytics.checkBadge1());
+        }
     }
 
-    public void setBadgeState(Integer icon, Boolean value){
-        badgeState.put(icon, value);
+    public void setBadgeState(String category, Integer value){
+        badgeState.put(category, value);
         notifyDataSetChanged();
     }
 
 
     public int getCount() {
-        return deviceBadgeIcons.length;
+        return badgeIcons.length;
     }
 
     public Object getItem(int position) {
@@ -66,7 +136,7 @@ public class BadgeAdapter extends BaseAdapter {
             // if it's not recycled, initialize some attributes
             imageView = new ImageView(mContext);
             DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
-            int width = displayMetrics.widthPixels / 3;
+            int width = (int)(displayMetrics.widthPixels / 3.5);
             int height = width;
             imageView.setLayoutParams(new GridView.LayoutParams(width, height));
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -74,33 +144,17 @@ public class BadgeAdapter extends BaseAdapter {
         } else {
             imageView = (ImageView) convertView;
         }
-        Integer icon = deviceBadgeIcons[position];
+
+        Integer icon = badgeIcons[position];
         imageView.setImageResource(icon);
-        String category = deviceBadgeCategories[position];
-        if(!badgeState.get(icon)){
+        String category = badgeCategoryMap.get(icon);
+        if(badgeState.get(category)<badgeLevels.get(icon)){
             imageView.clearColorFilter();
         } else {
             setIconColour(imageView, colourSelection(category));
         }
         return imageView;
     }
-
-    // references to our images
-    private Integer[] deviceBadgeIcons = {
-            R.drawable.kettle_badge,
-            R.drawable.drier_badge,
-            R.drawable.tv_badge,
-            R.drawable.heater_badge,
-            R.drawable.light_badge
-    };
-
-    private String[] deviceBadgeCategories = {
-            DevicesFragment.kitchen,
-            DevicesFragment.bathroom,
-            DevicesFragment.entertainment,
-            DevicesFragment.heating,
-            DevicesFragment.light
-    };
 
     public static void setIconColour(ImageView imageView, int colour){
         //Set the colour for the particular icon
@@ -112,6 +166,18 @@ public class BadgeAdapter extends BaseAdapter {
         //get colour depending on category
         int colour = 0;
         switch(category){
+            case tree:
+                colour = R.color.tree_badge;
+                break;
+            case flower:
+                colour = R.color.flower_badge;
+                break;
+            case sheep:
+                colour = R.color.sheep_badge;
+                break;
+            case mountain:
+                colour = R.color.mountain_badge;
+                break;
             case DevicesFragment.kitchen:
                 colour = R.color.kitchen_badge;
                 break;
