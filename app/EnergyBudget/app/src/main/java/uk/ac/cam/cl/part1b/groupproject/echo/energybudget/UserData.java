@@ -10,6 +10,7 @@ import org.json.JSONObject;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Locale;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
@@ -80,7 +81,7 @@ public class UserData {
 
         for (int i = 0; i < len; i += 1) {
             JSONObject meter = meters.getJSONObject(i);
-            ApplianceData appliance = new ApplianceData(meter);
+            ApplianceData appliance = new ApplianceData(this, meter);
             appliances.put(appliance.getId(), appliance);
         }
     }
@@ -89,11 +90,11 @@ public class UserData {
      * Will query populate the data we are most likely to use
      */
     public void populateUsageData() {
-        cacheRecentUsage(TimeUnit.MIN, 120);
-        cacheRecentUsage(TimeUnit.HOUR, 48);
-        cacheRecentUsage(TimeUnit.DAY, 60);
-        cacheRecentUsage(TimeUnit.MONTH, 12);
-        cacheRecentUsage(TimeUnit.YEAR, 2);
+        fetchRecentUsage(TimeUnit.MIN, 120);
+        fetchRecentUsage(TimeUnit.HOUR, 48);
+        fetchRecentUsage(TimeUnit.DAY, 60);
+        fetchRecentUsage(TimeUnit.MONTH, 12);
+        fetchRecentUsage(TimeUnit.YEAR, 2);
     }
 
     /**
@@ -102,11 +103,22 @@ public class UserData {
      * @param unit TimeUnit for which to pull data.
      * @param numUnits how many units back to fetch(note API limitations)
      */
-    private void cacheRecentUsage(TimeUnit unit, int numUnits) {
-        cacheUsageRange(unit, (int) (System.currentTimeMillis() / 1000), numUnits);
+    private void fetchRecentUsage(TimeUnit unit, int numUnits) {
+        fetchRange(unit, (int) (System.currentTimeMillis() / 1000), numUnits);
     }
 
-    private void cacheUsageRange(TimeUnit unit, int endTime, int numUnits) {
+    public void fetchRange(TimeUnit unit, int endTime, int numUnits) {
+        fetchRange(unit, endTime, numUnits, () -> {});
+    }
+
+    /**
+     * Will fetch range of data for all appliances, regardless of if it is cached or not.
+     * @param unit
+     * @param endTime
+     * @param numUnits
+     * @param onSuccess
+     */
+    public void fetchRange(TimeUnit unit, int endTime, int numUnits, Runnable onSuccess) {
         // We don't support weekly yet
         if (unit == TimeUnit.WEEK) return;
 
@@ -126,6 +138,7 @@ public class UserData {
             ApiRequestTask task = new ApiRequestTask(dataObj -> {
                 try {
                     updateData(dataObj);
+                    onSuccess.run();
                 } catch (JSONException e) {
                     Log.w(TAG, "Invalid Json received.");
                     Log.w(TAG, e.getMessage());
@@ -136,6 +149,7 @@ public class UserData {
             e.printStackTrace();
         }
     }
+
     /**
      * @param applianceID
      * @return the ApplianceData, or null if id is invalid
@@ -218,6 +232,25 @@ public class UserData {
 
             this.totalUsage.putRange(unit, totalMap);
         }
+    }
+
+    /**
+     * Get range of data.
+     * @param unit
+     * @param endTime
+     * @param numUnits
+     * @param callback
+     */
+    public void getRange(TimeUnit unit, int endTime, int numUnits, Consumer<SortedMap<Integer, Double>> callback) {
+        int startTime = endTime - numUnits * TimeUnit.toSec(unit);
+        if (totalUsage.hasRange(unit, startTime, endTime)) {
+            callback.accept(totalUsage.getRange(unit, startTime, endTime));
+            return;
+        }
+
+        user.fetchRange(unit, endTime, numUnits, () ->
+            callback.accept(totalUsage.getRange(unit, startTime, endTime))
+        );
     }
 
     public Map<Integer, Double> percentageChangeAppliance(int timeUnit) {
