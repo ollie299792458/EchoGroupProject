@@ -1,6 +1,7 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import java.util.HashMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 
@@ -34,7 +35,7 @@ public class UsageData {
         return false;
     }
 
-    public void putRange(TimeUnit timeUnit, TreeMap<Integer, Double> range) {
+    public void putRange(TimeUnit timeUnit, SortedMap<Integer, Double> range) {
         if (range.isEmpty()) return;
 
         // put the new values anyway
@@ -74,14 +75,16 @@ public class UsageData {
     }
 
     /**
+     * NOTE: treat as read-only
      * NOTE: use check hasRange first to see if range is filled
      * @param timeUnit
      * @return all existing items in the range
      */
-    public TreeMap<Integer, Double> getRange(TimeUnit timeUnit, int startTime, int endTime) {
+    public SortedMap<Integer, Double> getRange(TimeUnit timeUnit, int startTime, int endTime) {
         TreeMap<Integer, Double> unitData = data.get(timeUnit);
 
-        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
+        return unitData.subMap(startTime, endTime + 1);
+//        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
     }
 
     private HashMap<TimeUnit, TreeMap<Integer, Double>> data;
