@@ -42,23 +42,49 @@
         </LinearLayout>
     </LinearLayout>
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/lineChart"
+    <FrameLayout
+        android:id="@+id/chartLayout"
         android:layout_width="match_parent"
-        android:layout_height="150dp"
+        android:layout_height="match_parent"
         android:visibility="visible">
 
         <RadioGroup
+            android:id="@+id/timeRadioGroup"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" >
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="horizontal"
+            android:visibility="gone">
 
-            <RadioButton
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/time_select_background"
-                android:button="@android:color/transparent"
+                android:text="Day" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Week" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="Month" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Year" />
         </RadioGroup>
-    </com.github.mikephil.charting.charts.LineChart>
+
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/lineChart"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:visibility="gone">
+
+        </com.github.mikephil.charting.charts.LineChart>
+
+    </FrameLayout>
 
 </LinearLayout>

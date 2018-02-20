@@ -21,4 +21,9 @@
     <color name="light_icon">#ffdb4d</color>
 
     <color name="greyed_out">#cccccc</color>
+
+    <color name="time_greyed">#cccccc</color>
+    <color name="time_selected">#eeeeee</color>
+
+    <color name="transparent">#00000000</color>
 </resources>

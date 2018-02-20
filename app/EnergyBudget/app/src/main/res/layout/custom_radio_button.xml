@@ -5,4 +5,4 @@
     android:layout_height="wrap_content"
     android:background="@drawable/time_select_background"
     android:button="@android:color/transparent"
-    android:text="Text" />
+    android:text="TEXT" />

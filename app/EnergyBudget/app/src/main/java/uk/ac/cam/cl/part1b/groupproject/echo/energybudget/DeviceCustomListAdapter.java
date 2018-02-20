@@ -10,7 +10,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Filterable;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.RadioGroup;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -135,6 +138,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         ImageView image = rowView.findViewById(R.id.icon);
         TextView extra = rowView.findViewById(R.id.textView);
         LineChart lineChart = rowView.findViewById(R.id.lineChart);
+        RadioGroup timeRadioGroup = rowView.findViewById(R.id.timeRadioGroup);
 
         //get the icon and name
         int id = idList.get(position);
@@ -168,7 +172,9 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         //if (clickedItemIndex != -1 && position == visiblePositions.get(clickedItemIndex)) {
         if (id == selectedDeviceItem){
             lineChart.setVisibility(View.VISIBLE);
-            lineChart.animateX(800);
+            lineChart.invalidate();
+
+            timeRadioGroup.setVisibility(View.VISIBLE);
         }
 
         //TODO:this should display usage or something later
