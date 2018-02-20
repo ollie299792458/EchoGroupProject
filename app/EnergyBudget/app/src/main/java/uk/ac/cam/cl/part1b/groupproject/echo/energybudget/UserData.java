@@ -63,7 +63,8 @@ public class UserData {
     private String customerId;
     private String postcode; // Only the first 4 digits provided
 
-    private SparseArray<ApplianceData> appliances = new SparseArray<>();
+
+    public SparseArray<ApplianceData> appliances = new SparseArray<>();
     private UsageData totalUsage = new UsageData();
 
     /**
