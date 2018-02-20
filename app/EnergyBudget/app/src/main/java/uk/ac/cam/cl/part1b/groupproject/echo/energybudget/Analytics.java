@@ -101,16 +101,15 @@ public class Analytics {
     // returns the efficiency compared to a recommended baseline
     public void updateEfficiency(int applianceTypeID) {
         // Check efficiency
-        //TODO: Make this actually compatable
-        appDataCache.getRange(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+        appDataCache.getRange(TimeUnit.HOUR, TimeUnit.nowSecs(), 12, result -> {
             // find average from last 12 hours
             double hourlyUsage = 0;
             //sum the amounts in the returned array
-            for (int i: result.values()) {
+            for (double i: result.values()) {
                 hourlyUsage += i;
             }
             //divide by the total number of hours
-            hourlyUsage = hourlyUsage/result.values().size;
+            hourlyUsage = hourlyUsage/result.values().size();
             //compare with benchmark
             double applianceComparisonEfficiency = this.efficiencyBenchmark.get(applianceTypeID)/hourlyUsage;
             // TODO: Put in application efficiencies;
