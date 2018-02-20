@@ -1,5 +1,7 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import android.util.SparseArray;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -15,10 +17,10 @@ import java.util.TreeMap;
 public class Analytics {
 
     public UserData userData;
-    private static HashMap<Integer,Double> efficiencyBenchmark = new HashMap<>();
-    private static HashMap<Integer,Double> usagePercentageIncreases = new HashMap<>();
+    private static SparseArray<Double> efficiencyBenchmark = new SparseArray<>();
+    private static SparseArray<Double> usagePercentageIncreases = new SparseArray<>();
 
-    private static HashMap<Integer, TimeUnit> deviceUseTime = new HashMap<>();
+    private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
