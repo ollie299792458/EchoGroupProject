@@ -30,11 +30,14 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
     private final Activity context;
     //keep a hidden positions list in order to dynamically adjust displayed content
     private ArrayList<Integer> hiddenPositions = new ArrayList<>();
+    private ArrayList<Integer> visiblePositions = new ArrayList<>();
     //initialise displayedCategory to empty strng
     private String displayedCategory;
 
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
+
+    private int selectedDeviceItem = -1;
 
     public CustomListAdapter(Activity context, List<String> deviceNames) {
         super(context, R.layout.custom_list, deviceNames);
@@ -62,11 +65,14 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         //add an id to hidden position if the user has no data for this appliance
         //or if the category is different than the selected category
         hiddenPositions.clear();
+        visiblePositions.clear();
         for(int i=0; i<idList.size(); i++){
             String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
             if (!displayedCategory.equals(category) && !displayedCategory.isEmpty()
                     || !idMap.keySet().contains(idList.get(i))){
                 hiddenPositions.add(i);
+            } else {
+                visiblePositions.add(i);
             }
         }
     }
@@ -83,11 +89,11 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
                         String name2 = DevicesFragment.userData.getAppliance(idMap.get(id2)).getTypeName();
                         return name1.compareTo(name2);
                     } else {
-                        return 1;
+                        return -1;
                     }
                 } else {
                     if (idMap.keySet().contains(id2)) {
-                        return -1;
+                        return 1;
                     }
                     else{
                         return 0;
@@ -107,7 +113,6 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
-
     }
 
     //todo use recycled view (see fragment tips adapter)
@@ -159,7 +164,8 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
         LineData lineData = new LineData(dataSet);
         lineChart.setData(lineData);
 
-        if (position == clickedItemIndex) {
+        //if (clickedItemIndex != -1 && position == visiblePositions.get(clickedItemIndex)) {
+        if (id == selectedDeviceItem){
             lineChart.setVisibility(View.VISIBLE);
             lineChart.animateX(800);
         }
@@ -172,6 +178,7 @@ public class CustomListAdapter extends ArrayAdapter<String> implements Filterabl
 
     public void setVisibleChartIndex(int i) {
         clickedItemIndex = i;
+        selectedDeviceItem = idList.get(visiblePositions.get(i));
         notifyDataSetChanged();
     }
 }
