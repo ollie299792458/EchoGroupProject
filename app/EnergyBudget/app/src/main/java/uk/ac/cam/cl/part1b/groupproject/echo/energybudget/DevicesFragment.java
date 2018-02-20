@@ -259,25 +259,25 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
         // Fill pie chart with bogus data for now
         List<PieEntry> entries = new ArrayList<>();
-        PieEntry kitchenEntry = new PieEntry(27.3f, kitchen);
-        PieEntry bathroomEntry = new PieEntry(8.32f, bathroom);
+        PieEntry kitchenEntry = new PieEntry(49.97f, kitchen);
+        PieEntry bathroomEntry = new PieEntry(16.88f, bathroom);
         PieEntry entertainmentEntry = new PieEntry(32.12f, entertainment);
-        PieEntry housekeepingEntry = new PieEntry(8.56f, housekeeping);
-        PieEntry heatingEntry = new PieEntry(22.67f, heating);
+        //PieEntry housekeepingEntry = new PieEntry(8.56f, housekeeping);
+        //PieEntry heatingEntry = new PieEntry(22.67f, heating);
         PieEntry lightEntry = new PieEntry(18.12f, light);
         entries.add(kitchenEntry);
         entries.add(bathroomEntry);
         entries.add(entertainmentEntry);
-        entries.add(housekeepingEntry);
-        entries.add(heatingEntry);
+        //entries.add(housekeepingEntry);
+        //entries.add(heatingEntry);
         entries.add(lightEntry);
 
         PieDataSet dataSet = new PieDataSet(entries, "");
         dataSet.setColors(ContextCompat.getColor(getContext(), R.color.kitchen_icon),
                 ContextCompat.getColor(getContext(), R.color.bathroom_icon),
                 ContextCompat.getColor(getContext(), R.color.entertainment_icon),
-                ContextCompat.getColor(getContext(), R.color.housekeeping_icon),
-                ContextCompat.getColor(getContext(), R.color.heating_icon),
+                //ContextCompat.getColor(getContext(), R.color.housekeeping_icon),
+                //ContextCompat.getColor(getContext(), R.color.heating_icon),
                 ContextCompat.getColor(getContext(), R.color.light_icon));
 
         PieData data = new PieData(dataSet);
@@ -304,12 +304,12 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 pieChart.highlightValue(highlight);
                 break;
             case housekeeping:
-                highlight = new Highlight(3.0f, housekeepingEntry.getValue(), 0);
-                pieChart.highlightValue(highlight);
+                //highlight = new Highlight(3.0f, housekeepingEntry.getValue(), 0);
+                //pieChart.highlightValue(highlight);
                 break;
             case heating:
-                highlight = new Highlight(4.0f, heatingEntry.getValue(), 0);
-                pieChart.highlightValue(highlight);
+                //highlight = new Highlight(4.0f, heatingEntry.getValue(), 0);
+                //pieChart.highlightValue(highlight);
                 break;
             case light:
                 highlight = new Highlight(5.0f, lightEntry.getValue(), 0);

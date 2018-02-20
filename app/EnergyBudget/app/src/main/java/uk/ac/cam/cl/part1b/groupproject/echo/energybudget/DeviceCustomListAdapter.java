@@ -108,17 +108,18 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
     public void updateCurrentCategory(){
         //update the list
-        displayedCategory = DevicesFragment.currentCategory;
-        sortIdList();
-        updateHiddenPositions();
-        notifyDataSetChanged();
+        if (!displayedCategory.equals(DevicesFragment.currentCategory)) {
+            displayedCategory = DevicesFragment.currentCategory;
+            sortIdList();
+            updateHiddenPositions();
+            notifyDataSetChanged();
+        }
     }
 
-    //todo use recycled view (see fragment tips adapter)
+    //TODO: use recycled view (see fragment tips adapter)
     @NonNull
     public View getView(int position, View view, @NonNull ViewGroup parent) {
-        //TODO: uncomment when pie chart uses data
-        //updateCurrentCategory();
+        updateCurrentCategory();
 
         //hide items as necessary
         for(Integer hiddenIndex : hiddenPositions) {
