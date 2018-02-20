@@ -1,5 +1,6 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
+import android.app.Activity;
 import android.content.Context;
 import android.support.annotation.NonNull;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import android.widget.TextView;
 import java.util.Comparator;
 import java.util.List;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.MainActivity;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 /**

@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
+
 /**
  * Created by henrymattinson on 17/02/2018.
  */
@@ -105,44 +107,43 @@ public class Analytics {
     // returns the efficiency compared to a recommended baseline
     public void updateEfficiency(int applianceTypeID) {
         // Check efficiency
-        //TODO: Make this actually compatable
-//        appDataCache.getRecentUsage(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
-//            // find average from last 2 hours
-//        }
-//            double hourlyUsage = 0;
-//            for (int i: result) {
-//                hourlyUsage += i;
-//            }
-//            hourlyUsage = hourlyUsage/result.length;
-//            //compare with benchmark
-//            double applianceComparisonEfficiency = this.efficiencyBenchmarks.get(applianceTypeID)/hourlyUsage;
-//            // TODO: Put somewhere useful
-////        });
+        appDataCache.getRange(TimeUnit.HOUR, TimeUnit.nowSecs(), 12, result -> {
+            // find average from last 12 hours
+            double hourlyUsage = 0;
+            //sum the amounts in the returned array
+            for (double i: result.values()) {
+                hourlyUsage += i;
+            }
+            //divide by the total number of hours
+            hourlyUsage = hourlyUsage/result.values().size();
+            //compare with benchmark
+            double applianceComparisonEfficiency = this.efficiencyBenchmark.get(applianceTypeID)/hourlyUsage;
+            // TODO: Put in application efficiencies;
+        });
     }
 
     //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
-        //TODO:MAke this compatable
-//        appDataCache.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
-//            double oldUsage = 0;
-//            double newUsage = 0;
-//            //comparing last week with the 3 weeks before it
-//            for (int i=0; i<28; i++) {
-//                if (i<21) {
-//                    oldUsage += result[i];
-//                }
-//                else {
-//                    newUsage += result[i];
-//                }
-//            }
-//            oldUsage = oldUsage/3;
-//            newUsage = newUsage;
-//
-//            //check if there has been a significant increase
-//            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
-//                //TODO: make a new tip
-//            }
-//        });
+        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSecs(), 28, result -> {
+            double oldUsage = 0;
+            double newUsage = 0;
+            //comparing last week with the 3 weeks before it
+            Object[] values = result.values().toArray();
+            for (int i=0; i<28; i++) {
+                if (i<21) {
+                    oldUsage += (double)values[i];;
+                }
+                else {
+                    newUsage += (double)values[i];
+                }
+            }
+            oldUsage = oldUsage/3;
+
+            //check if there has been a significant increase
+            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
+                //TODO: make a new tip
+            }
+        });
     }
 
     /* Returns the percentage change in energy usage since last week
