@@ -2,13 +2,16 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.util.SparseArray;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Created by henrymattinson on 17/02/2018.
@@ -22,6 +25,8 @@ public class Analytics {
 
     private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
+    private static double threshold = 0.5;
+    private static Integer lastCalculated = null;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
@@ -169,29 +174,81 @@ public class Analytics {
         return 0.0;
     }
 
-    public void calculateUsage(int applianceID, int timeframe) {
+    /* Calculates the number of usages and the time used for of the
+    appliance for the last day */
+    public void calculateUsage(int applianceID) {
         ApplianceData app = userData.getAppliance(applianceID);
         int endStamp = (int) System.currentTimeMillis()/1000;
         TimeUnit t = deviceUseTime.get(applianceID);
-        TreeMap<Integer, Integer> numUsages = app.getNumUsagesDaily();
-        TreeMap<Integer, Integer> unitUsages = app.getTimeUsageDaily();
-        if(!numUsages.isEmpty()) {
-            if(endStamp > numUsages.firstKey()+86400) {
-                endStamp = numUsages.firstKey()+86400;
+        TreeMap<Integer, Integer> numUsagesDaily = app.getNumUsagesDaily();
+        TreeMap<Integer, Integer> unitUsagesDaily = app.getTimeUsageDaily();
+        if(!numUsagesDaily.isEmpty()) {
+            if (endStamp > numUsagesDaily.firstKey() + 86400) {
+                endStamp = numUsagesDaily.firstKey() + 86400;
             } else {
                 return;
             }
+        }
+        final int end = endStamp;
 
         userData.getRange(t, endStamp, 86400/TimeUnit.toSec(t), result -> {
+            int numUsages = 0;
+            int unitUsages = 0;
+            Double[] energies = (Double[]) result.values().toArray();
+            double appThreshold = threshold*TimeUnit.toSec(t);
+            boolean isOn = false;
+            if(energies[0] > appThreshold) {
+                isOn = true;
+                unitUsages++;
+            }
 
+            for(int i=1; i<energies.length; i++) {
+                if(isOn) {
+                    if(energies[i] < appThreshold) isOn = false;
+                    else unitUsages++;
+                } else {
+                    if(energies[i] > appThreshold) {
+                        isOn = true;
+                        numUsages++;
+                        unitUsages++;
+                    }
+                }
+            }
+
+            numUsagesDaily.put(end, numUsages);
+            unitUsagesDaily.put(end, unitUsages*TimeUnit.toSec(t));
         });
     }
 
-    public int getNumUsage(int applianceID, int timeframe) {
-        return 0;
+    /* Returns an estimate of the number of times the device has been used
+    for up to a maximum of numDays days returned as a number of uses per day
+     */
+    public List<Integer> getNumUsage(int applianceID, int numDays) {
+        calculateUsage(applianceID);
+        ApplianceData app = userData.getAppliance(applianceID);
+        List<Integer> usages = new ArrayList<>(app.getNumUsagesDaily().values());
+        if(numDays > usages.size()) return usages;
+        else { List<Integer> toReturn = usages
+                .stream()
+                .limit(numDays)
+                .collect(Collectors.toList());
+            return toReturn;
+        }
     }
 
-    public int getUnitUsage(int applianceID, int timeframe) {
-        return 0;
+    /* Returns an estimate of the amount of time the device has been used in seconds
+    for up to a maximum of numDays days returned as a list of seconds per day
+     */
+    public List<Integer> getUnitUsage(int applianceID, int numDays) {
+        calculateUsage(applianceID);
+        ApplianceData app = userData.getAppliance(applianceID);
+        List<Integer> usages = new ArrayList<>(app.getTimeUsageDaily().values());
+        if(numDays > usages.size()) return usages;
+        else { List<Integer> toReturn = usages
+                .stream()
+                .limit(numDays)
+                .collect(Collectors.toList());
+            return toReturn;
+        }
     }
 }
