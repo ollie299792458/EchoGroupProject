@@ -10,6 +10,7 @@ import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.MenuItem;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipDatabase;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
 public class MainActivity extends AppCompatActivity {

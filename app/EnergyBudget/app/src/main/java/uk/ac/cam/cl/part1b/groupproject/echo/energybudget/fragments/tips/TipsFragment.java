@@ -7,15 +7,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ListView;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 public class TipsFragment extends Fragment {
-    private List<Tip> tips;
+
     private ListView listView;
     private CustomListAdapterTip listAdapter;
+
+    private TipDatabase tipDatabase;
+    private List<Tip> tips;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -26,9 +30,6 @@ public class TipsFragment extends Fragment {
         //initialise objects
         listView = view.findViewById(R.id.tips_listview);
 
-        //todo initialise database
-        tips = new ArrayList<>();
-
         listAdapter = new CustomListAdapterTip(tips, getContext());
 
         listView.setAdapter(listAdapter);
@@ -38,6 +39,13 @@ public class TipsFragment extends Fragment {
 
     @Override
     public void onStart() {
+
+        if ( tipDatabase == null ){
+            tipDatabase = TipDatabase.getInstance( getContext() );
+        }
+
+        tips = tipDatabase.getAllTips();
+
         tips.add(new Tip("First tip","Hello world",true,false, 5));
         tips.add(new Tip("Second tip", "Henry sucks", false, false, 1));
 

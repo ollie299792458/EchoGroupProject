@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
+
 /**
  * Created by henrymattinson on 17/02/2018.
  */
@@ -100,18 +102,19 @@ public class Analytics {
     public void updateEfficiency(int applianceTypeID) {
         // Check efficiency
         //TODO: Make this actually compatable
-//        appDataCache.getRecentUsage(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
-//            // find average from last 2 hours
-//        }
-//            double hourlyUsage = 0;
-//            for (int i: result) {
-//                hourlyUsage += i;
-//            }
-//            hourlyUsage = hourlyUsage/result.length;
-//            //compare with benchmark
-//            double applianceComparisonEfficiency = this.efficiencyBenchmarks.get(applianceTypeID)/hourlyUsage;
-//            // TODO: Put somewhere useful
-////        });
+        appDataCache.getRange(TimeUnit.HOUR, System.currentTimeMillis()/1000, 12, result -> {
+            // find average from last 12 hours
+            double hourlyUsage = 0;
+            //sum the amounts in the returned array
+            for (int i: result.values()) {
+                hourlyUsage += i;
+            }
+            //divide by the total number of hours
+            hourlyUsage = hourlyUsage/result.values().size;
+            //compare with benchmark
+            double applianceComparisonEfficiency = this.efficiencyBenchmark.get(applianceTypeID)/hourlyUsage;
+            // TODO: Put in application efficiencies;
+        });
     }
 
     //Compare to past usage
