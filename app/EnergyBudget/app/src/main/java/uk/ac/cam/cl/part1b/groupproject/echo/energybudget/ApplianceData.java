@@ -4,6 +4,9 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.TreeMap;
 
 public class ApplianceData {
@@ -18,6 +21,8 @@ public class ApplianceData {
     private String manufacturer; // Will probably be empty
     private String modelNumber; // Also probably empty
     private String mac; // sensor mac
+    private TreeMap<Integer, Integer> numUsagesDaily = new TreeMap<>(Comparator.reverseOrder());
+    private TreeMap<Integer, Integer> timeUsageDaily = new TreeMap<>(Comparator.reverseOrder());
 
     //For each time unit put timestamp and average usage
     private UsageData data = new UsageData();
@@ -88,4 +93,8 @@ public class ApplianceData {
     public UsageData getUsageData() {
         return data;
     }
+
+    public TreeMap<Integer, Integer> getNumUsagesDaily() { return numUsagesDaily; }
+
+    public TreeMap<Integer, Integer> getTimeUsageDaily() { return timeUsageDaily; }
 }

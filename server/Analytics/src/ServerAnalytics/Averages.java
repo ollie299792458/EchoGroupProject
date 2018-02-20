@@ -2,39 +2,43 @@ package ServerAnalytics;
 
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
+import org.codehaus.jackson.node.ArrayNode;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Averages {
 
     private static void monthlyAverage() throws IOException {
-        putMongo("month", totalEnergy(50, 2635200));
+        putMongo("month", totalEnergy(50, 2635200, 1));
     }
 
     private static void weeklyAverage() throws IOException {
-        putMongo("week", totalEnergy(40, 604800));
+        putMongo("week", totalEnergy(40, 604800, 7));
     }
 
     private static void dailyAverage() throws IOException {
-        putMongo("day", totalEnergy(40, 86399));
+        putMongo("day", totalEnergy(40, 86400, 1));
     }
 
     private static void hourlyAverage() throws IOException {
-        putMongo("hour", totalEnergy(30, 3600));
+        putMongo("hour", totalEnergy(30, 3600, 1));
     }
 
     private static void putMongo(String key, double average) {
 
     }
 
-    private static double totalEnergy(int time_units, int length) throws IOException {
+    private static double totalEnergy(int time_units, int length, int arraySize) throws IOException {
         double totalEnergy=0;
-        long endTime = (System.currentTimeMillis()-1) / 1000L;
+        long endTime = System.currentTimeMillis()/1000L;
         System.out.println(endTime);
         long startTime = endTime - length;
         ObjectMapper mapper = new ObjectMapper();
         int custWithData=0;
+        int assertSize = 0;
 
         for(int i=1; i<71; i++) {
             URL custURL = new URL("https://api.energybudget.co.uk/observed_data?customer=0055_UK000000" +
@@ -43,22 +47,24 @@ public class Averages {
 
             JsonNode customer = mapper.readTree(custURL);
             JsonNode data = customer.get("data");
-            System.out.println(customer.toString());
 
             if (data.get(0) != null) {
                 if(data.get(0).get("root_powers") != null) {
-                    System.out.println(customer.toString());
                     custWithData++;
                     JsonNode energies = data.get(0).get("root_powers");
-         //           System.out.println(energies.toString());
+                    int it = arraySize;
                     for (JsonNode energy : energies) {
+                        if(it == 0) break;
                         totalEnergy += energy.asDouble();
+                        assertSize++;
+                        it--;
                     }
-                    break;
                 }
             }
         }
-        System.out.println(totalEnergy/custWithData);
+        System.out.println(totalEnergy);
+        assert(assertSize == custWithData*arraySize);
+
         return totalEnergy/custWithData;
     }
 
@@ -87,7 +93,7 @@ public class Averages {
 //            }
 //        } catch (IOException e) {}
         try {
-            dailyAverage();
+            totalEnergy(20, 180, 3);
         } catch (IOException e) {}
     }
 

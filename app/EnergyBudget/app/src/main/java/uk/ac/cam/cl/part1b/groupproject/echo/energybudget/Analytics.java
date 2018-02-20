@@ -19,6 +19,7 @@ public class Analytics {
     private static HashMap<Integer,Double> usagePercentageIncreases = new HashMap<>();
 
     private static HashMap<Integer, TimeUnit> deviceUseTime = new HashMap<>();
+    private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
@@ -166,7 +167,29 @@ public class Analytics {
         return 0.0;
     }
 
+    public void calculateUsage(int applianceID, int timeframe) {
+        ApplianceData app = userData.getAppliance(applianceID);
+        int endStamp = (int) System.currentTimeMillis()/1000;
+        TimeUnit t = deviceUseTime.get(applianceID);
+        TreeMap<Integer, Integer> numUsages = app.getNumUsagesDaily();
+        TreeMap<Integer, Integer> unitUsages = app.getTimeUsageDaily();
+        if(!numUsages.isEmpty()) {
+            if(endStamp > numUsages.firstKey()+86400) {
+                endStamp = numUsages.firstKey()+86400;
+            } else {
+                return;
+            }
+
+        userData.getRange(t, endStamp, 86400/TimeUnit.toSec(t), result -> {
+
+        });
+    }
+
     public int getNumUsage(int applianceID, int timeframe) {
+        return 0;
+    }
+
+    public int getUnitUsage(int applianceID, int timeframe) {
         return 0;
     }
 }
