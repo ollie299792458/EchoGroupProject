@@ -4,19 +4,26 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+=======
+import java.util.SortedMap;
+>>>>>>> 67bd0e6c57835c03b0e593f384eda60600c7ad40
 import java.util.TreeMap;
+import java.util.function.Consumer;
 
 public class ApplianceData {
+    private UserData user;
+
     private int id; // id of the appliance
     private int typeId;
     private String typeName; // human-readable
 
     private int channelId; //
-    private int startTime; // Unix timestamp of first data
-    private int endTime; // Unix timestamp of last recorded data(negative if still recording)
+    private int startTime; // Unix timestamp of first usage
+    private int endTime; // Unix timestamp of last recorded usage(negative if still recording)
 
     private String manufacturer; // Will probably be empty
     private String modelNumber; // Also probably empty
@@ -25,12 +32,13 @@ public class ApplianceData {
     private TreeMap<Integer, Integer> timeUsageDaily = new TreeMap<>(Comparator.reverseOrder());
 
     //For each time unit put timestamp and average usage
-    private UsageData data = new UsageData();
+    private UsageData usage = new UsageData();
 
     /**
      * @param json Customer Metadata meter json
      */
-    public ApplianceData(JSONObject json) throws JSONException {
+    public ApplianceData(UserData user, JSONObject json) throws JSONException {
+        this.user = user;
         id = json.getInt("appliance_id");
 
         JSONObject typeInfo = json.getJSONObject("observation_target");
@@ -47,7 +55,26 @@ public class ApplianceData {
     }
 
     public void updateData(TimeUnit timeUnit, TreeMap<Integer, Double> usage) {
-        data.putRange(timeUnit, usage);
+        this.usage.putRange(timeUnit, usage);
+    }
+
+    /**
+     * Get range of usage.
+     * @param unit
+     * @param endTime
+     * @param numUnits
+     * @param callback
+     */
+    public void getRange(TimeUnit unit, int endTime, int numUnits, Consumer<SortedMap<Integer, Double>> callback) {
+        int startTime = endTime - numUnits * TimeUnit.toSec(unit);
+        if (usage.hasRange(unit, startTime, endTime)) {
+            callback.accept(usage.getRange(unit, startTime, endTime));
+            return;
+        }
+
+        user.fetchRange(unit, endTime, numUnits, () ->
+            callback.accept(usage.getRange(unit, startTime, endTime))
+        );
     }
 
     public void updateUsageCount() {
@@ -91,7 +118,7 @@ public class ApplianceData {
     }
 
     public UsageData getUsageData() {
-        return data;
+        return usage;
     }
 
     public TreeMap<Integer, Integer> getNumUsagesDaily() { return numUsagesDaily; }
