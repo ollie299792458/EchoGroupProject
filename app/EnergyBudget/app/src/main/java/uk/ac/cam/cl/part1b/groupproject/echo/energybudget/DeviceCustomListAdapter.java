@@ -1,7 +1,6 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.app.Activity;
-import android.bluetooth.BluetoothClass;
 import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
