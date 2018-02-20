@@ -118,27 +118,26 @@ public class Analytics {
 
     //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
-        //TODO:MAke this compatable
-//        appDataCache.getRecentUsage(TimeUnit.DAY, System.currentTimeMillis()/1000, 28, result -> {
-//            double oldUsage = 0;
-//            double newUsage = 0;
-//            //comparing last week with the 3 weeks before it
-//            for (int i=0; i<28; i++) {
-//                if (i<21) {
-//                    oldUsage += result[i];
-//                }
-//                else {
-//                    newUsage += result[i];
-//                }
-//            }
-//            oldUsage = oldUsage/3;
-//            newUsage = newUsage;
-//
-//            //check if there has been a significant increase
-//            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
-//                //TODO: make a new tip
-//            }
-//        });
+        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSecs(), 28, result -> {
+            double oldUsage = 0;
+            double newUsage = 0;
+            //comparing last week with the 3 weeks before it
+            Object[] values = result.values().toArray();
+            for (int i=0; i<28; i++) {
+                if (i<21) {
+                    oldUsage += (double)values[i];;
+                }
+                else {
+                    newUsage += (double)values[i];
+                }
+            }
+            oldUsage = oldUsage/3;
+
+            //check if there has been a significant increase
+            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
+                //TODO: make a new tip
+            }
+        });
     }
 
     /* Returns the percentage change in energy usage since last week
