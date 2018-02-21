@@ -53,7 +53,7 @@ public enum TimeUnit {
         return toSec(toId(t));
     }
 
-    public static int nowSecs() {
-        return (int)(System.currentTimeMillis()/1000);
+    public static int nowSec() {
+        return (int) (System.currentTimeMillis() / 1000);
     }
 }

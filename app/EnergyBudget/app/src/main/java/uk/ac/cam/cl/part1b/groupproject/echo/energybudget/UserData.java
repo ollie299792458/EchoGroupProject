@@ -37,7 +37,7 @@ public class UserData {
                 try {
                     user = new UserData(userObj);
                     callback.accept(user);
-                    user.populateUsageData();
+//                    user.populateUsageData();
                 } catch (JSONException e) {
                     Log.w(TAG, "Failed to parse user data.");
                 }
@@ -173,7 +173,11 @@ public class UserData {
 
         double[] result = new double[len];
         for (int i = 0; i < len; i += 1) {
-            result[i] = json.getDouble(i);
+            if (json.isNull(i)) {
+                result[i] = 0.0;
+            } else {
+                result[i] = Math.max(0.0, json.getDouble(i));
+            }
         }
         return result;
     }

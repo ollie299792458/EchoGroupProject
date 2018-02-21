@@ -3,21 +3,11 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.util.SparseArray;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalDouble;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-
-import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
-
-/**
- * Created by henrymattinson on 17/02/2018.
- */
 
 public class Analytics {
 
@@ -28,7 +18,7 @@ public class Analytics {
     private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
     private static double threshold = 0.5;
-    private static Integer lastCalculated = null;
+    private static int lastCalculated = -Integer.MAX_VALUE;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
 
@@ -108,7 +98,7 @@ public class Analytics {
     // returns the efficiency compared to a recommended baseline
     public void updateEfficiency(int applianceTypeID) {
         // Check efficiency
-        appDataCache.getRange(TimeUnit.HOUR, TimeUnit.nowSecs(), 12, result -> {
+        appDataCache.getRange(TimeUnit.HOUR, TimeUnit.nowSec(), 12, result -> {
             // find average from last 12 hours
             double hourlyUsage = 0;
             //sum the amounts in the returned array
@@ -125,7 +115,7 @@ public class Analytics {
 
     //Compare to past usage
     public void checkForIncreasedUsage(int applianceTypeID) {
-        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSecs(), 28, result -> {
+        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
             double oldUsage = 0;
             double newUsage = 0;
             //comparing last week with the 3 weeks before it
@@ -154,6 +144,7 @@ public class Analytics {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
 //        return(percentageChange(userData.getTotalUsage().get(unit)));
+//        callback.accept(result);
         return 0.0;
     }
 
