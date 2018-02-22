@@ -27,19 +27,6 @@ public class TipsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.tips_fragment, container, false);
 
-        //initialise objects
-        listView = view.findViewById(R.id.tips_listview);
-
-        listAdapter = new CustomListAdapterTip(tips, getContext());
-
-        listView.setAdapter(listAdapter);
-
-        return view;
-    }
-
-    @Override
-    public void onStart() {
-
         if ( tipDatabase == null ){
             tipDatabase = TipDatabase.getInstance( getContext() );
         }
@@ -49,8 +36,20 @@ public class TipsFragment extends Fragment {
         tips.add(new Tip("First tip","Hello world",true,false, 5));
         tips.add(new Tip("Second tip", "Henry sucks", false, false, 1));
 
+        //initialise objects
+        listView = view.findViewById(R.id.tips_listview);
+
+        listAdapter = new CustomListAdapterTip(tips, getContext());
+
+        listView.setAdapter(listAdapter);
+
         listAdapter.notifyDataSetChanged();
 
+        return view;
+    }
+
+    @Override
+    public void onStart() {
         //todo populate listview from database - order list
         super.onStart();
     }

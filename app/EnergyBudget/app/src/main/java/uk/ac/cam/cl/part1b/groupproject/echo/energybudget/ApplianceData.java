@@ -1,6 +1,5 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
-
 import org.json.JSONException;
 import org.json.JSONObject;
 

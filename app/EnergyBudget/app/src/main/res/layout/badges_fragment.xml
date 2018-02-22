@@ -21,7 +21,7 @@
                 android:id="@+id/house_badges"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="General Badges"
+                android:text="@string/general_badges"
                 android:textSize="30sp"/>
 
             <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.ExpandableGridView
@@ -45,7 +45,7 @@
                 android:id="@+id/device_badges"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Specific Badges"
+                android:text="@string/specific_badges"
                 android:textSize="30sp"/>
 
             <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.ExpandableGridView

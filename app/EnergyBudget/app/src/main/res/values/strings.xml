@@ -7,6 +7,8 @@
     <string name="title_devices">Devices</string>
     <string name="title_tips">Tips</string>
     <string name="title_badges">Badges</string>
+    <string name="general_badges">General Badges</string>
+    <string name="specific_badges">Specific Badges</string>
     <string name="done">Done</string>
     <string name="ignore">Ignore</string>
     <string name="not_done">Undo</string>
