@@ -1,11 +1,8 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.support.v4.content.ContextCompat;
 import android.util.AttributeSet;
-import android.view.ViewGroup;
-import android.widget.RadioButton;
 
 /**
  * Created by Aiden on 17/02/2018.
@@ -28,7 +25,9 @@ public class TimeSelectRadioButton extends android.support.v7.widget.AppCompatRa
     }
 
     private void setLayoutAttrs() {
-        setBackground(ContextCompat.getDrawable(getContext(), R.drawable.time_select_background));
+        setBackground(ContextCompat.getDrawable(getContext(), R.drawable.time_selector));
         setButtonDrawable(R.color.transparent);
+        setTextColor(getResources().getColor(R.color.time_text, getContext().getTheme()));
+        setTextAlignment(TEXT_ALIGNMENT_CENTER);
     }
 }

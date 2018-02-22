@@ -39,8 +39,10 @@
 
     <color name="greyed_out">#cccccc</color>
 
-    <color name="time_greyed">#cccccc</color>
-    <color name="time_selected">#eeeeee</color>
+    <color name="time_outline">#cccccc</color>
+    <color name="time_background">#ccdddddd</color>
+    <color name="time_selected">#cceeeeee</color>
+    <color name="time_text">#ffffff</color>
 
     <color name="transparent">#00000000</color>
 </resources>

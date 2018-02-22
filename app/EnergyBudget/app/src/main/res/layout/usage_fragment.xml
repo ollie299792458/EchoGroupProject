@@ -8,10 +8,9 @@
         android:id="@+id/timeRadioGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
         android:orientation="horizontal"
-        android:paddingLeft="@dimen/activity_horizontal_margin"
-        android:paddingTop="285dp"
+        android:paddingLeft="48dp"
+        android:paddingTop="12dp"
         android:visibility="visible">
 
         <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
