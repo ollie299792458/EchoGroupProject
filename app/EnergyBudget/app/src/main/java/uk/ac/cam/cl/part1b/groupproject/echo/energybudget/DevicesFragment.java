@@ -314,7 +314,8 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 //pieChart.highlightValue(highlight);
                 break;
             case light:
-                highlight = new Highlight(5.0f, lightEntry.getValue(), 0);
+                //x value only 3.0f for now because two previous values are commented out
+                highlight = new Highlight(3.0f, lightEntry.getValue(), 0);
                 pieChart.highlightValue(highlight);
                 break;
             case "":
