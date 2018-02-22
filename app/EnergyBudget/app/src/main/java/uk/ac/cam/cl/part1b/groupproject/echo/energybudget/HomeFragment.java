@@ -39,11 +39,56 @@ public class HomeFragment extends Fragment {
     private ImageView mMountain;
     private ImageView mBigDipper;
     private ImageView mCloud;
+    private ImageView mPlant;
+    private ImageView mFlowerPot;
+    private ImageView mPalmTree;
+    private ImageView mFox;
+
 
     private double rootWidth;
     private double rootHeight;
 
     private Calendar cal;
+
+    // UNLOCKS
+
+    private boolean hasUnlockedPines() {
+        return true;
+    }
+
+    private boolean hasUnlockedFlowers() {
+        return true;
+    }
+
+    private boolean hasUnlockedTrees() {
+        return true;
+    }
+
+    private boolean hasUnlockedSheep() {
+        return true;
+    }
+
+    private boolean hasUnlockedMountain() {
+        return true;
+    }
+
+    private boolean hasUnlockedPlant() {
+        return true;
+    }
+
+    private boolean hasUnlockedFlowerPot() {
+        return true;
+    }
+
+    private boolean hasUnlockedPalmTree() {
+        return true;
+    }
+
+    private boolean hasUnlockedFox() {
+        return true;
+    }
+
+    // DRAWING
 
     private void moveSunAndMoon() {
         //Defining size of elipse the sun moves through
@@ -126,26 +171,6 @@ public class HomeFragment extends Fragment {
 
     }
 
-    private boolean hasUnlockedPines() {
-        return true;
-    }
-
-    private boolean hasUnlockedFlowers() {
-        return true;
-    }
-
-    private boolean hasUnlockedTrees() {
-        return true;
-    }
-
-    private boolean hasUnlockedSheep() {
-        return true;
-    }
-
-    private boolean hasUnlockedMountain() {
-        return true;
-    }
-
     private void performAnimations() {
         // the times in miliseconds between starting an the animations happening
         int[] times = {1000,5000,10000,20000};
@@ -203,6 +228,22 @@ public class HomeFragment extends Fragment {
             mMountain.setVisibility(View.GONE);
         }
 
+        if (!hasUnlockedPlant()) {
+            mPlant.setVisibility(View.GONE);
+        }
+
+        if (!hasUnlockedFlowerPot()) {
+            mFlowerPot.setVisibility(View.GONE);
+        }
+
+        if (!hasUnlockedPalmTree()) {
+            mPalmTree.setVisibility(View.GONE);
+        }
+
+        if (!hasUnlockedFox()) {
+            mFox.setVisibility(View.GONE);
+        }
+
         performAnimations();
     }
 
@@ -245,6 +286,10 @@ public class HomeFragment extends Fragment {
         mBigDipper = rootView.findViewById(R.id.BigDipper);
         mBigDipper.setVisibility(View.GONE);
         mCloud = rootView.findViewById(R.id.Cloud);
+        mPlant = rootView.findViewById(R.id.Plant1);
+        mFlowerPot = rootView.findViewById(R.id.FlowerPot);
+        mPalmTree = rootView.findViewById(R.id.PalmTree);
+        mFox = rootView.findViewById(R.id.Fox);
 
         //Finding the time
         Date date = new Date();

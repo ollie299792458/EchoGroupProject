@@ -65,6 +65,30 @@
             app:layout_constraintVertical_bias="0.4"
             app:srcCompat="@drawable/cabin" />
 
+        <ImageView
+            android:id="@+id/Plant1"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginStart="8dp"
+            app:layout_constraintBottom_toTopOf="@+id/grass"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.57"
+            app:layout_constraintStart_toStartOf="parent"
+            app:srcCompat="@drawable/plant" />
+
+        <ImageView
+            android:id="@+id/FlowerPot"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginStart="8dp"
+            app:layout_constraintBottom_toTopOf="@+id/grass"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.43"
+            app:layout_constraintStart_toStartOf="parent"
+            app:srcCompat="@drawable/flower" />
+
         <View
             android:id="@+id/grass"
             android:layout_width="match_parent"
@@ -196,8 +220,24 @@
             app:layout_constraintHorizontal_bias="0.22"
             app:layout_constraintStart_toStartOf="@+id/grass"
             app:layout_constraintTop_toTopOf="@+id/grass"
-            app:layout_constraintVertical_bias="0.52"
+            app:layout_constraintVertical_bias="0.73"
             app:srcCompat="@drawable/sheep" />
+
+        <ImageView
+            android:id="@+id/Fox"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="8dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintBottom_toBottomOf="@+id/grass"
+            app:layout_constraintEnd_toEndOf="@+id/grass"
+            app:layout_constraintHorizontal_bias="0.87"
+            app:layout_constraintStart_toStartOf="@+id/grass"
+            app:layout_constraintTop_toTopOf="@+id/grass"
+            app:layout_constraintVertical_bias="0.57"
+            app:srcCompat="@drawable/fox" />
 
         <ImageView
             android:id="@+id/FruitTree"
@@ -241,7 +281,7 @@
             android:layout_marginTop="8dp"
             app:layout_constraintBottom_toBottomOf="@+id/grass"
             app:layout_constraintEnd_toEndOf="@+id/grass"
-            app:layout_constraintHorizontal_bias="0.92"
+            app:layout_constraintHorizontal_bias="0.95"
             app:layout_constraintStart_toStartOf="@+id/grass"
             app:layout_constraintTop_toTopOf="@+id/grass"
             app:layout_constraintVertical_bias="0.36"
@@ -287,6 +327,20 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/cloud" />
+
+        <ImageView
+            android:id="@+id/PalmTree"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.74"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.62"
+            app:srcCompat="@drawable/palmTree" />
+
+
 
 
     </android.support.constraint.ConstraintLayout>
