@@ -13,6 +13,8 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 
 import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.charts.PieChart;
@@ -322,6 +324,28 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 }
                 break;
         }
+
+        RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
+        timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+                switch (i) {
+                    case R.id.dayRadioButton:
+                        // TODO: change chart data to daily usage
+                        break;
+                    case R.id.weekRadioButton:
+                        // TODO: change chart data to weekly usage
+                        break;
+                    case R.id.monthRadioButton:
+                        //TODO: change chart data to monthly usage
+                        break;
+                    default: // shouldn't happen
+                        Log.i(TAG, "Invalid button provided to checked listener.");
+                        break;
+                }
+            }
+        });
+        timeRadioGroup.check(R.id.dayRadioButton);
 
 
         return view;
