@@ -2,17 +2,25 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.content.Context;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.ColorDrawable;
 import android.support.v4.content.ContextCompat;
 import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 
 public class BadgeAdapter extends BaseAdapter {
@@ -31,7 +39,36 @@ public class BadgeAdapter extends BaseAdapter {
     private static final String heating = "heating";
     private static final String light = "light";
 
+
+    // references to our images
+    private Integer[] deviceBadgeIcons = {
+            R.drawable.kettle_badge,
+            R.drawable.drier_badge,
+            R.drawable.tv_badge,
+            R.drawable.heater_badge,
+            R.drawable.light_badge
+    };
+
+    private Integer[] currentIcons;
+
+    private Integer[] houseBadgeIcons = {
+            R.drawable.tree1_badge,
+            R.drawable.tree2_badge,
+            R.drawable.tree3_badge,
+            R.drawable.flower1_badge,
+            R.drawable.flower2_badge,
+            R.drawable.flower3_badge,
+            R.drawable.sheep_badge,
+            R.drawable.rabbit_badge,
+            R.drawable.fox_badge,
+            R.drawable.mountain_badge,
+    };
+
     private static Map<Integer, Integer> badgeLevels;
+    private static Map<Integer, String> badgeCategoryMap;
+    private static Map<Integer, String> badgeTitles;
+    private static Map<Integer,String> badgeEnabledContent;
+    private static Map<Integer,String> badgeDisabledContent;
     static{
         badgeLevels = new HashMap<>();
         badgeLevels.put(R.drawable.tree1_badge, 1);
@@ -49,33 +86,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeLevels.put(R.drawable.tv_badge, 1);
         badgeLevels.put(R.drawable.heater_badge, 1);
         badgeLevels.put(R.drawable.light_badge, 1);
-    }
 
-
-    // references to our images
-    private Integer[] deviceBadgeIcons = {
-            R.drawable.kettle_badge,
-            R.drawable.drier_badge,
-            R.drawable.tv_badge,
-            R.drawable.heater_badge,
-            R.drawable.light_badge
-    };
-
-    private Integer[] houseBadgeIcons = {
-            R.drawable.tree1_badge,
-            R.drawable.tree2_badge,
-            R.drawable.tree3_badge,
-            R.drawable.flower1_badge,
-            R.drawable.flower2_badge,
-            R.drawable.flower3_badge,
-            R.drawable.sheep_badge,
-            R.drawable.rabbit_badge,
-            R.drawable.fox_badge,
-            R.drawable.mountain_badge,
-    };
-
-    private static Map<Integer, String> badgeCategoryMap;
-    static{
         badgeCategoryMap = new HashMap<>();
         badgeCategoryMap.put(R.drawable.tree1_badge, tree);
         badgeCategoryMap.put(R.drawable.tree2_badge, tree);
@@ -92,6 +103,86 @@ public class BadgeAdapter extends BaseAdapter {
         badgeCategoryMap.put(R.drawable.tv_badge, entertainment);
         badgeCategoryMap.put(R.drawable.heater_badge, heating);
         badgeCategoryMap.put(R.drawable.light_badge, light);
+
+        badgeTitles = new HashMap<>();
+        badgeTitles.put(R.drawable.tree1_badge, "Tree planter");
+        badgeTitles.put(R.drawable.tree2_badge, "Environment enthusiast");
+        badgeTitles.put(R.drawable.tree3_badge, "Planet saviour");
+        badgeTitles.put(R.drawable.flower1_badge, "Flowers lover");
+        badgeTitles.put(R.drawable.flower2_badge, "Amateur gardener");
+        badgeTitles.put(R.drawable.flower3_badge, "Professional florist");
+        badgeTitles.put(R.drawable.sheep_badge, "Shepherd");
+        badgeTitles.put(R.drawable.rabbit_badge, "Rabbit owner");
+        badgeTitles.put(R.drawable.fox_badge, "Fox owner");
+        badgeTitles.put(R.drawable.mountain_badge, "Mountaineer");
+        badgeTitles.put(R.drawable.kettle_badge, "Fill it up to half!");
+        badgeTitles.put(R.drawable.drier_badge, "Dry in the sun!");
+        badgeTitles.put(R.drawable.tv_badge, "Get up from the couch!");
+        badgeTitles.put(R.drawable.heater_badge, "Cool it down!");
+        badgeTitles.put(R.drawable.light_badge, "Turn the lights off!");
+
+        badgeEnabledContent = new HashMap<>();
+        badgeEnabledContent.put(R.drawable.tree1_badge,
+                "You have unlocked a new tree for your main house!");
+        badgeEnabledContent.put(R.drawable.tree2_badge,
+                "You have unlocked another tree for your main house! Now you have two extra trees to take care of.");
+        badgeEnabledContent.put(R.drawable.tree3_badge,
+                "You have unlocked the final tree for your main house! Now you have three extra trees to take care of.");
+        badgeEnabledContent.put(R.drawable.flower1_badge,
+                "You have unlocked a new flower for your main house!");
+        badgeEnabledContent.put(R.drawable.flower2_badge,
+                "You have unlocked another flower for your main house! Now you have two extra flowers to take care of.");
+        badgeEnabledContent.put(R.drawable.flower3_badge,
+                "You have unlocked the final flower for your main house! Now you have three extra trees to take care of.");
+        badgeEnabledContent.put(R.drawable.sheep_badge,
+                "You have unlocked a sheep for your main house!");
+        badgeEnabledContent.put(R.drawable.rabbit_badge,
+                "You have unlocked another animal for your main house - a rabbit! Now you have two animals to take care of.");
+        badgeEnabledContent.put(R.drawable.fox_badge,
+                "You have unlocked the last animal for your main house - a fox! Now you have three animals to take care of.");
+        badgeEnabledContent.put(R.drawable.mountain_badge,
+                "You have unlocked a mountain for your main house!");
+        badgeEnabledContent.put(R.drawable.kettle_badge,
+                "You saved energy by using the kettle less often - well done!");
+        badgeEnabledContent.put(R.drawable.drier_badge,
+                "You saved energy by using the tumble dryer less often - well done!");
+        badgeEnabledContent.put(R.drawable.tv_badge,
+                "You saved energy by turning the TV off more often - well done!");
+        badgeEnabledContent.put(R.drawable.heater_badge,
+                "You saved energy by turning the heating off more often - well done!");
+        badgeEnabledContent.put(R.drawable.light_badge,
+                "You saved energy by turning the lights off more often - well done!");
+        badgeDisabledContent = new HashMap<>();
+        badgeDisabledContent.put(R.drawable.tree1_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.tree2_badge,
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.tree3_badge,
+                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.flower1_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.flower2_badge,
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.flower3_badge,
+                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.sheep_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.rabbit_badge,
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.fox_badge,
+                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.mountain_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.kettle_badge,
+                "You can unlock this badge by saving more energy on kettle usage.");
+        badgeDisabledContent.put(R.drawable.drier_badge,
+                "You can unlock this badge by saving more energy on tumble dryer usage.");
+        badgeDisabledContent.put(R.drawable.tv_badge,
+                "You can unlock this badge by saving more energy on tv usage.");
+        badgeDisabledContent.put(R.drawable.heater_badge,
+                "You can unlock this badge by saving more energy on heating usage.");
+        badgeDisabledContent.put(R.drawable.light_badge,
+                "You can unlock this badge by saving more energy on light usage.");
     }
 
 
@@ -152,11 +243,11 @@ public class BadgeAdapter extends BaseAdapter {
             imageView.setLayoutParams(new GridView.LayoutParams(width, height));
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
             imageView.setPadding(8, 8, 8, 8);
+            imageView.setId(position);
         } else {
             imageView = (ImageView) convertView;
         }
 
-        Integer[] currentIcons;
         if (mType.equals(BadgesFragment.house)){
             currentIcons = houseBadgeIcons;
         } else {
@@ -171,6 +262,52 @@ public class BadgeAdapter extends BaseAdapter {
         } else {
             setIconColour(imageView, colourSelection(category));
         }
+
+        imageView.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                LayoutInflater inflater = LayoutInflater.from(mContext);
+                //inflate the view for the popupwindow
+                View popupView = inflater.inflate(R.layout.popup, null);
+
+                int colour;
+                String content;
+                if (badgeState.get(category)<badgeLevels.get(icon)) {
+                    colour = R.color.greyed_out;
+                    content = badgeDisabledContent.get(icon);
+                } else {
+                    colour = colourSelection(category);
+                    content = badgeEnabledContent.get(icon);
+                }
+
+                //set the border color
+                LinearLayout border = popupView.findViewById(R.id.popup_border);
+                border.setBackground(new ColorDrawable(ContextCompat.getColor(popupView.getContext(), colour)));
+
+                //set the title
+                TextView title = popupView.findViewById(R.id.title);
+                title.setText(badgeTitles.get(icon));
+                title.setTextColor(ContextCompat.getColor(popupView.getContext(), colour));
+
+                TextView contentView = popupView.findViewById(R.id.content);
+                contentView.setText(content);
+                //set the size
+                //TODO:make the size somehow fit to contents of the view
+                DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
+                int width = displayMetrics.widthPixels * 2 / 3;
+                int height = displayMetrics.heightPixels / 3;
+                //create a popup window
+                PopupWindow popupWindow = new PopupWindow(popupView, width, height);
+                popupWindow.setTouchable(true);
+                popupWindow.setOutsideTouchable(true);
+                popupWindow.setBackgroundDrawable(new ColorDrawable());
+                popupWindow.setTouchInterceptor(new View.OnTouchListener(){
+                    @Override public boolean onTouch(View v, MotionEvent event){
+                        popupWindow.dismiss();
+                        return true; } });
+                popupWindow.showAtLocation(popupView, Gravity.CENTER, 0, 0);
+            }
+        });
+
         return imageView;
     }
 
