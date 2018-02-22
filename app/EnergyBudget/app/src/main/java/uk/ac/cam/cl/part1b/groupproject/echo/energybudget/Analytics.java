@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Random;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -191,15 +192,17 @@ public class Analytics {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
         //TODO: Use Vlad's data call
 //        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
+        userData.getRange(unit, (int) System.currentTimeMillis()/1000, 2, result -> {
+            double change = percentageChange((TreeMap) result);
+        });
         return 0.0;
     }
 
-    private double percentageChange(Map<Integer, Double> times) {
+    private double percentageChange(TreeMap<Integer, Double> times) {
         if(times.size() > 1) {
-            TreeMap<Integer, Double> keys = new TreeMap<>(times);
-            int stamp = keys.lastKey();
-            double thisWeek = keys.get(stamp);
-            double lastWeek = keys.get(keys.lowerKey(stamp));
+            int stamp = times.lastKey();
+            double thisWeek = times.get(stamp);
+            double lastWeek = times.get(times.lowerKey(stamp));
 
             return ((thisWeek/lastWeek - 1)*100);
         }
