@@ -41,7 +41,8 @@ public class BadgeAdapter extends BaseAdapter {
         badgeLevels.put(R.drawable.flower2_badge, 2);
         badgeLevels.put(R.drawable.flower3_badge, 3);
         badgeLevels.put(R.drawable.sheep_badge, 1);
-        badgeLevels.put(R.drawable.fox_badge, 2);
+        badgeLevels.put(R.drawable.rabbit_badge, 2);
+        badgeLevels.put(R.drawable.fox_badge, 3);
         badgeLevels.put(R.drawable.mountain_badge, 1);
         badgeLevels.put(R.drawable.kettle_badge, 1);
         badgeLevels.put(R.drawable.drier_badge, 1);
@@ -68,6 +69,7 @@ public class BadgeAdapter extends BaseAdapter {
             R.drawable.flower2_badge,
             R.drawable.flower3_badge,
             R.drawable.sheep_badge,
+            R.drawable.rabbit_badge,
             R.drawable.fox_badge,
             R.drawable.mountain_badge,
     };
@@ -82,6 +84,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeCategoryMap.put(R.drawable.flower2_badge, flower);
         badgeCategoryMap.put(R.drawable.flower3_badge, flower);
         badgeCategoryMap.put(R.drawable.sheep_badge, animal);
+        badgeCategoryMap.put(R.drawable.rabbit_badge, animal);
         badgeCategoryMap.put(R.drawable.fox_badge, animal);
         badgeCategoryMap.put(R.drawable.mountain_badge, mountain);
         badgeCategoryMap.put(R.drawable.kettle_badge, kitchen);
