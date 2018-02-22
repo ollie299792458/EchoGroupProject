@@ -22,7 +22,7 @@ public class BadgeAdapter extends BaseAdapter {
     private Analytics analytics;
     private final static String tree = "tree";
     private final static String flower = "flower";
-    private final static String sheep = "sheep";
+    private final static String animal = "animal";
     private final static String mountain = "mountain";
     private static final String kitchen = "kitchen";
     private static final String bathroom = "bathroom";
@@ -41,6 +41,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeLevels.put(R.drawable.flower2_badge, 2);
         badgeLevels.put(R.drawable.flower3_badge, 3);
         badgeLevels.put(R.drawable.sheep_badge, 1);
+        badgeLevels.put(R.drawable.fox_badge, 2);
         badgeLevels.put(R.drawable.mountain_badge, 1);
         badgeLevels.put(R.drawable.kettle_badge, 1);
         badgeLevels.put(R.drawable.drier_badge, 1);
@@ -67,6 +68,7 @@ public class BadgeAdapter extends BaseAdapter {
             R.drawable.flower2_badge,
             R.drawable.flower3_badge,
             R.drawable.sheep_badge,
+            R.drawable.fox_badge,
             R.drawable.mountain_badge,
     };
 
@@ -79,7 +81,8 @@ public class BadgeAdapter extends BaseAdapter {
         badgeCategoryMap.put(R.drawable.flower1_badge, flower);
         badgeCategoryMap.put(R.drawable.flower2_badge, flower);
         badgeCategoryMap.put(R.drawable.flower3_badge, flower);
-        badgeCategoryMap.put(R.drawable.sheep_badge, sheep);
+        badgeCategoryMap.put(R.drawable.sheep_badge, animal);
+        badgeCategoryMap.put(R.drawable.fox_badge, animal);
         badgeCategoryMap.put(R.drawable.mountain_badge, mountain);
         badgeCategoryMap.put(R.drawable.kettle_badge, kitchen);
         badgeCategoryMap.put(R.drawable.drier_badge, bathroom);
@@ -184,8 +187,8 @@ public class BadgeAdapter extends BaseAdapter {
             case flower:
                 colour = R.color.flower_badge;
                 break;
-            case sheep:
-                colour = R.color.sheep_badge;
+            case animal:
+                colour = R.color.animal_badge;
                 break;
             case mountain:
                 colour = R.color.mountain_badge;

@@ -28,7 +28,7 @@
 
     <color name = "tree_badge">#66cc99</color>
     <color name = "flower_badge">#ff6666</color>
-    <color name = "sheep_badge">#ffe680</color>
+    <color name = "animal_badge">#ffe680</color>
     <color name = "mountain_badge">#b0dae8</color>
     <color name = "kitchen_badge">#9fdfbf</color>
     <color name = "bathroom_badge">#99c2ff</color>

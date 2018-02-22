@@ -23,7 +23,7 @@ public class Analytics {
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
     private final static String tree = "tree";
     private final static String flower = "flower";
-    private final static String sheep = "sheep";
+    private final static String animal = "animal";
     private final static String mountain = "mountain";
     private static final String kitchen = "kitchen";
     private static final String bathroom = "bathroom";
@@ -72,7 +72,7 @@ public class Analytics {
         badgesComputed = new HashMap<>();
         badgesComputed.put(tree, false);
         badgesComputed.put(flower, false);
-        badgesComputed.put(sheep, false);
+        badgesComputed.put(animal, false);
         badgesComputed.put(mountain, false);
         badgesComputed.put(kitchen, false);
         badgesComputed.put(bathroom, false);
@@ -83,7 +83,7 @@ public class Analytics {
         badges = new HashMap<>();
         badges.put(tree, 0);
         badges.put(flower, 0);
-        badges.put(sheep, 0);
+        badges.put(animal, 0);
         badges.put(mountain, 0);
         badges.put(kitchen, 0);
         badges.put(bathroom, 0);
@@ -104,7 +104,7 @@ public class Analytics {
 
     public void calculateBadge(String category){
         //for now
-        badges.put(category, 1);
+        badges.put(category, 2);
         badgesComputed.put(category, true);
     }
 
