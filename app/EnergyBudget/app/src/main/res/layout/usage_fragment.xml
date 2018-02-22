@@ -4,6 +4,36 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <RadioGroup
+        android:id="@+id/timeRadioGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="horizontal"
+        android:paddingLeft="@dimen/activity_horizontal_margin"
+        android:paddingTop="285dp"
+        android:visibility="visible">
+
+        <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+            android:id="@+id/dayRadioButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Day" />
+
+        <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+            android:id="@+id/weekRadioButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Week" />
+
+        <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+            android:id="@+id/monthRadioButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Month" />
+    </RadioGroup>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -29,6 +59,7 @@
             android:layout_marginEnd="20dp"
             android:layout_marginStart="20dp"
             android:layout_weight="0.5"></ListView>
+
         <!--<LinearLayout
         android:id="@+id/devices_layout"
         android:layout_width="match_parent"

@@ -3,10 +3,12 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ListView;
+import android.widget.RadioGroup;
 
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.XAxis;
@@ -19,6 +21,8 @@ import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import java.util.ArrayList;
 import java.util.Map;
+
+import static android.content.ContentValues.TAG;
 
 public class UsageFragment extends Fragment implements OnChartValueSelectedListener {
     private ListView listView;
@@ -71,6 +75,34 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
         //set listener
         lineChart.setOnChartValueSelectedListener(this);
+
+        // set time radio group listener so we can change the data on click
+        RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
+        timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+                switch (i) {
+                    case R.id.dayRadioButton:
+                        // TODO: change chart data to daily usage
+                        break;
+                    case R.id.weekRadioButton:
+                        // TODO: change chart data to weekly usage
+                        break;
+                    case R.id.monthRadioButton:
+                        //TODO: change chart data to monthly usage
+                        break;
+                    default: // shouldn't happen
+                        Log.i(TAG, "Invalid button provided to checked listener.");
+                        break;
+                }
+            }
+        });
+
+        // make sure it appears by bringing it to the front
+        timeRadioGroup.bringToFront();
+
+        // and with this we don't want the legend anymore
+        lineChart.getLegend().setEnabled(false);
 
         return view;
     }
