@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Random;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -105,6 +106,13 @@ public class Analytics {
     public void calculateBadge(String category){
         //for now
         badges.put(category, 2);
+
+//        //Random Test
+//        Random generator = new Random();
+//        int[] values = {0,1,2,3};
+//        int randomIndex = generator.nextInt(values.length);
+//        badges.put(category,values[randomIndex]);
+
         badgesComputed.put(category, true);
     }
 
