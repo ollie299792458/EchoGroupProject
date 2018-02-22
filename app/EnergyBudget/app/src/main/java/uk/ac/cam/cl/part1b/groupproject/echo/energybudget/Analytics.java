@@ -21,6 +21,15 @@ public class Analytics {
     private static int lastCalculated = -Integer.MAX_VALUE;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
+    private final static String tree = "tree";
+    private final static String flower = "flower";
+    private final static String animal = "animal";
+    private final static String mountain = "mountain";
+    private static final String kitchen = "kitchen";
+    private static final String bathroom = "bathroom";
+    private static final String entertainment = "entertainment";
+    private static final String heating = "heating";
+    private static final String light = "light";
 
     static {
         deviceUseTime.put(5, TimeUnit.HOUR);
@@ -52,29 +61,51 @@ public class Analytics {
         }
     }
 
-    private boolean badge1Computed;
+    private Map<String, Boolean> badgesComputed;
     //badge state as integers to indicate levels for house badges
-    private int badge1;
+    private Map<String, Integer> badges;
 
     private ApplianceData appDataCache;
 
     public Analytics(UserData userData) {
         this.userData = userData;
-        this.badge1Computed = false;
+        badgesComputed = new HashMap<>();
+        badgesComputed.put(tree, false);
+        badgesComputed.put(flower, false);
+        badgesComputed.put(animal, false);
+        badgesComputed.put(mountain, false);
+        badgesComputed.put(kitchen, false);
+        badgesComputed.put(bathroom, false);
+        badgesComputed.put(entertainment, false);
+        badgesComputed.put(heating, false);
+        badgesComputed.put(light, false);
+
+        badges = new HashMap<>();
+        badges.put(tree, 0);
+        badges.put(flower, 0);
+        badges.put(animal, 0);
+        badges.put(mountain, 0);
+        badges.put(kitchen, 0);
+        badges.put(bathroom, 0);
+        badges.put(entertainment, 0);
+        badges.put(heating, 0);
+        badges.put(light, 0);
     }
 
     /* Badges checks
     * Badges class calls the check badge function for each badge */
 
-    public int checkBadge1() {
-        if (this.badge1Computed) {
-            return this.badge1;
+    public int checkBadge(String category) {
+        if (!badgesComputed.get(category)) {
+            calculateBadge(category);
         }
-        // Calculate Badge1
+        return badges.get(category);
+    }
 
-        this.badge1 = 1;
-        this.badge1Computed = true;
-        return this.badge1;
+    public void calculateBadge(String category){
+        //for now
+        badges.put(category, 2);
+        badgesComputed.put(category, true);
     }
 
     /* Tips checks */

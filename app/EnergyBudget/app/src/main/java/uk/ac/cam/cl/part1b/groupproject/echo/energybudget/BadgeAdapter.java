@@ -20,10 +20,16 @@ public class BadgeAdapter extends BaseAdapter {
     private String mType;
     private Map<String,Integer> badgeState;
     private Analytics analytics;
-    public final static String tree = "tree";
-    public final static String flower = "flower";
-    public final static String sheep = "sheep";
-    public final static String mountain = "mountain";
+    private final static String tree = "tree";
+    private final static String flower = "flower";
+    private final static String animal = "animal";
+    private final static String mountain = "mountain";
+    private static final String kitchen = "kitchen";
+    private static final String bathroom = "bathroom";
+    private static final String entertainment = "entertainment";
+    private static final String housekeeping = "housekeeping";
+    private static final String heating = "heating";
+    private static final String light = "light";
 
     private static Map<Integer, Integer> badgeLevels;
     static{
@@ -35,6 +41,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeLevels.put(R.drawable.flower2_badge, 2);
         badgeLevels.put(R.drawable.flower3_badge, 3);
         badgeLevels.put(R.drawable.sheep_badge, 1);
+        badgeLevels.put(R.drawable.fox_badge, 2);
         badgeLevels.put(R.drawable.mountain_badge, 1);
         badgeLevels.put(R.drawable.kettle_badge, 1);
         badgeLevels.put(R.drawable.drier_badge, 1);
@@ -61,6 +68,7 @@ public class BadgeAdapter extends BaseAdapter {
             R.drawable.flower2_badge,
             R.drawable.flower3_badge,
             R.drawable.sheep_badge,
+            R.drawable.fox_badge,
             R.drawable.mountain_badge,
     };
 
@@ -73,13 +81,14 @@ public class BadgeAdapter extends BaseAdapter {
         badgeCategoryMap.put(R.drawable.flower1_badge, flower);
         badgeCategoryMap.put(R.drawable.flower2_badge, flower);
         badgeCategoryMap.put(R.drawable.flower3_badge, flower);
-        badgeCategoryMap.put(R.drawable.sheep_badge, sheep);
+        badgeCategoryMap.put(R.drawable.sheep_badge, animal);
+        badgeCategoryMap.put(R.drawable.fox_badge, animal);
         badgeCategoryMap.put(R.drawable.mountain_badge, mountain);
-        badgeCategoryMap.put(R.drawable.kettle_badge, DevicesFragment.kitchen);
-        badgeCategoryMap.put(R.drawable.drier_badge, DevicesFragment.bathroom);
-        badgeCategoryMap.put(R.drawable.tv_badge, DevicesFragment.entertainment);
-        badgeCategoryMap.put(R.drawable.heater_badge, DevicesFragment.heating);
-        badgeCategoryMap.put(R.drawable.light_badge, DevicesFragment.light);
+        badgeCategoryMap.put(R.drawable.kettle_badge, kitchen);
+        badgeCategoryMap.put(R.drawable.drier_badge, bathroom);
+        badgeCategoryMap.put(R.drawable.tv_badge, entertainment);
+        badgeCategoryMap.put(R.drawable.heater_badge, heating);
+        badgeCategoryMap.put(R.drawable.light_badge, light);
     }
 
 
@@ -102,7 +111,7 @@ public class BadgeAdapter extends BaseAdapter {
     //hardcoded for now
     public void calculateBadges() {
         for(String category : badgeCategoryMap.values()){
-            setBadgeState(category,analytics.checkBadge1());
+            setBadgeState(category,analytics.checkBadge(category));
         }
     }
 
@@ -178,28 +187,28 @@ public class BadgeAdapter extends BaseAdapter {
             case flower:
                 colour = R.color.flower_badge;
                 break;
-            case sheep:
-                colour = R.color.sheep_badge;
+            case animal:
+                colour = R.color.animal_badge;
                 break;
             case mountain:
                 colour = R.color.mountain_badge;
                 break;
-            case DevicesFragment.kitchen:
+            case kitchen:
                 colour = R.color.kitchen_badge;
                 break;
-            case DevicesFragment.bathroom:
+            case bathroom:
                 colour = R.color.bathroom_badge;
                 break;
-            case DevicesFragment.entertainment:
+            case entertainment:
                 colour = R.color.entertainment_badge;
                 break;
-            case DevicesFragment.housekeeping:
+            case housekeeping:
                 colour = R.color.housekeeping_badge;
                 break;
-            case DevicesFragment.heating:
+            case heating:
                 colour = R.color.heating_badge;
                 break;
-            case DevicesFragment.light:
+            case light:
                 colour = R.color.light_badge;
                 break;
         }

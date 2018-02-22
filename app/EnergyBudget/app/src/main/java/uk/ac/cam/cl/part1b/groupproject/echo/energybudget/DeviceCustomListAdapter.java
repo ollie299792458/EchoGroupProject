@@ -137,7 +137,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         ImageView image = rowView.findViewById(R.id.icon);
         TextView extra = rowView.findViewById(R.id.textView);
         LineChart lineChart = rowView.findViewById(R.id.lineChart);
-        RadioGroup timeRadioGroup = rowView.findViewById(R.id.timeRadioGroup);
+        //RadioGroup timeRadioGroup = rowView.findViewById(R.id.timeRadioGroup);
 
         //get the icon and name
         int id = idList.get(position);
@@ -173,7 +173,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             lineChart.setVisibility(View.VISIBLE);
             lineChart.invalidate();
 
-            timeRadioGroup.setVisibility(View.VISIBLE);
+            //timeRadioGroup.setVisibility(View.VISIBLE);
         }
 
         //TODO:this should display usage or something later
