@@ -43,6 +43,7 @@ public class HomeFragment extends Fragment {
     private ImageView mFlowerPot;
     private ImageView mPalmTree;
     private ImageView mFox;
+    private ImageView mRabbit;
 
 
     private double rootWidth;
@@ -85,6 +86,10 @@ public class HomeFragment extends Fragment {
     }
 
     private boolean hasUnlockedFox() {
+        return true;
+    }
+
+    private boolean hasUnlockedRabbit() {
         return true;
     }
 
@@ -150,6 +155,7 @@ public class HomeFragment extends Fragment {
         mLandscape.setBackgroundColor(ResourcesCompat.getColor(getResources(), skyColour, null));
     }
 
+    //TODO:
     private int getCloudColour() {
         int cloudColour = R.color.happyCloud;
         return cloudColour;
@@ -162,13 +168,12 @@ public class HomeFragment extends Fragment {
 
         //Finding the time
         int minutes = cal.get(Calendar.MINUTE);
-        double time = (minutes-15)/30; //between -0.5 and 1.5
+        double translationFactor = (minutes-30)/30; //between -1 and 1
 
         // don't want it always on the screen so use time multiplier
-        double xCoord = time*rootWidth;
+        double xDelta = translationFactor*rootWidth;
 
-        mCloud.animate().x((float)xCoord).setDuration(0);
-
+        mCloud.animate().xBy((float)xDelta).setDuration(0);
     }
 
     private void performAnimations() {
@@ -194,8 +199,6 @@ public class HomeFragment extends Fragment {
         ObjectAnimator flipFruitTree = ObjectAnimator.ofFloat(mFruitTree, "rotationY", 0f, 180f);
         flipFruitTree.setStartDelay(times[1]);
         flipFruitTree.start();
-
-        //Sheep
     }
 
     private void drawLandscape() {
@@ -244,6 +247,10 @@ public class HomeFragment extends Fragment {
             mFox.setVisibility(View.GONE);
         }
 
+        if (!hasUnlockedRabbit()) {
+            mRabbit.setVisibility(View.GONE);
+        }
+
         performAnimations();
     }
 
@@ -290,6 +297,7 @@ public class HomeFragment extends Fragment {
         mFlowerPot = rootView.findViewById(R.id.FlowerPot);
         mPalmTree = rootView.findViewById(R.id.PalmTree);
         mFox = rootView.findViewById(R.id.Fox);
+        mRabbit = rootView.findViewById(R.id.Rabbit);
 
         //Finding the time
         Date date = new Date();
