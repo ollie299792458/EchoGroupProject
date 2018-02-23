@@ -18,7 +18,10 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -67,9 +70,17 @@ public class BadgeAdapter extends BaseAdapter {
     private static Map<Integer, Integer> badgeLevels;
     private static Map<Integer, String> badgeCategoryMap;
     private static Map<Integer, String> badgeTitles;
-    private static Map<Integer,String> badgeEnabledContent;
-    private static Map<Integer,String> badgeDisabledContent;
+    private static Map<Integer, String> badgeEnabledContent;
+    private static Map<Integer, String> badgeDisabledContent;
+    private static Map<String, List<Integer>> categoryToId;
     static{
+        categoryToId = new HashMap<>();
+        categoryToId.put(kitchen, Collections.singletonList(9));
+        categoryToId.put(heating, Arrays.asList(8, 41));
+        categoryToId.put(light, Collections.singletonList(304));
+        categoryToId.put(bathroom, Collections.singletonList(43));
+        categoryToId.put(entertainment, Collections.singletonList(30));
+
         badgeLevels = new HashMap<>();
         badgeLevels.put(R.drawable.tree1_badge, 1);
         badgeLevels.put(R.drawable.tree2_badge, 2);
@@ -186,6 +197,9 @@ public class BadgeAdapter extends BaseAdapter {
     }
 
 
+    private Map<Integer, Integer> idMap;
+
+
     public BadgeAdapter(Context c, String type) {
         mContext = c;
         mType = type;
@@ -200,6 +214,16 @@ public class BadgeAdapter extends BaseAdapter {
             analytics = new Analytics(user);
             calculateBadges();
         });
+
+        idMap = new HashMap<>();
+        for (int j=0; j<BadgesFragment.userData.appliances.size(); j++){
+            //for each available appliance for the user, map the typeId to actual id
+            int key = BadgesFragment.userData.appliances.keyAt(j);
+            int typeId = BadgesFragment.userData.appliances.get(key).getTypeId();
+            idMap.put(typeId, key);
+        }
+
+        updateHiddenPositions();
     }
 
     //hardcoded for now
@@ -217,7 +241,7 @@ public class BadgeAdapter extends BaseAdapter {
 
     public int getCount() {
         if (mType.equals(BadgesFragment.device)){
-            return deviceBadgeIcons.length;
+            return deviceBadgeIcons.length - hiddenPositions.size();
         } else {
             return houseBadgeIcons.length;
         }
@@ -231,8 +255,35 @@ public class BadgeAdapter extends BaseAdapter {
         return 0;
     }
 
+    private ArrayList<Integer> hiddenPositions = new ArrayList<>();
+    private void updateHiddenPositions(){
+        //add an id to hidden position if the user has no data for this appliance
+        //or if the category is different than the selected category
+        hiddenPositions.clear();
+
+        for(int i= 0; i<deviceBadgeIcons.length; i++){
+            int icon = deviceBadgeIcons[i];
+            String category = badgeCategoryMap.get(icon);
+            List<Integer> ids = categoryToId.get(category);
+            for (Integer id : ids) {
+                if (!idMap.containsKey(id)){
+                   hiddenPositions.add(i);
+                   break;
+                }
+            }
+        }
+    }
+
     // create a new ImageView for each item referenced by the Adapter
     public View getView(int position, View convertView, ViewGroup parent) {
+        //hide items as necessary
+        if (mType.equals(BadgesFragment.device)) {
+            for (Integer hiddenIndex : hiddenPositions) {
+                if (hiddenIndex <= position) {
+                    position = position + 1;
+                }
+            }
+        }
         ImageView imageView;
         if (convertView == null) {
             // if it's not recycled, initialize some attributes

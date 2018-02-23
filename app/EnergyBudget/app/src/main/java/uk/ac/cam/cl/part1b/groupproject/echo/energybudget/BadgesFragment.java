@@ -10,11 +10,19 @@ import android.widget.GridView;
 public class BadgesFragment extends Fragment {
     public final static String device = "device";
     public final static String house = "house";
+
+    public static UserData userData;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.badges_fragment, container, false);
+
+        //get user data for appliances
+        UserData.getUser(userData ->{
+            this.userData = userData;
+        });
 
         ExpandableGridView deviceGridview = view.findViewById(R.id.device_badges_grid);
         deviceGridview.setExpanded(true);
