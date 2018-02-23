@@ -2,13 +2,17 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.util.SparseArray;
 
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.lang.Double.*;
 
 public class Analytics {
 
@@ -19,7 +23,6 @@ public class Analytics {
     private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
     private static double threshold = 0.5;
-    private static int lastCalculated = -Integer.MAX_VALUE;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
     private final static String tree = "tree";
@@ -169,25 +172,23 @@ public class Analytics {
         });
     }
 
-    /* Returns the percentage change in energy usage since last week
+    /* Returns the percentage change in energy usage since last week as a callback
     Less than 0 if energy saved
     */
-    public double percentageChangeTotal(int timeUnit) {
+    public void percentageChangeTotal(int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
-        //TODO: Use Vlad's data call
-//        return(percentageChange(userData.getTotalUsage().get(unit)));
-//        callback.accept(result);
-        return 0.0;
+
+        userData.getRange(unit, TimeUnit.nowSec(), 2, result -> {
+            callback.accept(percentageChange((TreeMap) result));
+        });
     }
 
-    public double percentageChangeAppliance(int applianceID, int timeUnit) {
+    public void percentageChangeAppliance(int applianceID, int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
-        //TODO: Use Vlad's data call
-//        return(percentageChange(userData.getAppliance(applianceID).getData().get(unit)));
-        userData.getRange(unit, (int) System.currentTimeMillis()/1000, 2, result -> {
-            double change = percentageChange((TreeMap) result);
+
+        userData.getAppliance(applianceID).getRange(unit, TimeUnit.nowSec(), 2, result -> {
+                callback.accept(percentageChange((TreeMap) result));
         });
-        return 0.0;
     }
 
     private double percentageChange(TreeMap<Integer, Double> times) {
@@ -205,7 +206,7 @@ public class Analytics {
     appliance for the last day */
     public void calculateUsage(int applianceID) {
         ApplianceData app = userData.getAppliance(applianceID);
-        int endStamp = (int) System.currentTimeMillis()/1000;
+        int endStamp = TimeUnit.nowSec();
         TimeUnit t = deviceUseTime.get(applianceID);
         TreeMap<Integer, Integer> numUsagesDaily = app.getNumUsagesDaily();
         TreeMap<Integer, Integer> unitUsagesDaily = app.getTimeUsageDaily();
@@ -266,7 +267,7 @@ public class Analytics {
     /* Returns an estimate of the amount of time the device has been used in seconds
     for up to a maximum of numDays days returned as a list of seconds per day
      */
-    public List<Integer> getUnitUsage(int applianceID, int numDays) {
+    public List<Integer> getSecUsage(int applianceID, int numDays) {
         calculateUsage(applianceID);
         ApplianceData app = userData.getAppliance(applianceID);
         List<Integer> usages = new ArrayList<>(app.getTimeUsageDaily().values());
@@ -277,5 +278,30 @@ public class Analytics {
                 .collect(Collectors.toList());
             return toReturn;
         }
+    }
+
+    public HashMap<Integer, Double> getPercentageDevices(int endStamp, int unitID, int numUnits) {
+        HashMap<Integer, Double> percentageByAppliance = new HashMap<>();
+        SparseArray<ApplianceData> dataArray = userData.appliances;
+        AtomicLong total = new AtomicLong();
+
+        for(int i = 0; i < dataArray.size(); i++) {
+            int key = dataArray.keyAt(i);
+            // get the object by the key.
+            ApplianceData a = dataArray.get(key);
+
+            a.getRange(TimeUnit.fromId(unitID), endStamp, numUnits, result -> {
+                double totalForA = 0.0;
+                for(Double energy : result.values()) {
+                    totalForA+=energy;
+                }
+                percentageByAppliance.put(a.getId(), totalForA);
+                total.addAndGet(Double.doubleToLongBits(totalForA));
+            });
+        }
+
+        double totalEnergy = Double.longBitsToDouble(total.get());
+        percentageByAppliance.replaceAll((k, v) -> ((v / totalEnergy)*100));
+        return percentageByAppliance;
     }
 }
