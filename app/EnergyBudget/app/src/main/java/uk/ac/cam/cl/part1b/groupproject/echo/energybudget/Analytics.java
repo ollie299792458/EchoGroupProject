@@ -7,8 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
-import java.util.Random;
-import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -288,7 +286,7 @@ public class Analytics {
         }
     }
 
-    public HashMap<Integer, Double> getPercentageDevices(int endStamp, int unitID, int numUnits) {
+    public HashMap<Integer, Double> getPercentageDevices(int unitID, int numUnits) {
         HashMap<Integer, Double> percentageByAppliance = new HashMap<>();
         SparseArray<ApplianceData> dataArray = userData.appliances;
         AtomicLong total = new AtomicLong();
@@ -298,7 +296,7 @@ public class Analytics {
             // get the object by the key.
             ApplianceData a = dataArray.get(key);
 
-            a.getRange(TimeUnit.fromId(unitID), endStamp, numUnits, result -> {
+            a.getRange(TimeUnit.fromId(unitID), TimeUnit.nowSec(), numUnits, result -> {
                 double totalForA = 0.0;
                 for(Double energy : result.values()) {
                     totalForA+=energy;
