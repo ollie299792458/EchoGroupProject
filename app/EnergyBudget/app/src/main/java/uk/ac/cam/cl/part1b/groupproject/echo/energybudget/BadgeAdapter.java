@@ -290,13 +290,19 @@ public class BadgeAdapter extends BaseAdapter {
 
                 TextView contentView = popupView.findViewById(R.id.content);
                 contentView.setText(content);
+
                 //set the size
-                //TODO:make the size somehow fit to contents of the view
                 DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
                 int width = displayMetrics.widthPixels * 2 / 3;
-                int height = displayMetrics.heightPixels / 3;
+                int height = displayMetrics.heightPixels * 2 / 3;
+                int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+                int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST);
+                popupView.measure(widthMeasureSpec, heightMeasureSpec);
+                int popupHeight = popupView.getMeasuredHeight();
+                int popupWidth = popupView.getMeasuredWidth();
+
                 //create a popup window
-                PopupWindow popupWindow = new PopupWindow(popupView, width, height);
+                PopupWindow popupWindow = new PopupWindow(popupView, popupWidth, popupHeight);
                 popupWindow.setTouchable(true);
                 popupWindow.setOutsideTouchable(true);
                 popupWindow.setBackgroundDrawable(new ColorDrawable());
