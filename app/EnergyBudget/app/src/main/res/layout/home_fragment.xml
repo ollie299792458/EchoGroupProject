@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!--House Landscape-->
     <android.support.constraint.ConstraintLayout
         android:id="@+id/house_frame"
         android:layout_width="match_parent"
@@ -458,7 +459,80 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.6">
+        android:layout_weight="0.6"
+        android:orientation="vertical">
+
+        <!--Summary Data-->
+        <RadioGroup
+            android:id="@+id/homeTimeRadioGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            android:paddingTop="12dp"
+            android:visibility="visible">
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:id="@+id/dayRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Day" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:id="@+id/weekRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Week" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:id="@+id/monthRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Month" />
+
+        </RadioGroup>
+
+        <ProgressBar
+            android:id="@+id/UsageSummary"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:layout_height="40dp"
+            android:max="100"
+            android:progress="45"/>
+
+        <LinearLayout
+            android:id="@+id/TipOfTheDay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_margin="10dp"
+            android:background="@drawable/shape">
+
+            <TextView
+                android:id="@+id/TipOfTheDayTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="10dp"
+                android:text="Tip Of The Day"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/TipOfTheDayBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_marginBottom="10dp"
+                android:textSize="14sp"
+                android:text="TextView" />
+        </LinearLayout>
+
 
     </LinearLayout>
+
+
 </LinearLayout>
