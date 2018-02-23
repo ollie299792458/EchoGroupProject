@@ -9,10 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Filterable;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.RadioGroup;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -20,10 +17,12 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Filterable {
@@ -35,12 +34,14 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     private ArrayList<Integer> visiblePositions = new ArrayList<>();
     //initialise displayedCategory to empty strng
     private String displayedCategory;
+    private TimeUnit displayedTime;
 
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
+    public HashMap<Integer, Double> currentMap;
 
 
-    public DeviceCustomListAdapter(Activity context, List<String> deviceNames) {
+    public DeviceCustomListAdapter(Activity context, List<String> deviceNames, HashMap<Integer, Double> percentageDevicesDay) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
 
@@ -57,6 +58,8 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         }
 
         displayedCategory = "";
+        displayedTime = TimeUnit.DAY;
+        currentMap = percentageDevicesDay;
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
@@ -69,8 +72,9 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         visiblePositions.clear();
         for(int i=0; i<idList.size(); i++){
             String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
-            if (!displayedCategory.equals(category) && !displayedCategory.isEmpty()
-                    || !idMap.keySet().contains(idList.get(i))){
+            if (!displayedCategory.equals(category)
+                    && !displayedCategory.isEmpty()
+                    || !currentMap.keySet().contains(idMap.get(idList.get(i)))){
                 hiddenPositions.add(i);
             } else {
                 visiblePositions.add(i);
@@ -84,16 +88,16 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             public int compare(Integer id1,Integer id2){
                 //compare if both are in user data
                 //if not in user data treat as smaller
-                if (idMap.keySet().contains(id1)){
-                    if (idMap.keySet().contains(id2)){
-                        String name1 = DevicesFragment.userData.getAppliance(idMap.get(id1)).getTypeName();
-                        String name2 = DevicesFragment.userData.getAppliance(idMap.get(id2)).getTypeName();
-                        return name1.compareTo(name2);
+                if (currentMap.keySet().contains(idMap.get(id1))){
+                    if (currentMap.keySet().contains(idMap.get(id2))){
+                        double usage1 = currentMap.get(idMap.get(id1));
+                        double usage2 = currentMap.get(idMap.get(id2));
+                        return (int)(usage2 - usage1);
                     } else {
                         return -1;
                     }
                 } else {
-                    if (idMap.keySet().contains(id2)) {
+                    if (currentMap.keySet().contains(idMap.get(id2))) {
                         return 1;
                     }
                     else{
@@ -110,8 +114,10 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
     public void updateCurrentCategory(){
         //update the list
-        if (!displayedCategory.equals(DevicesFragment.currentCategory)) {
+        if (!displayedCategory.equals(DevicesFragment.currentCategory)
+                || !(displayedTime == DevicesFragment.currentTimeUnit)){
             displayedCategory = DevicesFragment.currentCategory;
+            displayedTime = DevicesFragment.currentTimeUnit;
             sortIdList();
             updateHiddenPositions();
             notifyDataSetChanged();
@@ -177,7 +183,8 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         }
 
         //TODO:this should display usage or something later
-        extra.setText(R.string.title_devices);
+        String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(idMap.get(id)))+"%";
+        extra.setText(text);
         notifyDataSetChanged();
         return rowView;
     }
