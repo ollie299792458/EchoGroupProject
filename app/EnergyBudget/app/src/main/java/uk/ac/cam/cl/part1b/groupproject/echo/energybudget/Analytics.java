@@ -293,8 +293,6 @@ public class Analytics {
     private void computePercentageDevices(int i, int unitID, int numUnits, double total,
                                           HashMap<Integer, Double> percentageByAppliance,
                                           Consumer<HashMap<Integer, Double>> callback) {
-        SparseArray<ApplianceData> dataArray = userData.appliances;
-
         int key = userData.appliances.keyAt(i);
         ApplianceData a = userData.appliances.get(key);
 
