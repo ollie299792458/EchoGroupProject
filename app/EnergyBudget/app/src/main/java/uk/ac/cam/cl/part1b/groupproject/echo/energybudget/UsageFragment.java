@@ -11,17 +11,23 @@ import android.widget.ListView;
 import android.widget.RadioGroup;
 
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.IAxisValueFormatter;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TimeZone;
 
 import static android.content.ContentValues.TAG;
 
@@ -36,7 +42,6 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
     public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
     static {
-        chartUnits.put(TimeUnit.MIN, 60);
         chartUnits.put(TimeUnit.HOUR, 24);
         chartUnits.put(TimeUnit.DAY, 31);
         chartUnits.put(TimeUnit.MONTH, 12);
@@ -53,7 +58,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         // Inflate the layout for this fragment
         UserData.getUser(this::init);
 
-        lineChart.setViewPortOffsets(50, 50, 50, 50);
+        lineChart.setViewPortOffsets(100, 10, 10, 50);
         lineChart.setBackgroundColor(Color.TRANSPARENT);
 
         // no description text
@@ -73,18 +78,22 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         lineChart.setMaxHighlightDistance(300);
 
         XAxis x = lineChart.getXAxis();
-        x.setEnabled(false);
+//        x.setEnabled(false);
+        x.setLabelCount(6);
+        x.setTextColor(Color.BLACK);
+        x.setPosition(XAxis.XAxisPosition.BOTTOM);
+        x.setDrawGridLines(false);
 
         YAxis y = lineChart.getAxisLeft();
-        y.setEnabled(false);
+//        y.setEnabled(false);
 
         lineChart.getLegend().setEnabled(false);
 
-//        y.setLabelCount(6, false);
-//        y.setTextColor(Color.WHITE);
-//        y.setPosition(YAxis.YAxisLabelPosition.INSIDE_CHART);
-//        y.setDrawGridLines(false);
-//        y.setAxisLineColor(Color.WHITE);
+        y.setLabelCount(6, false);
+        y.setTextColor(Color.BLACK);
+        y.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
+        y.setDrawGridLines(false);
+        y.setAxisMinimum(0.0f);
 
         lineChart.getAxisRight().setEnabled(false);
 
@@ -97,10 +106,6 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int i) {
                 switch (i) {
-                    case R.id.hourRadioButton:
-                        // we show last 60 mins
-                        timeUnit = TimeUnit.MIN;
-                        break;
                     case R.id.dayRadioButton:
                         timeUnit = TimeUnit.HOUR;
                         break;
@@ -138,6 +143,28 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
     }
 
     private void displayData() {
+        XAxis x = lineChart.getXAxis();
+        x.setValueFormatter((float value, AxisBase axis) -> {
+            String pattern = "";
+            switch (timeUnit) {
+                case HOUR:
+                    pattern = "HH";
+                    break;
+                case DAY:
+                    pattern = "dd";
+                    break;
+                case MONTH:
+                    pattern = "MM";
+                    break;
+                default:
+                    Log.w(TAG, "Invalid unit range set.");
+            }
+            SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+            sdf.setTimeZone(Calendar.getInstance().getTimeZone());
+
+            return sdf.format(new Date((long)(value) * 1000));
+        });
+
         userData.getRange(timeUnit, TimeUnit.nowSec(), chartUnits.get(timeUnit), range -> {
             ArrayList<Entry> values = new ArrayList<>();
             for (Map.Entry<Integer, Double> entry : range.entrySet()) {

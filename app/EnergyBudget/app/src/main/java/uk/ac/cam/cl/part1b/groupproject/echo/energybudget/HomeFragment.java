@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import java.util.Date;
 import java.util.Calendar;
@@ -52,6 +53,8 @@ public class HomeFragment extends Fragment {
     private ImageView mYellowFlower2;
     private ImageView mPinkFlower1;
     private ImageView mPinkFlower2;
+
+    private TextView mTipBody;
 
     private double rootWidth;
     private double rootHeight;
@@ -280,11 +283,22 @@ public class HomeFragment extends Fragment {
         performAnimations();
     }
 
+    //Tips
+
+    private void writeTip() {
+        mTipBody.setText("Here is a bloody inciteful tip");
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.home_fragment, container, false);
 
         this.mLandscape = rootView.findViewById(R.id.house_frame);
+
+        //Finding the time
+        Date date = new Date();
+        this.cal = Calendar.getInstance();
+        cal.setTime(date);
 
         //Find dimensions of the house frame
         ConstraintLayout layout = (ConstraintLayout) mLandscape;
@@ -334,11 +348,9 @@ public class HomeFragment extends Fragment {
         mPinkFlower1 = rootView.findViewById(R.id.PinkFlower1);
         mPinkFlower2 = rootView.findViewById(R.id.PinkFlower2);
 
-        //Finding the time
-        Date date = new Date();
-        this.cal = Calendar.getInstance();
-        cal.setTime(date);
-//        drawLandscape();
+        mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
+        writeTip();
+
 
         // Inflate the layout for this fragment
         return rootView;

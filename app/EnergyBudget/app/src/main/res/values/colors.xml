@@ -25,6 +25,8 @@
     <color name="heating_icon">#ff8533</color>
     <color name="light_icon">#ffdb4d</color>
 
+    <color name="tipOfTheDay">#FFFFA5</color>
+
 
     <color name = "tree_badge">#66cc99</color>
     <color name = "flower_badge">#ff6666</color>

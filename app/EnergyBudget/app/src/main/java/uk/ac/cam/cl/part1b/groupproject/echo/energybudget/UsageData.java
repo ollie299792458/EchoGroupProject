@@ -6,6 +6,8 @@ import java.util.TreeMap;
 
 
 public class UsageData {
+    public static final String TAG = "UsageData";
+
     private HashMap<TimeUnit, TreeMap<Integer, Double>> data;
     private HashMap<TimeUnit, TreeMap<Integer, Integer>> ranges;
 
@@ -29,10 +31,11 @@ public class UsageData {
     public boolean hasRange(TimeUnit timeUnit, int start, int end) {
         TreeMap<Integer, Integer> unitRange = ranges.get(timeUnit);
         if (unitRange.isEmpty()) return false;
-        Integer prevStart = unitRange.ceilingKey(start);
+
+        Integer prevStart = unitRange.floorKey(start);
         if (prevStart != null) {
             int prevEnd = unitRange.get(prevStart);
-            if (prevEnd >= end) return true;
+            if (end - prevEnd < TimeUnit.toSec(timeUnit)) return true;
         }
 
         return false;
