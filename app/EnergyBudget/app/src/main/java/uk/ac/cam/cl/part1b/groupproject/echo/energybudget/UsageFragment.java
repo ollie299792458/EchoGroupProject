@@ -20,6 +20,7 @@ import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 import static android.content.ContentValues.TAG;
@@ -27,21 +28,33 @@ import static android.content.ContentValues.TAG;
 public class UsageFragment extends Fragment implements OnChartValueSelectedListener {
     private ListView listView;
     private LineChart lineChart;
+    RadioGroup timeRadioGroup;
 
     private UserData userData;
 
     private TimeUnit timeUnit = TimeUnit.HOUR;
 
+    public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
+    static {
+        chartUnits.put(TimeUnit.MIN, 60);
+        chartUnits.put(TimeUnit.HOUR, 24);
+        chartUnits.put(TimeUnit.DAY, 31);
+        chartUnits.put(TimeUnit.MONTH, 12);
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.usage_fragment, container, false);
+
+        lineChart = view.findViewById(R.id.lineChart);
+        timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
+
         // Inflate the layout for this fragment
         UserData.getUser(this::init);
 
-        lineChart = view.findViewById(R.id.lineChart);
-        lineChart.setViewPortOffsets(0, 0, 0, 0);
-        lineChart.setBackgroundColor(Color.rgb(104, 241, 175));
+        lineChart.setViewPortOffsets(50, 50, 50, 50);
+        lineChart.setBackgroundColor(Color.TRANSPARENT);
 
         // no description text
         lineChart.getDescription().setEnabled(false);
@@ -63,12 +76,15 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         x.setEnabled(false);
 
         YAxis y = lineChart.getAxisLeft();
+        y.setEnabled(false);
 
-        y.setLabelCount(6, false);
-        y.setTextColor(Color.WHITE);
-        y.setPosition(YAxis.YAxisLabelPosition.INSIDE_CHART);
-        y.setDrawGridLines(false);
-        y.setAxisLineColor(Color.WHITE);
+        lineChart.getLegend().setEnabled(false);
+
+//        y.setLabelCount(6, false);
+//        y.setTextColor(Color.WHITE);
+//        y.setPosition(YAxis.YAxisLabelPosition.INSIDE_CHART);
+//        y.setDrawGridLines(false);
+//        y.setAxisLineColor(Color.WHITE);
 
         lineChart.getAxisRight().setEnabled(false);
 
@@ -77,24 +93,28 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         lineChart.setOnChartValueSelectedListener(this);
 
         // set time radio group listener so we can change the data on click
-        RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
         timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int i) {
                 switch (i) {
-                    case R.id.dayRadioButton:
-                        // TODO: change chart data to daily usage
+                    case R.id.hourRadioButton:
+                        // we show last 60 mins
+                        timeUnit = TimeUnit.MIN;
                         break;
-                    case R.id.weekRadioButton:
-                        // TODO: change chart data to weekly usage
+                    case R.id.dayRadioButton:
+                        timeUnit = TimeUnit.HOUR;
                         break;
                     case R.id.monthRadioButton:
-                        //TODO: change chart data to monthly usage
+                        timeUnit = TimeUnit.DAY;
+                        break;
+                    case R.id.yearRadioButton:
+                        timeUnit = TimeUnit.MONTH;
                         break;
                     default: // shouldn't happen
                         Log.i(TAG, "Invalid button provided to checked listener.");
-                        break;
+                        return;
                 }
+                displayData();
             }
         });
 
@@ -109,40 +129,53 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
     private void init(UserData userData) {
         this.userData = userData;
+        timeRadioGroup.setVisibility(View.VISIBLE);
+        timeRadioGroup.setEnabled(true);
 
-        ArrayList<Entry> ys = new ArrayList<>();
-
-        userData.getRange(timeUnit, TimeUnit.nowSec(), 48, range -> {
-            for (Map.Entry<Integer, Double> entry : range.entrySet()) {
-                ys.add(new Entry(entry.getKey(), entry.getValue().intValue()));
-            }
-            LineDataSet lineDataSet = new LineDataSet(ys, "daily");
-//            lineDataSet.setMode();
-            lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-            lineDataSet.setCubicIntensity(0.2f);
-            lineDataSet.setDrawFilled(true);
-            lineDataSet.setDrawCircles(false);
-            lineDataSet.setLineWidth(1.8f);
-            lineDataSet.setCircleRadius(4f);
-            lineDataSet.setCircleColor(Color.WHITE);
-            lineDataSet.setHighLightColor(Color.rgb(244, 117, 117));
-            lineDataSet.setColor(Color.WHITE);
-            lineDataSet.setFillColor(Color.WHITE);
-            lineDataSet.setFillAlpha(100);
-            lineDataSet.setDrawHorizontalHighlightIndicator(false);
-            lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
-
-            LineData lineData = new LineData(lineDataSet);
-//            lineData.setValueTypeface(mTfLight);
-            lineData.setValueTextSize(9f);
-            lineData.setDrawValues(false);
-
-            lineChart.setData(lineData);
-            lineChart.notifyDataSetChanged();
-            lineChart.invalidate();
-        });
+        displayData();
 //        BarDataSet barDataSet = new BarDataSet()
 //        userData.getRange();
+    }
+
+    private void displayData() {
+        userData.getRange(timeUnit, TimeUnit.nowSec(), chartUnits.get(timeUnit), range -> {
+            ArrayList<Entry> values = new ArrayList<>();
+            for (Map.Entry<Integer, Double> entry : range.entrySet()) {
+                values.add(new Entry(entry.getKey(), entry.getValue().intValue()));
+            }
+
+            if (lineChart.getLineData() != null && lineChart.getLineData().getDataSetCount() > 0) {
+                LineDataSet lineDataSet = (LineDataSet)lineChart.getLineData().getDataSetByIndex(0);
+                lineDataSet.setValues(values);
+
+                lineChart.getLineData().notifyDataChanged();
+                lineChart.notifyDataSetChanged();
+            } else {
+                LineDataSet lineDataSet = new LineDataSet(values, "daily");
+                lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                lineDataSet.setCubicIntensity(0.2f);
+                lineDataSet.setDrawFilled(true);
+                lineDataSet.setDrawCircles(false);
+                lineDataSet.setLineWidth(1.8f);
+                lineDataSet.setCircleRadius(4f);
+                lineDataSet.setCircleColor(Color.MAGENTA);
+                lineDataSet.setHighLightColor(Color.GREEN);
+                lineDataSet.setColor(Color.rgb(104, 241, 175));
+                lineDataSet.setFillColor(Color.rgb(104, 241, 175));
+                lineDataSet.setFillAlpha(100);
+                lineDataSet.setDrawHorizontalHighlightIndicator(false);
+                lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
+
+                LineData lineData = new LineData(lineDataSet);
+                lineData.setValueTextSize(9f);
+                lineData.setDrawValues(false);
+
+                lineChart.setData(lineData);
+            }
+            lineChart.invalidate();
+
+
+        });
     }
 
     @Override
