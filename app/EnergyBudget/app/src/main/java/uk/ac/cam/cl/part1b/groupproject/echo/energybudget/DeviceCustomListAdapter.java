@@ -224,8 +224,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
             //timeRadioGroup.setVisibility(View.VISIBLE);
         }
-
-        //TODO:this should display usage or something later
+        
         String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(idMap.get(id)))+"%";
         extra.setText(text);
         notifyDataSetChanged();
