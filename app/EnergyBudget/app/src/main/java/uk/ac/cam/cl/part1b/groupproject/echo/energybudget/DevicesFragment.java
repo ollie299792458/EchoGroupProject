@@ -21,11 +21,15 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -210,6 +214,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         iconCategories.put(R.drawable.floor_heating, heating);
         iconCategories.put(R.drawable.vent_fan, heating);
         iconCategories.put(R.drawable.heater, heating);
+        iconCategories.put(R.drawable.air_conditioner, heating);
         //populate light icons
         iconCategories.put(R.drawable.desk_lamp, light);
         iconCategories.put(R.drawable.overhead_light, light);
@@ -222,20 +227,26 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
     private PieChart pieChart;
     DeviceCustomListAdapter adapter;
     public static UserData userData;
+    //stores the data for percentage usage per device, by time unit
     public static HashMap<TimeUnit, HashMap<Integer,Double>> percentageDevices;
+    //stores the data for percentage usage per category, by time unit
     public static HashMap<TimeUnit, LinkedHashMap<String, Float>> categoryPercentages;
     private Analytics analytics;
+
+    //list of categories for populating the graph - and other pie chart data
     private List<String> categoryList;
     private List<PieEntry> entries;
     private PieDataSet dataSet;
     private List<Integer>  colors;
     private PieData data;
+    //maps from api ids to type ids for devices
     private Map<Integer, Integer> idMap;
+    private View view;
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.devices_fragment, container, false);
+        view = inflater.inflate(R.layout.devices_fragment, container, false);
 
         //get user data for appliances
         UserData.getUser(userData ->{
@@ -248,9 +259,6 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 idMap.put(key, typeId);
             }
         });
-
-        //initialise a list with deviceNames to populate the adapter
-        ArrayList<String> deviceNames = new ArrayList<>(nameMap.values());
 
         analytics = new Analytics(userData);
 
@@ -267,16 +275,22 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         pieChart.setRotationEnabled(true);
         pieChart.getLegend().setEnabled(false);
         pieChart.setHoleRadius(50.0f);
-        pieChart.setCenterText("Here's how much energy your devices are using...");
+        pieChart.setCenterText("Energy usage per appliance");
         pieChart.setCenterTextColor(Color.DKGRAY);
+        pieChart.setCenterTextSize(18);
+        pieChart.setNoDataText("Loading chart data...");
+        pieChart.setNoDataTextColor(Color.DKGRAY);
 
+        //if we need to compute the aggregated category percentages
         if (categoryPercentages==null) {
             analytics.getPercentageDevices(TimeUnit.toId(TimeUnit.DAY), 1, percentageDay -> {
                 analytics.getPercentageDevices(TimeUnit.toId(TimeUnit.DAY), 7, percentageWeek -> {
                     analytics.getPercentageDevices(TimeUnit.toId(TimeUnit.MONTH), 1, percentageMonth -> {
+                        //intialise the aggregated hashmaps
                         percentageDevices = new HashMap<>();
                         categoryPercentages = new HashMap<>();
 
+                        //calculate monthly aggregated usage
                         LinkedHashMap<String, Float> categoryPercentagesMonth = new LinkedHashMap<>();
                         for (Integer id : percentageMonth.keySet()) {
                             Integer typeId = idMap.get(id);
@@ -289,9 +303,15 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
                             }
                         }
+                        //remove entry from hashmap if category usage is 0
+                        categoryPercentagesMonth.keySet().removeIf(
+                                (String key) ->(int)categoryPercentagesMonth.get(key).floatValue() == 0);
+
+                        //add to the main maps
                         percentageDevices.put(TimeUnit.MONTH, percentageMonth);
                         categoryPercentages.put(TimeUnit.MONTH, categoryPercentagesMonth);
 
+                        //repeat for monthly
                         LinkedHashMap<String, Float> categoryPercentagesWeek = new LinkedHashMap<>();
                         for (Integer id : percentageWeek.keySet()) {
                             Integer typeId = idMap.get(id);
@@ -304,9 +324,13 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
                             }
                         }
+                        categoryPercentagesWeek.keySet().removeIf(
+                                (String key) ->(int)categoryPercentagesWeek.get(key).floatValue() == 0);
+
                         percentageDevices.put(TimeUnit.WEEK, percentageWeek);
                         categoryPercentages.put(TimeUnit.WEEK, categoryPercentagesWeek);
 
+                        //repeat for daily
                         LinkedHashMap<String, Float> categoryPercentagesDay = new LinkedHashMap<>();
                         for (Integer id : percentageDay.keySet()) {
                             Integer typeId = idMap.get(id);
@@ -319,72 +343,14 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
                             }
                         }
+                        categoryPercentagesDay.keySet().removeIf(
+                                (String key) ->(int)categoryPercentagesDay.get(key).floatValue() == 0);
+
                         percentageDevices.put(TimeUnit.DAY, percentageDay);
                         categoryPercentages.put(TimeUnit.DAY, categoryPercentagesDay);
 
-                        //set the listview adapter
-                        adapter = new DeviceCustomListAdapter(getActivity(), deviceNames, percentageDay);
-                        listView = view.findViewById(R.id.list);
-                        listView.setAdapter(adapter);
-
-                        //set listview onclicklistener for graph display
-                        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                            @Override
-                            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                                adapter.setVisibleChartIndex(i);
-                            }
-                        });
-
-                        RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
-                        timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-                            @Override
-                            public void onCheckedChanged(RadioGroup radioGroup, int i) {
-                                currentTimeUnit = timeUnitMap.get(i);
-                                currentTimeButton = i;
-                                categoryList = new ArrayList<>(categoryPercentages.get(currentTimeUnit).keySet());
-                                entries = new ArrayList<>();
-
-                                for (String category : categoryList) {
-                                    entries.add(new PieEntry(categoryPercentages.get(currentTimeUnit).get(category), category));
-                                }
-                                dataSet = new PieDataSet(entries, "");
-                                colors = new ArrayList<>();
-                                for (String category : categoryList) {
-                                    colors.add(ContextCompat.getColor(getContext(), colourSelection(category)));
-                                }
-                                dataSet.setColors(colors);
-
-                                data = new PieData(dataSet);
-                                pieChart.setData(data);
-                                adapter.currentMap = percentageDevices.get(currentTimeUnit);
-                                adapter.notifyDataSetChanged();
-                                pieChart.invalidate();
-                            }
-                        });
-
-                        timeRadioGroup.check(currentTimeButton);
-
-                        //set listener
-                        pieChart.setOnChartValueSelectedListener(this);
-
-                        //pieChart.invalidate();
-
-                        //restore selection from previous visiting of the fragment
-                        Highlight highlight;
-                        switch (currentCategory) {
-                            case "":
-                                //only animate on first time viewed
-                                if (viewCount == 1) {
-                                    pieChart.animateX(1800, Easing.EasingOption.Linear);
-                                }
-                                break;
-                            default:
-                                float x = categoryList.indexOf(currentCategory);
-                                PieEntry entry = entries.get(categoryList.indexOf(currentCategory));
-                                highlight = new Highlight(x, entry.getValue(), 0);
-                                pieChart.highlightValue(highlight);
-                                break;
-                        }
+                        //then call all the other things that still need to be in the call back
+                        nonCallbackOnCreateView();
 
                     });
 
@@ -392,72 +358,90 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
             });
         } else {
-            //set the listview adapter
-            adapter = new DeviceCustomListAdapter(getActivity(), deviceNames, percentageDevices.get(TimeUnit.DAY));
-            listView = view.findViewById(R.id.list);
-            listView.setAdapter(adapter);
-
-            //set listview onclicklistener for graph display
-            listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                @Override
-                public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                    adapter.setVisibleChartIndex(i);
-                }
-            });
-
-            RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
-            timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(RadioGroup radioGroup, int i) {
-                    currentTimeUnit = timeUnitMap.get(i);
-                    currentTimeButton = i;
-                    categoryList = new ArrayList<>(categoryPercentages.get(currentTimeUnit).keySet());
-                    entries = new ArrayList<>();
-
-                    for (String category : categoryList) {
-                        entries.add(new PieEntry(categoryPercentages.get(currentTimeUnit).get(category), category));
-                    }
-                    dataSet = new PieDataSet(entries, "");
-                    colors = new ArrayList<>();
-                    for (String category : categoryList) {
-                        colors.add(ContextCompat.getColor(getContext(), colourSelection(category)));
-                    }
-                    dataSet.setColors(colors);
-
-                    data = new PieData(dataSet);
-                    pieChart.setData(data);
-                    adapter.currentMap = percentageDevices.get(currentTimeUnit);
-                    adapter.notifyDataSetChanged();
-                    pieChart.invalidate();
-                }
-            });
-
-            timeRadioGroup.check(currentTimeButton);
-
-            //set listener
-            pieChart.setOnChartValueSelectedListener(this);
-
-            //pieChart.invalidate();
-
-            //restore selection from previous visiting of the fragment
-            Highlight highlight;
-            switch (currentCategory) {
-                case "":
-                    //only animate on first time viewed
-                    if (viewCount == 1) {
-                        pieChart.animateX(1800, Easing.EasingOption.Linear);
-                    }
-                    break;
-                default:
-                    float x = categoryList.indexOf(currentCategory);
-                    PieEntry entry = entries.get(categoryList.indexOf(currentCategory));
-                    highlight = new Highlight(x, entry.getValue(), 0);
-                    pieChart.highlightValue(highlight);
-                    break;
-            }
+            //call the necessary pie chart displaying etc outside the callback as we have all the data
+            nonCallbackOnCreateView();
         }
 
         return view;
+    }
+
+    public void nonCallbackOnCreateView(){
+
+        //initialise a list with deviceNames to populate the adapter
+        ArrayList<String> deviceNames = new ArrayList<>(nameMap.values());
+        //set the listview adapter
+        adapter = new DeviceCustomListAdapter(getActivity(), deviceNames, percentageDevices.get(TimeUnit.DAY));
+        listView = view.findViewById(R.id.list);
+        listView.setAdapter(adapter);
+
+        //set listview onclicklistener for graph display
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
+                adapter.setVisibleChartIndex(i);
+            }
+        });
+
+        RadioGroup timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
+        //set a listener for the time button
+        timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+                //set the current time unit and the current clicked button variables
+                currentTimeUnit = timeUnitMap.get(i);
+                currentTimeButton = i;
+
+                //initialise all the data for the pie chart according to the time unit
+                categoryList = new ArrayList<>(categoryPercentages.get(currentTimeUnit).keySet());
+                entries = new ArrayList<>();
+                for (String category : categoryList) {
+                    entries.add(new PieEntry(categoryPercentages.get(currentTimeUnit).get(category), category));
+                }
+                dataSet = new PieDataSet(entries, "");
+                //set colours
+                colors = new ArrayList<>();
+                for (String category : categoryList) {
+                    colors.add(ContextCompat.getColor(getContext(), colourSelection(category)));
+                }
+                dataSet.setColors(colors);
+                dataSet.setValueTextSize(15);
+                dataSet.setValueTextColor(Color.WHITE);
+                dataSet.setValueFormatter(new PercentFormatter());
+                pieChart.setEntryLabelColor(Color.WHITE);
+                pieChart.setEntryLabelTextSize(15);
+
+                data = new PieData(dataSet);
+                pieChart.setData(data);
+                pieChart.invalidate();
+
+                //set the currentMap for the adapter (daily vs weekly vs monthly)
+                adapter.currentMap = percentageDevices.get(currentTimeUnit);
+                adapter.notifyDataSetChanged();
+            }
+        });
+
+        //select the time button
+        timeRadioGroup.check(currentTimeButton);
+
+        //set listener
+        pieChart.setOnChartValueSelectedListener(this);
+
+        //restore selection from previous visiting of the fragment
+        Highlight highlight;
+        switch (currentCategory) {
+            case "":
+                //only animate on first time viewed
+                if (viewCount == 1) {
+                    pieChart.animateX(1800, Easing.EasingOption.Linear);
+                }
+                break;
+            default:
+                float x = categoryList.indexOf(currentCategory);
+                PieEntry entry = entries.get(categoryList.indexOf(currentCategory));
+                highlight = new Highlight(x, entry.getValue(), 0);
+                pieChart.highlightValue(highlight);
+                break;
+        }
     }
 
     @Override
