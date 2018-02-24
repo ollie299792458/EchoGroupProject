@@ -16,7 +16,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/item"
+                android:id="@+id/dateText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -24,13 +24,6 @@
                 android:padding="2dp"
                 android:text="Medium Text"
                 android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="TextView" />
 
         </LinearLayout>
 
@@ -41,11 +34,12 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/usage"
+                android:id="@+id/usageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:text="30kWh" />
+                android:text="30kWh"
+                android:textAlignment="center" />
         </LinearLayout>
 
     </LinearLayout>

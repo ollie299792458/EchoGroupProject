@@ -11,27 +11,37 @@ import android.widget.ListView;
 import android.widget.RadioGroup;
 
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
-import com.github.mikephil.charting.formatter.IAxisValueFormatter;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 
 import static android.content.ContentValues.TAG;
 
 public class UsageFragment extends Fragment implements OnChartValueSelectedListener {
+    public class ListElement {
+        public String time;
+        public String usage;
+
+        ListElement(String t, String u) {
+            time = t;
+            usage = u;
+        }
+    }
+
+
     private ListView listView;
     private LineChart lineChart;
     RadioGroup timeRadioGroup;
@@ -54,6 +64,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
         lineChart = view.findViewById(R.id.lineChart);
         timeRadioGroup = view.findViewById(R.id.timeRadioGroup);
+
+        listView = view.findViewById(R.id.usageList);
 
         // Inflate the layout for this fragment
         UserData.getUser(this::init);
@@ -95,6 +107,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         y.setDrawGridLines(false);
         y.setAxisMinimum(0.0f);
 
+        y.setValueFormatter((value, ax) -> formatUsage(value));
+
         lineChart.getAxisRight().setEnabled(false);
 
 
@@ -102,25 +116,22 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         lineChart.setOnChartValueSelectedListener(this);
 
         // set time radio group listener so we can change the data on click
-        timeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup radioGroup, int i) {
-                switch (i) {
-                    case R.id.dayRadioButton:
-                        timeUnit = TimeUnit.HOUR;
-                        break;
-                    case R.id.monthRadioButton:
-                        timeUnit = TimeUnit.DAY;
-                        break;
-                    case R.id.yearRadioButton:
-                        timeUnit = TimeUnit.MONTH;
-                        break;
-                    default: // shouldn't happen
-                        Log.i(TAG, "Invalid button provided to checked listener.");
-                        return;
-                }
-                displayData();
+        timeRadioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
+            switch (i) {
+                case R.id.dayRadioButton:
+                    timeUnit = TimeUnit.HOUR;
+                    break;
+                case R.id.monthRadioButton:
+                    timeUnit = TimeUnit.DAY;
+                    break;
+                case R.id.yearRadioButton:
+                    timeUnit = TimeUnit.MONTH;
+                    break;
+                default: // shouldn't happen
+                    Log.i(TAG, "Invalid button provided to checked listener.");
+                    return;
             }
+            displayData();
         });
 
         // make sure it appears by bringing it to the front
@@ -138,70 +149,107 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         timeRadioGroup.setEnabled(true);
 
         displayData();
-//        BarDataSet barDataSet = new BarDataSet()
-//        userData.getRange();
+    }
+
+    /**
+     * Formats unix timestamp into a human readable string
+     * @param timestamp Unix timestamp(in seconds)
+     * @param unit the unit the time should represent
+     * @param longFormat whether to be more verbose
+     * @return the formated string
+     */
+    public String formatTime(int timestamp, TimeUnit unit, boolean longFormat) {
+        String pattern;
+        if (unit.equals(TimeUnit.HOUR)) {
+            pattern = longFormat ? "ha EE" : "ha";
+        } else if (unit.equals(TimeUnit.DAY)) {
+            pattern = longFormat ? "EE dd MMM" : "d/M";
+        } else if (unit.equals(TimeUnit.MONTH)) {
+            pattern = longFormat ? "MMM yyyy" : "M/y";
+        } else {
+            pattern = "";
+            Log.w(TAG, "Invalid unit range set.");
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        sdf.setTimeZone(Calendar.getInstance().getTimeZone());
+        return sdf.format(new Date((long)(timestamp) * 1000L));
+    }
+
+    /**
+     * Formats the power usage(in Watts) to human readable string.
+     * @param usage
+     * @return formatted string
+     */
+    public String formatUsage(double usage) {
+        return String.valueOf((int)usage) + "W";
+    }
+
+    private LineData createLineData(List<Entry> entries) {
+        LineDataSet lineDataSet = new LineDataSet(entries, "daily");
+        lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+        lineDataSet.setCubicIntensity(0.2f);
+        lineDataSet.setDrawFilled(true);
+        lineDataSet.setDrawCircles(false);
+        lineDataSet.setLineWidth(1.8f);
+        lineDataSet.setCircleRadius(4f);
+        lineDataSet.setCircleColor(Color.MAGENTA);
+        lineDataSet.setHighLightColor(Color.GREEN);
+        lineDataSet.setColor(Color.rgb(104, 241, 175));
+        lineDataSet.setFillColor(Color.rgb(104, 241, 175));
+        lineDataSet.setFillAlpha(100);
+        lineDataSet.setDrawHorizontalHighlightIndicator(false);
+        lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
+
+        LineData lineData = new LineData(lineDataSet);
+        lineData.setValueTextSize(9f);
+        lineData.setDrawValues(false);
+
+        return lineData;
+    }
+
+    private void updateUsageList(ArrayList<ListElement> list) {
+        UsageListAdapter adapter;
+        if (listView.getAdapter() == null) {
+            adapter = new UsageListAdapter(getActivity(), list);
+            listView.setAdapter(adapter);
+        } else {
+            adapter = (UsageListAdapter)listView.getAdapter();
+            ArrayList<ListElement> usageList = adapter.getUsageList();
+            usageList.clear();
+            usageList.addAll(list);
+            adapter.notifyDataSetChanged();
+            listView.invalidate();
+        }
     }
 
     private void displayData() {
         XAxis x = lineChart.getXAxis();
-        x.setValueFormatter((float value, AxisBase axis) -> {
-            String pattern = "";
-            switch (timeUnit) {
-                case HOUR:
-                    pattern = "HH";
-                    break;
-                case DAY:
-                    pattern = "dd";
-                    break;
-                case MONTH:
-                    pattern = "MM";
-                    break;
-                default:
-                    Log.w(TAG, "Invalid unit range set.");
-            }
-            SimpleDateFormat sdf = new SimpleDateFormat(pattern);
-            sdf.setTimeZone(Calendar.getInstance().getTimeZone());
-
-            return sdf.format(new Date((long)(value) * 1000));
-        });
+        x.setValueFormatter((value, ax) -> formatTime((int)value, timeUnit, false));
 
         userData.getRange(timeUnit, TimeUnit.nowSec(), chartUnits.get(timeUnit), range -> {
-            ArrayList<Entry> values = new ArrayList<>();
+            ArrayList<Entry> chartEntries = new ArrayList<>();
+            ArrayList<ListElement> listEntries = new ArrayList<>();
+
             for (Map.Entry<Integer, Double> entry : range.entrySet()) {
-                values.add(new Entry(entry.getKey(), entry.getValue().intValue()));
+                chartEntries.add(new Entry(entry.getKey(), entry.getValue().intValue()));
+                listEntries.add(new ListElement(
+                        formatTime(entry.getKey(), timeUnit, true),
+                        formatUsage(entry.getValue())));
             }
 
             if (lineChart.getLineData() != null && lineChart.getLineData().getDataSetCount() > 0) {
                 LineDataSet lineDataSet = (LineDataSet)lineChart.getLineData().getDataSetByIndex(0);
-                lineDataSet.setValues(values);
+                lineDataSet.setValues(chartEntries);
 
                 lineChart.getLineData().notifyDataChanged();
                 lineChart.notifyDataSetChanged();
             } else {
-                LineDataSet lineDataSet = new LineDataSet(values, "daily");
-                lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-                lineDataSet.setCubicIntensity(0.2f);
-                lineDataSet.setDrawFilled(true);
-                lineDataSet.setDrawCircles(false);
-                lineDataSet.setLineWidth(1.8f);
-                lineDataSet.setCircleRadius(4f);
-                lineDataSet.setCircleColor(Color.MAGENTA);
-                lineDataSet.setHighLightColor(Color.GREEN);
-                lineDataSet.setColor(Color.rgb(104, 241, 175));
-                lineDataSet.setFillColor(Color.rgb(104, 241, 175));
-                lineDataSet.setFillAlpha(100);
-                lineDataSet.setDrawHorizontalHighlightIndicator(false);
-                lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
-
-                LineData lineData = new LineData(lineDataSet);
-                lineData.setValueTextSize(9f);
-                lineData.setDrawValues(false);
-
-                lineChart.setData(lineData);
+                lineChart.setData(createLineData(chartEntries));
             }
             lineChart.invalidate();
 
-
+            Collections.reverse(listEntries);
+            updateUsageList(listEntries);
         });
     }
 
