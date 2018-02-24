@@ -9,10 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Filterable;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.RadioGroup;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -24,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Filterable {
@@ -35,12 +33,25 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     private ArrayList<Integer> visiblePositions = new ArrayList<>();
     //initialise displayedCategory to empty strng
     private String displayedCategory;
+    private TimeUnit displayedTime;
 
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
+    public HashMap<Integer, Double> currentMap;
+
+    public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
+    public static HashMap<TimeUnit, TimeUnit> chartUnitConvert = new HashMap<>();
+    static {
+        chartUnitConvert.put(TimeUnit.DAY, TimeUnit.HOUR);
+        chartUnitConvert.put(TimeUnit.WEEK, TimeUnit.DAY);
+        chartUnitConvert.put(TimeUnit.MONTH, TimeUnit.DAY);
+        chartUnits.put(TimeUnit.DAY, 24);
+        chartUnits.put(TimeUnit.WEEK, 7);
+        chartUnits.put(TimeUnit.MONTH, 31);
+    }
 
 
-    public DeviceCustomListAdapter(Activity context, List<String> deviceNames) {
+    public DeviceCustomListAdapter(Activity context, List<String> deviceNames, HashMap<Integer, Double> percentageDevicesDay) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
 
@@ -57,6 +68,8 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         }
 
         displayedCategory = "";
+        displayedTime = TimeUnit.DAY;
+        currentMap = percentageDevicesDay;
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
@@ -69,8 +82,9 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         visiblePositions.clear();
         for(int i=0; i<idList.size(); i++){
             String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
-            if (!displayedCategory.equals(category) && !displayedCategory.isEmpty()
-                    || !idMap.keySet().contains(idList.get(i))){
+            if (!displayedCategory.equals(category)
+                    && !displayedCategory.isEmpty()
+                    || !currentMap.keySet().contains(idMap.get(idList.get(i)))){
                 hiddenPositions.add(i);
             } else {
                 visiblePositions.add(i);
@@ -84,16 +98,16 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             public int compare(Integer id1,Integer id2){
                 //compare if both are in user data
                 //if not in user data treat as smaller
-                if (idMap.keySet().contains(id1)){
-                    if (idMap.keySet().contains(id2)){
-                        String name1 = DevicesFragment.userData.getAppliance(idMap.get(id1)).getTypeName();
-                        String name2 = DevicesFragment.userData.getAppliance(idMap.get(id2)).getTypeName();
-                        return name1.compareTo(name2);
+                if (currentMap.keySet().contains(idMap.get(id1))){
+                    if (currentMap.keySet().contains(idMap.get(id2))){
+                        double usage1 = currentMap.get(idMap.get(id1));
+                        double usage2 = currentMap.get(idMap.get(id2));
+                        return (int)(usage2 - usage1);
                     } else {
                         return -1;
                     }
                 } else {
-                    if (idMap.keySet().contains(id2)) {
+                    if (currentMap.keySet().contains(idMap.get(id2))) {
                         return 1;
                     }
                     else{
@@ -110,8 +124,10 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
     public void updateCurrentCategory(){
         //update the list
-        if (!displayedCategory.equals(DevicesFragment.currentCategory)) {
+        if (!displayedCategory.equals(DevicesFragment.currentCategory)
+                || !(displayedTime == DevicesFragment.currentTimeUnit)){
             displayedCategory = DevicesFragment.currentCategory;
+            displayedTime = DevicesFragment.currentTimeUnit;
             sortIdList();
             updateHiddenPositions();
             notifyDataSetChanged();
@@ -151,22 +167,55 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         title.setTextColor(ContextCompat.getColor(getContext(),colour));
         //set icon colour
         DevicesFragment.setIconColour(image,colour);
+
+        //get appliance data for the device
+        ApplianceData applianceData = DevicesFragment.userData.getAppliance(idMap.get(id));
+
         //set line chart data
         lineChart.setTouchEnabled(false);
+
+        //show no axes
         lineChart.getXAxis().setEnabled(false);
         lineChart.getAxisLeft().setEnabled(false);
         lineChart.getAxisRight().setEnabled(false);
 
-        // Fill chart with some random data
-        List<Entry> entries = new ArrayList<Entry>();
-        for (int i = 0; i < 100; i++) {
-            entries.add(new Entry((float) i, (float) Math.random()));
+        //show no desctiption
+        lineChart.getDescription().setEnabled(false);
+        lineChart.getLegend().setEnabled(false);
+
+        //if no data, make the text match colour to icon
+        lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
+
+        //only draw chart if we have actual data - otherwise breaks
+        if (currentMap.get(idMap.get(id)).floatValue() > 0.01){
+            //reuse call from usage fragment
+            applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
+                ArrayList<Entry> values = new ArrayList<>();
+                for (Map.Entry<Integer, Double> entry : range.entrySet()) {
+                    values.add(new Entry(entry.getKey(), entry.getValue().intValue()));
+                }
+
+                LineDataSet lineDataSet = new LineDataSet(values, "");
+                lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                lineDataSet.setCubicIntensity(0.2f);
+                lineDataSet.setDrawFilled(true);
+                lineDataSet.setDrawCircles(false);
+                lineDataSet.setLineWidth(1.8f);
+                lineDataSet.setColor(ContextCompat.getColor(getContext(),colour));
+                lineDataSet.setFillColor(Color.WHITE);
+                lineDataSet.setFillAlpha(100);
+                lineDataSet.setDrawHorizontalHighlightIndicator(false);
+                lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
+
+                LineData lineData = new LineData(lineDataSet);
+                lineData.setDrawValues(false);
+
+                lineChart.setData(lineData);
+                lineChart.invalidate();
+
+            });
         }
 
-        LineDataSet dataSet = new LineDataSet(entries, "Nice");
-        dataSet.setColors(Color.BLUE);
-        LineData lineData = new LineData(dataSet);
-        lineChart.setData(lineData);
 
         //if (clickedItemIndex != -1 && position == visiblePositions.get(clickedItemIndex)) {
         if (id == selectedDeviceItem){
@@ -177,7 +226,8 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         }
 
         //TODO:this should display usage or something later
-        extra.setText(R.string.title_devices);
+        String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(idMap.get(id)))+"%";
+        extra.setText(text);
         notifyDataSetChanged();
         return rowView;
     }
