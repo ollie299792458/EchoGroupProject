@@ -1,6 +1,7 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.app.Activity;
+import android.bluetooth.BluetoothClass;
 import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
@@ -13,6 +14,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
@@ -39,6 +42,17 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
     public HashMap<Integer, Double> currentMap;
+
+    public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
+    public static HashMap<TimeUnit, TimeUnit> chartUnitConvert = new HashMap<>();
+    static {
+        chartUnitConvert.put(TimeUnit.DAY, TimeUnit.HOUR);
+        chartUnitConvert.put(TimeUnit.WEEK, TimeUnit.DAY);
+        chartUnitConvert.put(TimeUnit.MONTH, TimeUnit.DAY);
+        chartUnits.put(TimeUnit.DAY, 24);
+        chartUnits.put(TimeUnit.WEEK, 7);
+        chartUnits.put(TimeUnit.MONTH, 31);
+    }
 
 
     public DeviceCustomListAdapter(Activity context, List<String> deviceNames, HashMap<Integer, Double> percentageDevicesDay) {
@@ -157,22 +171,50 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         title.setTextColor(ContextCompat.getColor(getContext(),colour));
         //set icon colour
         DevicesFragment.setIconColour(image,colour);
+
+
+        ApplianceData applianceData = DevicesFragment.userData.getAppliance(idMap.get(id));
+
         //set line chart data
         lineChart.setTouchEnabled(false);
+
         lineChart.getXAxis().setEnabled(false);
         lineChart.getAxisLeft().setEnabled(false);
         lineChart.getAxisRight().setEnabled(false);
 
-        // Fill chart with some random data
-        List<Entry> entries = new ArrayList<Entry>();
-        for (int i = 0; i < 100; i++) {
-            entries.add(new Entry((float) i, (float) Math.random()));
+        lineChart.getDescription().setEnabled(false);
+        lineChart.getLegend().setEnabled(false);
+
+        lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
+
+        if (currentMap.get(idMap.get(id)).floatValue() > 0.1){
+            applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
+                ArrayList<Entry> values = new ArrayList<>();
+                for (Map.Entry<Integer, Double> entry : range.entrySet()) {
+                    values.add(new Entry(entry.getKey(), entry.getValue().intValue()));
+                }
+
+                LineDataSet lineDataSet = new LineDataSet(values, "");
+                lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                lineDataSet.setCubicIntensity(0.2f);
+                lineDataSet.setDrawFilled(true);
+                lineDataSet.setDrawCircles(false);
+                lineDataSet.setLineWidth(1.8f);
+                lineDataSet.setColor(ContextCompat.getColor(getContext(),colour));
+                lineDataSet.setFillColor(Color.WHITE);
+                lineDataSet.setFillAlpha(100);
+                lineDataSet.setDrawHorizontalHighlightIndicator(false);
+                lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
+
+                LineData lineData = new LineData(lineDataSet);
+                lineData.setDrawValues(false);
+
+                lineChart.setData(lineData);
+                lineChart.invalidate();
+
+            });
         }
 
-        LineDataSet dataSet = new LineDataSet(entries, "Nice");
-        dataSet.setColors(Color.BLUE);
-        LineData lineData = new LineData(dataSet);
-        lineChart.setData(lineData);
 
         //if (clickedItemIndex != -1 && position == visiblePositions.get(clickedItemIndex)) {
         if (id == selectedDeviceItem){
