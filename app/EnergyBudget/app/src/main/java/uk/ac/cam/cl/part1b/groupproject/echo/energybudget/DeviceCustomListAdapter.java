@@ -1,7 +1,6 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.app.Activity;
-import android.bluetooth.BluetoothClass;
 import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
@@ -14,13 +13,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
-import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -172,22 +168,27 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         //set icon colour
         DevicesFragment.setIconColour(image,colour);
 
-
+        //get appliance data for the device
         ApplianceData applianceData = DevicesFragment.userData.getAppliance(idMap.get(id));
 
         //set line chart data
         lineChart.setTouchEnabled(false);
 
+        //show no axes
         lineChart.getXAxis().setEnabled(false);
         lineChart.getAxisLeft().setEnabled(false);
         lineChart.getAxisRight().setEnabled(false);
 
+        //show no desctiption
         lineChart.getDescription().setEnabled(false);
         lineChart.getLegend().setEnabled(false);
 
+        //if no data, make the text match colour to icon
         lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
 
-        if (currentMap.get(idMap.get(id)).floatValue() > 0.1){
+        //only draw chart if we have actual data - otherwise breaks
+        if (currentMap.get(idMap.get(id)).floatValue() > 0.01){
+            //reuse call from usage fragment
             applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
                 ArrayList<Entry> values = new ArrayList<>();
                 for (Map.Entry<Integer, Double> entry : range.entrySet()) {
