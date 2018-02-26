@@ -10,16 +10,23 @@ import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
 import android.support.v4.content.res.ResourcesCompat;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.Calendar;
+import java.util.Map;
 import java.util.Random;
+
+import static android.content.ContentValues.TAG;
 
 public class HomeFragment extends Fragment {
 
@@ -70,6 +77,14 @@ public class HomeFragment extends Fragment {
     private static final String entertainment = "entertainment";
     private static final String heating = "heating";
     private static final String light = "light";
+
+    private static final double POWER_BUDGET = 2000.0;
+
+    UserData user;
+    TimeUnit timeUnit = TimeUnit.DAY;
+    ProgressBar progressBar;
+    TextView progressText;
+    RadioGroup timeRadioGroup;
 
     // UNLOCKS
 
@@ -351,8 +366,78 @@ public class HomeFragment extends Fragment {
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
         writeTip();
 
+        progressBar = rootView.findViewById(R.id.progressBar);
+        progressText = rootView.findViewById(R.id.progressText);
+        timeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
+
+        // make sure it appears by bringing it to the front
+        timeRadioGroup.bringToFront();
+
+        UserData.getUser(this::init);
+
 
         // Inflate the layout for this fragment
         return rootView;
+    }
+
+    private void init(UserData userData) {
+        user = userData;
+        displayUsage();
+
+        // set time radio group listener so we can change the data on click
+        timeRadioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
+            switch (i) {
+                case R.id.dayRadioButton:
+                    timeUnit = TimeUnit.HOUR;
+                    break;
+                case R.id.monthRadioButton:
+                    timeUnit = TimeUnit.DAY;
+                    break;
+                case R.id.yearRadioButton:
+                    timeUnit = TimeUnit.MONTH;
+                    break;
+                default: // shouldn't happen
+                    Log.w(TAG, "Invalid button provided to checked listener.");
+            }
+            displayUsage();
+        });
+    }
+
+    public void displayUsage() {
+        // set a day in the future to get current period
+        int ets = TimeUnit.nowSec() + TimeUnit.toSec(timeUnit) - 1;
+        user.getRange(timeUnit, ets, 2, range -> {
+            if (range.isEmpty()) return;
+
+            int now = TimeUnit.nowSec();
+            if (now < range.firstKey()) {
+                Log.w(TAG,"No usage for this period.");
+                return;
+            }
+            int t = range.floorKey(now);
+
+            int duration = TimeUnit.nowSec() - t;
+
+            double power = range.get(t);
+
+            double energy = power * ((double)duration / 3600.0);
+            double energyBudget = POWER_BUDGET * (double)TimeUnit.toSec(timeUnit) / 3600.0;
+
+            double energyLeft = (energyBudget - energy) / 1000.0;
+            int progress = (int)(Math.min(1.0, energy / energyBudget) * 100.0);
+            progressBar.setProgress(progress);
+
+            String progressString;
+            if (energyLeft <= 0.0) {
+                progressString = "You have used your energy budget :(";
+            } else {
+                String left =  new DecimalFormat("#.##").format(energyLeft);
+                progressString = "You have " + left + "kWh left. " +
+                        (power <= POWER_BUDGET ? "You are on track! :)" : "You are not on track.");
+            }
+            progressText.setText(progressString);
+        });
+
+
     }
 }
