@@ -2,16 +2,17 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.util.SparseArray;
 
-import java.sql.Time;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.TimeZone;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import java.lang.Double.*;
 
 public class Analytics {
 
@@ -225,6 +226,9 @@ public class Analytics {
         }
         final int end = endStamp;
 
+        Calendar time = new GregorianCalendar();
+        time.setTimeZone(TimeZone.getDefault());
+
         userData.getRange(t, endStamp, 86400/TimeUnit.toSec(t), result -> {
             int numUsages = 0;
             int unitUsages = 0;
@@ -286,28 +290,34 @@ public class Analytics {
         }
     }
 
-    public HashMap<Integer, Double> getPercentageDevices(int unitID, int numUnits) {
+    private void computePercentageDevices(int i, int unitID, int numUnits, double total,
+                                          HashMap<Integer, Double> percentageByAppliance,
+                                          Consumer<HashMap<Integer, Double>> callback) {
+        int key = userData.appliances.keyAt(i);
+        ApplianceData a = userData.appliances.get(key);
+
+        a.getRange(TimeUnit.fromId(unitID), TimeUnit.nowSec(), numUnits, result -> {
+            double totalEnergy = total;
+            double totalForA = 0.0;
+            for(Double energy : result.values()) {
+                totalForA+=energy;
+            }
+            percentageByAppliance.put(a.getId(), totalForA);
+            totalEnergy+=totalForA;
+            final double tot = totalEnergy;
+
+            if (i == userData.appliances.size()-1) {
+                percentageByAppliance.replaceAll((k, v) -> ((v / tot)*100));
+                callback.accept(percentageByAppliance);
+            } else {
+                computePercentageDevices(i+1, unitID, numUnits, totalEnergy, percentageByAppliance, callback);
+            }
+        });
+    }
+
+    public void getPercentageDevices(int unitID, int numUnits, Consumer<HashMap<Integer, Double>> callback) {
         HashMap<Integer, Double> percentageByAppliance = new HashMap<>();
-        SparseArray<ApplianceData> dataArray = userData.appliances;
-        AtomicLong total = new AtomicLong();
 
-        for(int i = 0; i < dataArray.size(); i++) {
-            int key = dataArray.keyAt(i);
-            // get the object by the key.
-            ApplianceData a = dataArray.get(key);
-
-            a.getRange(TimeUnit.fromId(unitID), TimeUnit.nowSec(), numUnits, result -> {
-                double totalForA = 0.0;
-                for(Double energy : result.values()) {
-                    totalForA+=energy;
-                }
-                percentageByAppliance.put(a.getId(), totalForA);
-                total.addAndGet(Double.doubleToLongBits(totalForA));
-            });
-        }
-
-        double totalEnergy = Double.longBitsToDouble(total.get());
-        percentageByAppliance.replaceAll((k, v) -> ((v / totalEnergy)*100));
-        return percentageByAppliance;
+        computePercentageDevices(0, unitID, numUnits, 0.0, percentageByAppliance, callback);
     }
 }
