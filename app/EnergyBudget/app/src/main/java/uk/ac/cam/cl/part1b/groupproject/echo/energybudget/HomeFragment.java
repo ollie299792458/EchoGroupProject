@@ -15,7 +15,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
+
+import org.w3c.dom.Text;
 
 import java.util.Date;
 import java.util.Calendar;
@@ -53,6 +56,13 @@ public class HomeFragment extends Fragment {
     private ImageView mYellowFlower2;
     private ImageView mPinkFlower1;
     private ImageView mPinkFlower2;
+
+    private double dailyConsumption;
+    private double weeklyConsumption;
+    private double monthlyConsumption;
+
+    private ProgressBar mConsumptionBar;
+    private TextView mConsumptionPercentage;
 
     private TextView mTipBody;
 
@@ -283,7 +293,13 @@ public class HomeFragment extends Fragment {
         performAnimations();
     }
 
-    //Tips
+    // Consumption
+
+    private void calculateConsumptions() {
+
+    }
+
+    // Tips
 
     private void writeTip() {
         mTipBody.setText("Here is a bloody inciteful tip");
@@ -347,6 +363,9 @@ public class HomeFragment extends Fragment {
         mYellowFlower2 = rootView.findViewById(R.id.YellowFlower2);
         mPinkFlower1 = rootView.findViewById(R.id.PinkFlower1);
         mPinkFlower2 = rootView.findViewById(R.id.PinkFlower2);
+
+        mConsumptionBar = rootView.findViewById(R.id.ConsumptionBar);
+        mConsumptionPercentage = rootView.findViewById(R.id.ConsumptionPercentage);
 
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
         writeTip();
