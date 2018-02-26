@@ -187,7 +187,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
 
         //only draw chart if we have actual data - otherwise breaks
-        if (currentMap.get(idMap.get(id)).floatValue() > 0.01){
+        if (currentMap.get(idMap.get(id)).floatValue() >= 0.05){
             //reuse call from usage fragment
             applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
                 ArrayList<Entry> values = new ArrayList<>();
