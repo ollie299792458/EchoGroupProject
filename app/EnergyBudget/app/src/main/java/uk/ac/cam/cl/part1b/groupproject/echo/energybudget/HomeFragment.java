@@ -20,6 +20,7 @@ import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.Calendar;
 import java.util.Random;
+import java.util.function.Consumer;
 
 import static android.content.ContentValues.TAG;
 
@@ -102,32 +103,41 @@ public class HomeFragment extends Fragment {
 
     // UNLOCKS
 
-    private boolean hasUnlockedTree() {
-        int level = analytics.checkBadge(tree);
-        return (level > 0);
+    private void hasUnlockedTree(Consumer<Boolean> callback) {
+
+        analytics.checkBadge(tree, level ->{
+            callback.accept(level>0);
+        });
     }
 
-    private boolean hasUnlockedFruitTree() {
-        int level = analytics.checkBadge(tree);
-        return (level > 1);
+    private void hasUnlockedFruitTree(Consumer<Boolean> callback) {
+        analytics.checkBadge(tree, level ->{
+            callback.accept(level>1);
+        });
     }
 
-    private boolean hasUnlockedPalmTree() {
-        int level = analytics.checkBadge(tree);
-        return (level > 2);
+    private void hasUnlockedPalmTree(Consumer<Boolean> callback) {
+        analytics.checkBadge(tree, level ->{
+            callback.accept(level>2);
+        });
     }
 
-    private int getFlowerLevel() {
-        return analytics.checkBadge(flower);
+    private void getFlowerLevel(Consumer<Integer> callback) {
+        analytics.checkBadge(flower, level ->{
+            callback.accept(level);
+        });
     }
 
-    private int getAnimalLevel() {
-        return analytics.checkBadge(animal);
+    private void getAnimalLevel(Consumer<Integer> callback) {
+        analytics.checkBadge(animal, level ->{
+            callback.accept(level);
+        });
     }
 
-    private boolean hasUnlockedMountain() {
-        int level = analytics.checkBadge(mountain);
-        return (level >0);
+    private void hasUnlockedMountain(Consumer<Boolean> callback) {
+        analytics.checkBadge(mountain, level ->{
+            callback.accept(level>0);
+        });
     }
 
     // DRAWING
@@ -192,28 +202,43 @@ public class HomeFragment extends Fragment {
         mLandscape.setBackgroundColor(ResourcesCompat.getColor(getResources(), skyColour, null));
     }
 
-    private int getCloudColour() {
+    int houseAreasScore;
+    private void getCloudColour(Consumer<Integer> callback) {
+        houseAreasScore = 0;
+        analytics.checkBadge(kitchen, kitchenLevel->{
+            analytics.checkBadge(bathroom, bathroomLevel->{
+                analytics.checkBadge(entertainment, entertainmentLevel->{
+                    analytics.checkBadge(heating, heatingLevel->{
+                        analytics.checkBadge(light, lightLevel->{
+                            houseAreasScore += kitchenLevel;
+                            houseAreasScore += bathroomLevel;
+                            houseAreasScore += entertainmentLevel;
+                            houseAreasScore += heatingLevel;
+                            houseAreasScore += lightLevel;
+                            if (houseAreasScore < 2) {
+                                callback.accept(R.color.sadCloud);
+                            }
+                            else if (houseAreasScore < 4) {
+                                callback.accept(R.color.okCloud);
+                            } else {
+                                callback.accept(R.color.happyCloud);
+                            }
+                        });
+                    });
+                });
+            });
+        });
 
-        int houseAreasScore = 0;
-        houseAreasScore += analytics.checkBadge(kitchen);
-        houseAreasScore += analytics.checkBadge(bathroom);
-        houseAreasScore += analytics.checkBadge(entertainment);
-        houseAreasScore += analytics.checkBadge(heating);
-        houseAreasScore += analytics.checkBadge(light);
 
-        if (houseAreasScore < 2) {
-            return R.color.sadCloud;
-        }
-        else if (houseAreasScore < 4) {
-            return R.color.okCloud;
-        }
-        return R.color.happyCloud;
     }
 
     private void moveCloud() {
 
         // Colour Cloud
-        DevicesFragment.setIconColour(mCloud,getCloudColour());
+        getCloudColour(colour ->{
+            DevicesFragment.setIconColour(mCloud,colour);}
+        );
+
 
         //Finding the time
         int mins = cal.get(Calendar.MINUTE);
@@ -256,58 +281,67 @@ public class HomeFragment extends Fragment {
         moveCloud();
 
         //Trees
+        hasUnlockedTree(bool->{
+            if (!bool){
+                mTree1.setVisibility(View.GONE);
+                mFruitTree.setVisibility(View.GONE);
+            }
+        });
 
-        if (!hasUnlockedTree()) {
-            mTree1.setVisibility(View.GONE);
-            mFruitTree.setVisibility(View.GONE);
-        }
+        hasUnlockedFruitTree(bool->{
+            if (!bool){
+                mFruitTree.setVisibility(View.GONE);
+            }
+        });
 
-        if (!hasUnlockedFruitTree()) {
-            mFruitTree.setVisibility(View.GONE);
-        }
-
-        if (!hasUnlockedPalmTree()) {
-            mPalmTree.setVisibility(View.GONE);
-        }
+        hasUnlockedPalmTree(bool->{
+            if (!bool){
+                mPalmTree.setVisibility(View.GONE);
+            }
+        });
 
         // Plants/Flower
 
-        int flowerLevel = getFlowerLevel();
-
-        if (flowerLevel < 3) {
-            mFlowerPot.setVisibility(View.GONE);
-            mPinkFlower1.setVisibility(View.GONE);
-            mRedFlower2.setVisibility(View.GONE);
-            if (flowerLevel < 2) {
-                mYellowFlower1.setVisibility(View.GONE);
-                mRedFlower1.setVisibility(View.GONE);
-                if (flowerLevel < 1) {
-                    mPlant.setVisibility(View.GONE);
-                    mYellowFlower2.setVisibility(View.GONE);
-                    mPinkFlower2.setVisibility(View.GONE);
+        getFlowerLevel(flowerLevel ->{
+            if (flowerLevel < 3) {
+                mFlowerPot.setVisibility(View.GONE);
+                mPinkFlower1.setVisibility(View.GONE);
+                mRedFlower2.setVisibility(View.GONE);
+                if (flowerLevel < 2) {
+                    mYellowFlower1.setVisibility(View.GONE);
+                    mRedFlower1.setVisibility(View.GONE);
+                    if (flowerLevel < 1) {
+                        mPlant.setVisibility(View.GONE);
+                        mYellowFlower2.setVisibility(View.GONE);
+                        mPinkFlower2.setVisibility(View.GONE);
+                    }
                 }
             }
-        }
+        } );
+
+
 
         // Animals
-
-        int animalLevel = getAnimalLevel();
-
-        if (animalLevel < 3) {
-            mFox.setVisibility(View.GONE);
-            if (animalLevel < 2) {
-                mRabbit.setVisibility(View.GONE);
-                if (animalLevel < 1) {
-                    mSheep.setVisibility(View.GONE);
+        getAnimalLevel(animalLevel ->{
+            if (animalLevel < 3) {
+                mFox.setVisibility(View.GONE);
+                if (animalLevel < 2) {
+                    mRabbit.setVisibility(View.GONE);
+                    if (animalLevel < 1) {
+                        mSheep.setVisibility(View.GONE);
+                    }
                 }
             }
-        }
+        } );
+
 
         // Mountain
-
-        if (!hasUnlockedMountain()) {
-            mMountain.setVisibility(View.GONE);
+        hasUnlockedMountain(bool ->{
+            if(!bool){
+                mMountain.setVisibility(View.GONE);
+            }
         }
+        );
 
         performAnimations();
     }

@@ -3,6 +3,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.util.SparseArray;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -34,8 +35,28 @@ public class Analytics {
     private static final String entertainment = "entertainment";
     private static final String heating = "heating";
     private static final String light = "light";
-
-    static {
+    private static final HashMap<String, TimeUnit> houseTimeUnits;
+    private static final HashMap<String, Integer> housePercentages;
+    public static Map<String, Integer> categoryToId;
+    static{
+        categoryToId = new HashMap<>();
+        categoryToId.put(kitchen, 9);
+        categoryToId.put(heating, 8);
+        categoryToId.put(light, 304);
+        categoryToId.put(bathroom, 43);
+        categoryToId.put(entertainment, 30);
+        housePercentages = new HashMap<>();
+        housePercentages.put(tree, 5);
+        housePercentages.put(flower, 5);
+        housePercentages.put(animal, 10);
+        housePercentages.put(mountain, 10);
+        houseTimeUnits = new HashMap<>();
+        houseTimeUnits.put(tree, TimeUnit.DAY);
+        //TODO:change to TimeUnit.WEEK when implemented
+        houseTimeUnits.put(flower, TimeUnit.DAY);
+        //TODO:change to TimeUnit.WEEK when implemented
+        houseTimeUnits.put(animal, TimeUnit.DAY);
+        houseTimeUnits.put(mountain, TimeUnit.MONTH);
         deviceUseTime.put(5, TimeUnit.HOUR);
         deviceUseTime.put(6, TimeUnit.MIN);
         deviceUseTime.put(8, TimeUnit.HOUR);
@@ -65,14 +86,23 @@ public class Analytics {
         }
     }
 
-    private Map<String, Boolean> badgesComputed;
+    private static Map<String, Boolean> badgesComputed;
     //badge state as integers to indicate levels for house badges
-    private Map<String, Integer> badges;
+    private static Map<String, Integer> badges;
+    public static Map<Integer, Integer> idMap;
 
     private ApplianceData appDataCache;
 
     public Analytics(UserData userData) {
         this.userData = userData;
+
+        idMap = new HashMap<>();
+        for (int j=0; j<userData.appliances.size(); j++){
+            //for each available appliance for the user, map the typeId to actual id
+            int key = userData.appliances.keyAt(j);
+            int typeId = userData.appliances.get(key).getTypeId();
+            idMap.put(typeId, key);
+        }
         badgesComputed = new HashMap<>();
         badgesComputed.put(tree, false);
         badgesComputed.put(flower, false);
@@ -94,29 +124,57 @@ public class Analytics {
         badges.put(entertainment, 0);
         badges.put(heating, 0);
         badges.put(light, 0);
+
     }
 
     /* Badges checks
     * Badges class calls the check badge function for each badge */
 
-    public int checkBadge(String category) {
-        if (!badgesComputed.get(category)) {
-            calculateBadge(category);
+    public void checkBadge(String category,  Consumer<Integer> callback) {
+        if(!badgesComputed.get(category)){
+            if(houseTimeUnits.keySet().contains(category)){
+                percentageChangeTotal(TimeUnit.toId(houseTimeUnits.get(category)), change ->{
+                    if (change > 0){
+                        badges.put(category, 0);
+                    } else {
+                        if ((Math.abs(change) > housePercentages.get(category) * 3 || badges.get(category) == 3)
+                                && !category.equals(mountain)) {
+                            badges.put(category, 3);
+                        } else if ((Math.abs(change) > housePercentages.get(category) * 2 || badges.get(category) == 2)
+                                && !category.equals(mountain)) {
+                            badges.put(category, 2);
+                        } else if ((Math.abs(change) > housePercentages.get(category) || badges.get(category) == 1)) {
+                            badges.put(category, 1);
+                        } else {
+                            badges.put(category, 0);
+                        }
+                    }
+                    badgesComputed.put(category, true);
+                    callback.accept(badges.get(category));
+                });
+            } else {
+                Integer id = categoryToId.get(category);
+                if (idMap.containsKey(id)){
+                    Integer realId = idMap.get(id);
+                    //TODO:change to TimeUnit.WEEK when implemented
+                    percentageChangeAppliance(realId, TimeUnit.toId(TimeUnit.DAY), change -> {
+                        if (change > -5) {
+                            badges.put(category, 0);
+                        } else {
+                            badges.put(category, 1);
+                        }
+                        badgesComputed.put(category, true);
+                        callback.accept(badges.get(category));
+                    });
+                } else {
+                    badges.put(category, 0);
+                    badgesComputed.put(category, true);
+                    callback.accept(badges.get(category));
+                }
+            }
+        } else {
+            callback.accept(badges.get(category));
         }
-        return badges.get(category);
-    }
-
-    public void calculateBadge(String category){
-        //for now
-        badges.put(category, 2);
-
-//        //Random Test
-//        Random generator = new Random();
-//        int[] values = {0,1,2,3};
-//        int randomIndex = generator.nextInt(values.length);
-//        badges.put(category,values[randomIndex]);
-
-        badgesComputed.put(category, true);
     }
 
     /* Tips checks */
@@ -186,7 +244,7 @@ public class Analytics {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
         userData.getRange(unit, TimeUnit.nowSec(), 2, result -> {
-            callback.accept(percentageChange((TreeMap) result));
+            callback.accept(percentageChange((result)));
         });
     }
 
@@ -194,7 +252,7 @@ public class Analytics {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
         userData.getAppliance(applianceID).getRange(unit, TimeUnit.nowSec(), 2, result -> {
-                callback.accept(percentageChange((TreeMap) result));
+                callback.accept(percentageChange(result));
         });
     }
 
