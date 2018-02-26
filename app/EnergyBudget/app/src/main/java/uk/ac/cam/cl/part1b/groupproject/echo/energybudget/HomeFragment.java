@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import org.w3c.dom.Text;
@@ -63,6 +64,7 @@ public class HomeFragment extends Fragment {
 
     private ProgressBar mConsumptionBar;
     private TextView mConsumptionPercentage;
+    private RadioGroup mhomeTimeRadioGroup;
 
     private TextView mTipBody;
 
@@ -80,6 +82,16 @@ public class HomeFragment extends Fragment {
     private static final String entertainment = "entertainment";
     private static final String heating = "heating";
     private static final String light = "light";
+
+    //Given kWh of electricity, outputs equivalent KG of coal
+    public static double findKGofCoal(double kWhr) {
+        return kWhr/2.46;
+    }
+
+    //Given kWh of electricity, outputs cost in pounds
+    public static double findMoney (double kWhr) {
+        return kWhr*0.13;
+    }
 
     // UNLOCKS
 
@@ -299,7 +311,7 @@ public class HomeFragment extends Fragment {
 
     }
 
-    // Tips
+    // Tip
 
     private void writeTip() {
         mTipBody.setText("Here is a bloody inciteful tip");
@@ -364,6 +376,7 @@ public class HomeFragment extends Fragment {
         mPinkFlower1 = rootView.findViewById(R.id.PinkFlower1);
         mPinkFlower2 = rootView.findViewById(R.id.PinkFlower2);
 
+        mhomeTimeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
         mConsumptionBar = rootView.findViewById(R.id.ConsumptionBar);
         mConsumptionPercentage = rootView.findViewById(R.id.ConsumptionPercentage);
 
