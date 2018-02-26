@@ -17,6 +17,7 @@ import android.widget.RadioGroup;
 
 import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
@@ -273,13 +274,27 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         pieChart.setRotationAngle(115.0f);
         pieChart.setRotation(0.4f);
         pieChart.setRotationEnabled(true);
-        pieChart.getLegend().setEnabled(false);
+        Legend legend = pieChart.getLegend();
+        legend.setEnabled(true);
+        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
+        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
+        legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
+        legend.setDrawInside(false);
+        legend.setTextColor(Color.DKGRAY);
+        legend.setTextSize(15);
+        legend.setForm(Legend.LegendForm.CIRCLE);
+        //legend.setMaxSizePercent(0.2f);
+        legend.setWordWrapEnabled(true);
+        pieChart.setExtraBottomOffset(-15);
         pieChart.setHoleRadius(50.0f);
         pieChart.setCenterText("Energy usage per appliance");
         pieChart.setCenterTextColor(Color.DKGRAY);
         pieChart.setCenterTextSize(18);
         pieChart.setNoDataText("Loading chart data...");
         pieChart.setNoDataTextColor(Color.DKGRAY);
+        pieChart.setEntryLabelColor(Color.WHITE);
+        pieChart.setEntryLabelTextSize(15);
+        pieChart.setDrawEntryLabels(false);
 
         //if we need to compute the aggregated category percentages
         if (categoryPercentages==null) {
@@ -395,7 +410,8 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 categoryList = new ArrayList<>(categoryPercentages.get(currentTimeUnit).keySet());
                 entries = new ArrayList<>();
                 for (String category : categoryList) {
-                    entries.add(new PieEntry(categoryPercentages.get(currentTimeUnit).get(category), category));
+                    PieEntry entry = new PieEntry(categoryPercentages.get(currentTimeUnit).get(category), category);
+                    entries.add(entry);
                 }
                 dataSet = new PieDataSet(entries, "");
                 //set colours
@@ -406,9 +422,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 dataSet.setColors(colors);
                 dataSet.setValueTextSize(15);
                 dataSet.setValueTextColor(Color.WHITE);
-                dataSet.setValueFormatter(new PercentFormatter());
-                pieChart.setEntryLabelColor(Color.WHITE);
-                pieChart.setEntryLabelTextSize(15);
+                dataSet.setValueFormatter(new PieChartValueFormatter());
 
                 data = new PieData(dataSet);
                 pieChart.setData(data);
@@ -446,8 +460,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
     @Override
     public void onValueSelected(Entry e, Highlight h) {
-        String label = ((PieEntry) e).getLabel();
-        //set currentCategory for the listview
+        String label = ((PieEntry)e).getLabel();
         switch (label) {
             case kitchen:
                 currentCategory = kitchen;

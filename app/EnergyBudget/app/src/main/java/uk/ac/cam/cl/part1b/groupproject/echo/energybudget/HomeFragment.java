@@ -1,14 +1,9 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.animation.ObjectAnimator;
-import android.content.Context;
-import android.graphics.Color;
-import android.media.Image;
-import android.os.Build;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
 import android.support.v4.content.res.ResourcesCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -21,9 +16,9 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import java.text.DecimalFormat;
+
 import java.util.Date;
 import java.util.Calendar;
-import java.util.Map;
 import java.util.Random;
 
 import static android.content.ContentValues.TAG;
@@ -83,8 +78,18 @@ public class HomeFragment extends Fragment {
     UserData user;
     TimeUnit timeUnit = TimeUnit.DAY;
     ProgressBar progressBar;
+    TextView progressPercentage;
     TextView progressText;
     RadioGroup timeRadioGroup;
+    //Given kWh of electricity, outputs equivalent KG of coal
+    public static double findKGofCoal(double kWhr) {
+        return kWhr/2.46;
+    }
+
+    //Given kWh of electricity, outputs cost in pounds
+    public static double findMoney (double kWhr) {
+        return kWhr*0.13;
+    }
 
     // UNLOCKS
 
@@ -298,7 +303,13 @@ public class HomeFragment extends Fragment {
         performAnimations();
     }
 
-    //Tips
+    // Consumption
+
+    private void calculateConsumptions() {
+
+    }
+
+    // Tip
 
     private void writeTip() {
         mTipBody.setText("Here is a bloody inciteful tip");
@@ -367,11 +378,12 @@ public class HomeFragment extends Fragment {
         writeTip();
 
         progressBar = rootView.findViewById(R.id.progressBar);
+        progressPercentage = rootView.findViewById(R.id.progressPercentage);
         progressText = rootView.findViewById(R.id.progressText);
         timeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
 
         // make sure it appears by bringing it to the front
-        timeRadioGroup.bringToFront();
+//        timeRadioGroup.bringToFront();
 
         UserData.getUser(this::init);
 
@@ -426,6 +438,9 @@ public class HomeFragment extends Fragment {
             double energyLeft = (energyBudget - energy) / 1000.0;
             int progress = (int)(Math.min(1.0, energy / energyBudget) * 100.0);
             progressBar.setProgress(progress);
+
+            String percentageString = progress + "%";
+            progressPercentage.setText(percentageString);
 
             String progressString;
             if (energyLeft <= 0.0) {
