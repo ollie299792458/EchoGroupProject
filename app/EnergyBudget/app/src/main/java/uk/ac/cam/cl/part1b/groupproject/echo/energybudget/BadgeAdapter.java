@@ -167,23 +167,23 @@ public class BadgeAdapter extends BaseAdapter {
         badgeDisabledContent.put(R.drawable.tree1_badge,
                 "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.tree2_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.tree3_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.flower1_badge,
                 "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.tree3_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.flower1_badge,
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.flower2_badge,
                 "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.flower3_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.sheep_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.rabbit_badge,
                 "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.fox_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.mountain_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.kettle_badge,
                 "You can unlock this badge by saving more energy on kettle usage.");
         badgeDisabledContent.put(R.drawable.drier_badge,
