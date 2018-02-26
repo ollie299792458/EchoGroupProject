@@ -3,6 +3,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.media.Image;
 import android.os.Build;
 import android.os.Bundle;
@@ -66,6 +67,10 @@ public class HomeFragment extends Fragment {
     private TextView mConsumptionPercentage;
     private RadioGroup mhomeTimeRadioGroup;
 
+    private TextView mEnergyText;
+    private TextView mCostText;
+    private TextView mCoalText;
+
     private TextView mTipBody;
 
     private double rootWidth;
@@ -84,13 +89,18 @@ public class HomeFragment extends Fragment {
     private static final String light = "light";
 
     //Given kWh of electricity, outputs equivalent KG of coal
-    public static double findKGofCoal(double kWhr) {
-        return kWhr/2.46;
+    public static double findKGofCoal(double kWh) {
+        return kWh/2.46;
     }
 
     //Given kWh of electricity, outputs cost in pounds
-    public static double findMoney (double kWhr) {
-        return kWhr*0.13;
+    public static double findMoney (double kWh) {
+        return kWh*0.13;
+    }
+
+    // Given kWh of energy, gives the equivalent energy as meters climbed
+    public static double metersClimbed (double kWh) {
+        return (3600000 * kWh)/(9.8*75);
     }
 
     // UNLOCKS
@@ -209,8 +219,8 @@ public class HomeFragment extends Fragment {
         DevicesFragment.setIconColour(mCloud,getCloudColour());
 
         //Finding the time
-        int minutes = cal.get(Calendar.MINUTE);
-        double translationFactor = (minutes-30)/30; //between -1 and 1
+        int mins = cal.get(Calendar.MINUTE);
+        double translationFactor = (mins-30)/30;
 
         // don't want it always on the screen so use time multiplier
         double xDelta = translationFactor*rootWidth;
@@ -307,8 +317,32 @@ public class HomeFragment extends Fragment {
 
     // Consumption
 
-    private void calculateConsumptions() {
+    private void displayConsumptions() {
+        String energyPrefix = "Energy:  ";
+        String costPrefix = "Cost:      £";
+        String coalPrefix = "Coal:      ";
 
+        String energySuffix = " kWh";
+        String coalSuffix = " KG";
+
+        //TODO;
+        // Amount of energy used in the time period in kWh
+        double energyAmount = 6.47238;
+
+        double costAmount = findMoney(energyAmount);
+        double coalAmount  = findKGofCoal(energyAmount);
+
+        String sEnergyAmount = String.format("%.2f", energyAmount);
+        String sCostAmount = String.format("%.2f", costAmount);
+        String sCoalAmount = String.format("%.2f", coalAmount);
+
+        String energyText = energyPrefix + sEnergyAmount + energySuffix;
+        String costText = costPrefix + sCostAmount;
+        String coalText = coalPrefix + sCoalAmount + coalSuffix;
+
+        mEnergyText.setText(energyText);
+        mCostText.setText(costText);
+        mCoalText.setText(coalText);
     }
 
     // Tip
@@ -379,6 +413,11 @@ public class HomeFragment extends Fragment {
         mhomeTimeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
         mConsumptionBar = rootView.findViewById(R.id.ConsumptionBar);
         mConsumptionPercentage = rootView.findViewById(R.id.ConsumptionPercentage);
+
+        mEnergyText = rootView.findViewById(R.id.EnergyAmount);
+        mCostText = rootView.findViewById(R.id.CostAmount);
+        mCoalText = rootView.findViewById(R.id.CoalAmount);
+        displayConsumptions();
 
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
         writeTip();
