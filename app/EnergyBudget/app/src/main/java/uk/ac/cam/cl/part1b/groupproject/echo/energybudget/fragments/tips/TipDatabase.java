@@ -7,19 +7,22 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
 import android.content.Context;
+import android.widget.ListView;
 
 /**
  * Created by henrymattinson on 20/02/2018.
+ * Updated by oliver on 26/02/2018
  */
 
 public class TipDatabase {
 
     private transient Context context;
-    private List<Tip> tips;
+    private List<Tip> upgrades, advice;
     private Map<Integer,Double> applianceEfficiencies;
     private static final String FILENAME = "data.tipdatabase";
     // Singleton instance
@@ -29,7 +32,8 @@ public class TipDatabase {
     //Constructor
     private TipDatabase(Context context) {
         this.context = context;
-        this.tips = new ArrayList<>();
+        this.upgrades = new LinkedList<>();
+        this.advice = new LinkedList<>();
         this.applianceEfficiencies = new HashMap<>();
     }
 
@@ -45,16 +49,43 @@ public class TipDatabase {
 
     //Adding tips
     public void addTip(Tip t) {
-        this.tips.add(t);
+        if (t.getType()==TipType.UPGRADE) {
+            upgrades.add(t);
+        } else if (t.getType()==TipType.ADVICE) {
+            advice.add(t);
+        }
     }
 
     //Getting tips
     public List<Tip> getAllTips() {
-        return this.tips;
+        List<Tip> tips = new LinkedList<>();
+        tips.addAll(upgrades);
+        tips.addAll(advice);
+        return tips;
     }
 
-    //Get tips that are neither complete nor ignored
+    public List<Tip> getAdvice() {
+        return this.advice;
+    }
+
+    public List<Tip> getUpgrades() {
+        return this.upgrades;
+    }
+
+    //Get tips that are neither complete nor ignored, use getIncomplete(List<Tip> tips) instead
+    @Deprecated
     public List<Tip> getIncompleteTips() {
+        List<Tip> incompleteTips = new ArrayList<>();
+        List<Tip> tips = getAllTips();
+        for (Tip t : tips) {
+            if (!(t.isDone()) && !(t.isIgnored())){
+                incompleteTips.add(t);
+            }
+        }
+        return incompleteTips;
+    }
+
+    public List<Tip> getIncomplete(List<Tip> tips) {
         List<Tip> incompleteTips = new ArrayList<>();
         for (Tip t : tips) {
             if (!(t.isDone()) && !(t.isIgnored())){
