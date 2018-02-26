@@ -478,26 +478,26 @@
                 android:text="Day" />
 
             <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
-                android:id="@+id/weekRadioButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Week" />
-
-            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
                 android:id="@+id/monthRadioButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Month" />
 
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:id="@+id/yearRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Year" />
+
         </RadioGroup>
 
         <!--Usage Progress Bar-->
         <LinearLayout
-            android:id="@+id/UsageSummary"
+            android:id="@+id/budgetSummary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:layout_margin="10dp">
 
             <ProgressBar
                 android:id="@+id/ConsumptionBar"
@@ -517,14 +517,42 @@
                 android:progress="65" />
 
             <TextView
-                android:id="@+id/ConsumptionPercentage"
+                android:id="@+id/progressText"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="Budget:" />
+>>>>>>> a86abbac90ba3f015f619eaf2c06233d4bd9856e
+
+            <LinearLayout
+                android:id="@+id/progressSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="10dp"
-                android:layout_weight="0.85"
-                android:text="56%"
-                android:textSize="20sp" />
+                android:orientation="horizontal">
 
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="10dp"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginRight="20dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="0.15"
+                    android:max="100"
+                    android:progress="45" />
+
+                <TextView
+                    android:id="@+id/progressPercentage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="10dp"
+                    android:layout_weight="0.85"
+                    android:text="56%"
+                    android:textSize="20sp" />
+
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Consumption stats -->

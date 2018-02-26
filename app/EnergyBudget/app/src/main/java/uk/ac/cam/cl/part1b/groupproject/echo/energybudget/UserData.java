@@ -240,12 +240,13 @@ public class UserData {
 
     /**
      * Get range of data.
+     * If endTime is larger then current time it will force fetch.
      * @param unit
      * @param endTime
      * @param numUnits
      * @param callback
      */
-    public void getRange(TimeUnit unit, int endTime, int numUnits, Consumer<SortedMap<Integer, Double>> callback) {
+    public void getRange(TimeUnit unit, int endTime, int numUnits, Consumer<TreeMap<Integer, Double>> callback) {
         int startTime = endTime - numUnits * TimeUnit.toSec(unit);
         if (totalUsage.hasRange(unit, startTime, endTime)) {
             callback.accept(totalUsage.getRange(unit, startTime, endTime));

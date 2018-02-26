@@ -41,7 +41,7 @@ public class UsageData {
         return false;
     }
 
-    public void putRange(TimeUnit timeUnit, SortedMap<Integer, Double> range) {
+    public void putRange(TimeUnit timeUnit, TreeMap<Integer, Double> range) {
         if (range.isEmpty()) return;
 
         // put the new values anyway
@@ -87,10 +87,10 @@ public class UsageData {
      * @param timeUnit
      * @return all existing items in the range
      */
-    public SortedMap<Integer, Double> getRange(TimeUnit timeUnit, int startTime, int endTime) {
+    public TreeMap<Integer, Double> getRange(TimeUnit timeUnit, int startTime, int endTime) {
         TreeMap<Integer, Double> unitData = data.get(timeUnit);
 
-        return unitData.subMap(startTime, endTime + 1);
+        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
 //        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
     }
 }
