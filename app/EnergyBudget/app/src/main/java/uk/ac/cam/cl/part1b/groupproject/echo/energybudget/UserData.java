@@ -120,7 +120,10 @@ public class UserData {
      */
     public void fetchRange(TimeUnit unit, int endTime, int numUnits, Runnable onSuccess) {
         // We don't support weekly yet
-        if (unit == TimeUnit.WEEK) return;
+        if (unit == TimeUnit.WEEK) {
+            unit = TimeUnit.DAY;
+            numUnits *= 7;
+        }
 
         int timeUnitId = TimeUnit.toId(unit);
 

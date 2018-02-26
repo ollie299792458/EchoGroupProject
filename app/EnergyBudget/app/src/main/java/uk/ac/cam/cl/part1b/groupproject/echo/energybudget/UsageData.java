@@ -81,6 +81,10 @@ public class UsageData {
         unitRange.put(startTime, endTime);
     }
 
+//    private void putWeeks(TreeMap<Integer, Double> days) {
+//        for (days.)
+//    }
+
     /**
      * NOTE: treat as read-only
      * NOTE: use check hasRange first to see if range is filled

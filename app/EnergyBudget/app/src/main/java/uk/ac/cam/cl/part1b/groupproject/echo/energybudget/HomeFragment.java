@@ -1,11 +1,6 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.animation.ObjectAnimator;
-import android.content.Context;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
-import android.media.Image;
-import android.os.Build;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
@@ -60,14 +55,6 @@ public class HomeFragment extends Fragment {
     private ImageView mYellowFlower2;
     private ImageView mPinkFlower1;
     private ImageView mPinkFlower2;
-
-    private double dailyConsumption;
-    private double weeklyConsumption;
-    private double monthlyConsumption;
-
-    private ProgressBar mConsumptionBar;
-    private TextView mConsumptionPercentage;
-    private RadioGroup mhomeTimeRadioGroup;
 
     private TextView mEnergyText;
     private TextView mCostText;
@@ -420,10 +407,6 @@ public class HomeFragment extends Fragment {
         mPinkFlower1 = rootView.findViewById(R.id.PinkFlower1);
         mPinkFlower2 = rootView.findViewById(R.id.PinkFlower2);
 
-        mhomeTimeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
-        mConsumptionBar = rootView.findViewById(R.id.ConsumptionBar);
-        mConsumptionPercentage = rootView.findViewById(R.id.ConsumptionPercentage);
-
         mEnergyText = rootView.findViewById(R.id.EnergyAmount);
         mCostText = rootView.findViewById(R.id.CostAmount);
         mCoalText = rootView.findViewById(R.id.CoalAmount);
@@ -437,11 +420,7 @@ public class HomeFragment extends Fragment {
         progressText = rootView.findViewById(R.id.progressText);
         timeRadioGroup = rootView.findViewById(R.id.homeTimeRadioGroup);
 
-        // make sure it appears by bringing it to the front
-//        timeRadioGroup.bringToFront();
-
         UserData.getUser(this::init);
-
 
         // Inflate the layout for this fragment
         return rootView;
