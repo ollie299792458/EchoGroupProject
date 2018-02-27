@@ -253,15 +253,14 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         UserData.getUser(userData ->{
             this.userData = userData;
             idMap = new HashMap<>();
-            for (int j=0; j<DevicesFragment.userData.appliances.size(); j++) {
+            for (int j=0; j<userData.appliances.size(); j++) {
                 //for each available appliance for the user, map the typeId to actual id
-                int key = DevicesFragment.userData.appliances.keyAt(j);
-                int typeId = DevicesFragment.userData.appliances.get(key).getTypeId();
+                int key = userData.appliances.keyAt(j);
+                int typeId = userData.appliances.get(key).getTypeId();
                 idMap.put(key, typeId);
             }
+            analytics = new Analytics(userData);
         });
-
-        analytics = new Analytics(userData);
 
         // Initialise pie chart
         pieChart = view.findViewById(R.id.pieChart);
@@ -439,7 +438,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                     pieChart.highlightValue(null);
                     currentCategory = "";
                 }
-                
+
                 //set the currentMap for the adapter (daily vs weekly vs monthly)
                 adapter.currentMap = percentageDevices.get(currentTimeUnit);
                 adapter.notifyDataSetChanged();
