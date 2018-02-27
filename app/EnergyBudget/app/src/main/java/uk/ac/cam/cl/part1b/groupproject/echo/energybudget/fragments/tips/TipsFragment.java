@@ -103,8 +103,8 @@ public class TipsFragment extends Fragment {
     }
 
     private void refresh() {
-        analytics.generateAdviceTips(0,tips -> {tipDatabase.setAdviceTips(tips,getContext());finishRefresh(TipType.ADVICE);});
-        analytics.generateUpgradeTips(0,tips -> {tipDatabase.setUpgradeTips(tips,getContext());finishRefresh(TipType.UPGRADE);});
+        analytics.generateAdviceTips(tips -> {tipDatabase.setAdviceTips(tips,getContext());finishRefresh(TipType.ADVICE);});
+        analytics.generateUpgradeTips(tips -> {tipDatabase.setUpgradeTips(tips,getContext());finishRefresh(TipType.UPGRADE);});
 
         tipDatabase.addTip(new Tip("An upgrade", "Get a better refresh", true, 1, TipType.UPGRADE), getContext());
 
