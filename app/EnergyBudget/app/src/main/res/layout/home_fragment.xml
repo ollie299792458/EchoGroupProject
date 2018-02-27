@@ -528,7 +528,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:text="Budget:" />
->>>>>>> a86abbac90ba3f015f619eaf2c06233d4bd9856e
 
             <LinearLayout
                 android:id="@+id/progressSummary"
