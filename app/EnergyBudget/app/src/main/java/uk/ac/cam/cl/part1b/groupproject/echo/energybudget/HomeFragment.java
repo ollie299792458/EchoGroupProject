@@ -19,8 +19,12 @@ import java.text.DecimalFormat;
 
 import java.util.Date;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
+
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.Tip;
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipDatabase;
 
 import static android.content.ContentValues.TAG;
 
@@ -79,6 +83,8 @@ public class HomeFragment extends Fragment {
     private static final String light = "light";
 
     private static final double POWER_BUDGET = 2000.0;
+
+    private boolean tipDisplayed = false;
 
     UserData user;
     TimeUnit timeUnit = TimeUnit.DAY;
@@ -376,8 +382,26 @@ public class HomeFragment extends Fragment {
     // Tip
 
     private void writeTip() {
-
-        mTipBody.setText("Here is a bloody inciteful tip");
+        if (!tipDisplayed) {
+            String tip;
+            List<Tip> advice = TipDatabase.getInstance().getAdvice();
+            if (advice.size() > 0) {
+                tip = advice.get(0).getDescription();
+                this.tipDisplayed = true;
+            }
+            else {
+                List<Tip> upgrades = TipDatabase.getInstance().getUpgrades();
+                if (upgrades.size() > 0) {
+                    tip = upgrades.get(0).getDescription();
+                    this.tipDisplayed = true;
+                }
+                else {
+                    tip = "You will consume less energy if you only put the amount of water you need " +
+                            "in the kettle, rather than boiling a whole kettle.";
+                }
+            }
+            mTipBody.setText(tip);
+        }
     }
 
     @Override

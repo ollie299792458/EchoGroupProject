@@ -16,6 +16,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.Tip;
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipDatabase;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipType;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
@@ -186,77 +187,119 @@ public class Analytics {
     // compare to past usage √ -HM
     // energy per use
 
-    public void generateApplianceTips(int applianceTypeID) {
-        // See if data for appliance is already cached
-        if (this.appDataCache.getId() != applianceTypeID) {
-            this.appDataCache = this.userData.getAppliance(applianceTypeID);
-        }
+    //Compare to past usage
+//    public void checkForIncreasedUsage(int applianceTypeID) {
+//        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
+//            double oldUsage = 0;
+//            double newUsage = 0;
+//            //comparing last week with the 3 weeks before it
+//            Object[] values = result.values().toArray();
+//            for (int i=0; i<28; i++) {
+//                if (i<21) {
+//                    oldUsage += (double)values[i];;
+//                }
+//                else {
+//                    newUsage += (double)values[i];
+//                }
+//            }
+//            oldUsage = oldUsage/3;
+//            double percentageIncrease = newUsage/oldUsage;
+//
+//            c.accept(percentageIncrease);
+//        });
+//    }
 
-        updateEfficiency(applianceTypeID);
-        checkForIncreasedUsage(applianceTypeID);
+    public double checkForIncreasedUsage(TreeMap<Integer, Double> result) {
+        double oldUsage = 0;
+        double newUsage = 0;
+        //comparing last week with the 3 weeks before it
+        Object[] values = result.values().toArray();
+        for (int i=0; i<28; i++) {
+            if (i<21) {
+                oldUsage += (double)values[i];;
+            }
+            else {
+                newUsage += (double)values[i];
+            }
+        }
+        oldUsage = oldUsage/3;
+        double percentageIncrease = newUsage/oldUsage;
+
+        return percentageIncrease;
     }
 
-    // returns the efficiency compared to a recommended baseline
-    public void updateEfficiency(int applianceTypeID) {
-        // Check efficiency
-        appDataCache.getRange(TimeUnit.HOUR, TimeUnit.nowSec(), 12, result -> {
-            // find average from last 12 hours
-            double hourlyUsage = 0;
-            //sum the amounts in the returned array
-            for (double i: result.values()) {
-                hourlyUsage += i;
-            }
-            //divide by the total number of hours
-            hourlyUsage = hourlyUsage/result.values().size();
-            //compare with benchmark
-            double applianceComparisonEfficiency = hourlyUsage/this.efficiencyBenchmark.get(applianceTypeID);
-            // Put in application efficiencies;
-            if (applianceComparisonEfficiency > 1) {
-                //Make the tip
-                String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
-                String title = "Upgrade " + applianceName;
-                String sEfficiency = String.format("%.2f", applianceComparisonEfficiency);
-                String description = "Your " + applianceName + " uses " + sEfficiency +
-                        " times as much energy as recommended benchmark devices";
-                Tip t = new Tip(title,description,false,false,1, TipType.UPGRADE);
+    public void generateAdviceTips(int applianceTypeID, Consumer<List<Tip>> callback) {
+        userData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
+            List<Tip> newAdvice = new ArrayList<>();
+            for (int applianceID : applianceIDs) {
+                // See if data for appliance is already cached
+                if (this.appDataCache.getId() != applianceID) {
+                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
+                }
+                ApplianceData appliance = userData.getAppliance(applianceID);
+                if (appliance == null) continue;
 
-                //TODO:
-                TipsFragment.tipDatabase.addTip(t);
+                double percentageIncrease = checkForIncreasedUsage(
+                        appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28));
+
+                //check if there has been a significant increase
+                if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
+                    //Make the tip
+                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                    String title = "Increased " + applianceName + " Usage";
+                    String sIncrease = String.format("%.2f", percentageIncrease);
+                    String description = "You've used your " + applianceName + " " + sIncrease +
+                            "% more than this week than previous weeks";
+                    Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
+
+                    newAdvice.add(t);
+                }
             }
+            callback.accept(newAdvice);
         });
     }
 
-    //Compare to past usage
-    public void checkForIncreasedUsage(int applianceTypeID) {
-        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
-            double oldUsage = 0;
-            double newUsage = 0;
-            //comparing last week with the 3 weeks before it
-            Object[] values = result.values().toArray();
-            for (int i=0; i<28; i++) {
-                if (i<21) {
-                    oldUsage += (double)values[i];;
+    public double updateEfficiency(TreeMap<Integer, Double> result, int applianceID) {
+        double hourlyUsage = 0;
+        //comparing last week with the 3 weeks before it
+        Object[] values = result.values().toArray();
+        Object[] iDs = result.keySet().toArray();
+        for (int i=0; i<12; i++) {
+            hourlyUsage += (double)values[i];;
+        }
+        double efficiencyComparison = hourlyUsage/Analytics.efficiencyBenchmark.get(applianceID);
+
+        return efficiencyComparison;
+    }
+
+    public void generateUpgradeTips(int applianceTypeID, Consumer<List<Tip>> callback) {
+        userData.getRange(TimeUnit.HOUR, TimeUnit.nowSec(), 12, result -> {
+            List<Tip> newUpgrades = new ArrayList<>();
+            for (int applianceID : applianceIDs) {
+                // See if data for appliance is already cached
+                if (this.appDataCache.getId() != applianceID) {
+                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
                 }
-                else {
-                    newUsage += (double)values[i];
+                ApplianceData appliance = userData.getAppliance(applianceID);
+                if (appliance == null) continue;
+
+                double efficiency = updateEfficiency(
+                        appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 12),applianceID);
+
+                //check if above the benchmark amount
+                if (efficiency > efficiencyBenchmark.get(applianceTypeID)) {
+                    //Make the tip
+                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                    String title = "Upgrade " + applianceName;
+                    String sUsageComparison = String.format("%.2f", efficiency);
+                    String description = "Your " + applianceName + " consumes " + sUsageComparison +
+                            " % of the recommended amount for benchmark devices";
+                    Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
+
+                    newUpgrades.add(t);
                 }
             }
-            oldUsage = oldUsage/3;
-            double percentageIncrease = newUsage/oldUsage;
-
-            //check if there has been a significant increase
-            if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
-                //Make the tip
-                String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
-                String title = "Upgrade " + applianceName;
-                String sIncrease = String.format("%.2f", percentageIncrease);
-                String description = "You've used your " + applianceName + " " + sIncrease +
-                        "% more than this week than previous weeks";
-                Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
-
-                //TODO:
-               TipsFragment.tipDatabase.addTip(t);
-            }
+            callback.accept(newUpgrades);
         });
     }
 
