@@ -428,10 +428,23 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                 pieChart.setData(data);
                 pieChart.invalidate();
 
+                //restore selection from previous visiting of the fragment
+                Highlight highlight;
+                if(categoryList.contains(currentCategory)) {
+                    float x = categoryList.indexOf(currentCategory);
+                    PieEntry entry = entries.get(categoryList.indexOf(currentCategory));
+                    highlight = new Highlight(x, entry.getValue(), 0);
+                    pieChart.highlightValue(highlight);
+                } else {
+                    pieChart.highlightValue(null);
+                    currentCategory = "";
+                }
+                
                 //set the currentMap for the adapter (daily vs weekly vs monthly)
                 adapter.currentMap = percentageDevices.get(currentTimeUnit);
                 adapter.notifyDataSetChanged();
             }
+
         });
 
         //select the time button
@@ -439,23 +452,10 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
         //set listener
         pieChart.setOnChartValueSelectedListener(this);
-
-        //restore selection from previous visiting of the fragment
-        Highlight highlight;
-        switch (currentCategory) {
-            case "":
-                //only animate on first time viewed
-                if (viewCount == 1) {
-                    pieChart.animateX(1800, Easing.EasingOption.Linear);
-                }
-                break;
-            default:
-                float x = categoryList.indexOf(currentCategory);
-                PieEntry entry = entries.get(categoryList.indexOf(currentCategory));
-                highlight = new Highlight(x, entry.getValue(), 0);
-                pieChart.highlightValue(highlight);
-                break;
+        if (currentCategory.equals("") && viewCount == 1) {
+            pieChart.animateX(1800, Easing.EasingOption.Linear);
         }
+
     }
 
     @Override
