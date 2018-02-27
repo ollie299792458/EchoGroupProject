@@ -10,6 +10,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:paddingLeft="48dp"
+        android:checkedButton="@+id/dayRadioButton"
         android:paddingTop="12dp"
         android:visibility="invisible"
         android:enabled="false">
@@ -22,6 +23,13 @@
             android:text="Day" />
 
         <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+            android:id="@+id/weekRadioButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Week" />
+
+        <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
             android:id="@+id/monthRadioButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -32,7 +40,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Year" />
-
 
     </RadioGroup>
 
