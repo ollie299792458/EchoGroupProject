@@ -466,6 +466,7 @@
             android:id="@+id/homeTimeRadioGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:checkedButton="@+id/dayRadioButton"
             android:orientation="horizontal"
             android:paddingLeft="@dimen/activity_horizontal_margin"
             android:paddingTop="12dp"
@@ -476,6 +477,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Day" />
+
+            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                android:id="@+id/weekRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Week" />
 
             <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
                 android:id="@+id/monthRadioButton"

@@ -1,6 +1,11 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -79,11 +84,52 @@ public class UsageData {
             }
         }
         unitRange.put(startTime, endTime);
+
+        // Use days to build up weeks
+        if (timeUnit == TimeUnit.DAY) {
+            putWeeks(range);
+        }
     }
 
-//    private void putWeeks(TreeMap<Integer, Double> days) {
-//        for (days.)
-//    }
+    private void putWeeks(TreeMap<Integer, Double> days) {
+        TreeMap<Integer, Double> weekRange = new TreeMap<>();
+        Iterator<Map.Entry<Integer, Double>> iter = days.entrySet().iterator();
+        Calendar c = Calendar.getInstance();
+        Map.Entry<Integer, Double> e, prevE = null;
+
+        while (prevE != null || iter.hasNext()) {
+            if (prevE != null) {
+                // Make sure we don't skip over values
+                e = prevE;
+                prevE = null;
+            } else {
+                e = iter.next();
+            }
+
+            int startT = e.getKey();
+            double avg = e.getValue();
+            c.setTime(new Date((long)startT * 1000L));
+            int dayOfWeek = c.get(Calendar.DAY_OF_WEEK);
+            if (dayOfWeek != 1) continue;
+
+            int numDays = 1;
+            while (numDays < 7 && iter.hasNext()) {
+                e = iter.next();
+
+                int t = e.getKey();
+                if (t > startT + TimeUnit.toSec(TimeUnit.WEEK)) {
+                    prevE = e;
+                    break;
+                }
+
+                avg += e.getValue();
+                numDays += 1;
+            }
+            avg /= (double)numDays;
+            weekRange.put(startT, avg);
+        }
+        putRange(TimeUnit.WEEK, weekRange);
+    }
 
     /**
      * NOTE: treat as read-only
@@ -95,6 +141,5 @@ public class UsageData {
         TreeMap<Integer, Double> unitData = data.get(timeUnit);
 
         return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
-//        return new TreeMap<>(unitData.subMap(startTime, endTime + 1));
     }
 }

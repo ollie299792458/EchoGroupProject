@@ -434,13 +434,16 @@ public class HomeFragment extends Fragment {
         timeRadioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
             switch (i) {
                 case R.id.dayRadioButton:
-                    timeUnit = TimeUnit.HOUR;
-                    break;
-                case R.id.monthRadioButton:
                     timeUnit = TimeUnit.DAY;
                     break;
-                case R.id.yearRadioButton:
+                case R.id.weekRadioButton:
+                    timeUnit = TimeUnit.WEEK;
+                    break;
+                case R.id.monthRadioButton:
                     timeUnit = TimeUnit.MONTH;
+                    break;
+                case R.id.yearRadioButton:
+                    timeUnit = TimeUnit.YEAR;
                     break;
                 default: // shouldn't happen
                     Log.w(TAG, "Invalid button provided to checked listener.");
