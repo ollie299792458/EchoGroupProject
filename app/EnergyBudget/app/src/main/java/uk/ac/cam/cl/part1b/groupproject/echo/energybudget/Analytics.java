@@ -220,7 +220,8 @@ public class Analytics {
                         " times as much energy as recommended benchmark devices";
                 Tip t = new Tip(title,description,false,false,1, TipType.UPGRADE);
 
-                TipsFragment.tipDatabase.addTip(t);
+                //todo fix this
+                //TipsFragment.tipDatabase.addTip(t);
             }
         });
     }
@@ -253,7 +254,8 @@ public class Analytics {
                         "% more than this week than previous weeks";
                 Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
 
-               TipsFragment.tipDatabase.addTip(t);
+                //todo fix this
+                 //TipsFragment.tipDatabase.addTip(t);
             }
         });
     }
