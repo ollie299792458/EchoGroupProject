@@ -401,11 +401,10 @@ public class Analytics {
         ApplianceData app = userData.getAppliance(applianceID);
         List<Integer> usages = new ArrayList<>(app.getNumUsagesDaily().values());
         if(numDays > usages.size()) return usages;
-        else { List<Integer> toReturn = usages
+        else { return usages
                 .stream()
                 .limit(numDays)
                 .collect(Collectors.toList());
-            return toReturn;
         }
     }
 
@@ -417,11 +416,10 @@ public class Analytics {
         ApplianceData app = userData.getAppliance(applianceID);
         List<Integer> usages = new ArrayList<>(app.getTimeUsageDaily().values());
         if(numDays > usages.size()) return usages;
-        else { List<Integer> toReturn = usages
+        else { return usages
                 .stream()
                 .limit(numDays)
                 .collect(Collectors.toList());
-            return toReturn;
         }
     }
 
