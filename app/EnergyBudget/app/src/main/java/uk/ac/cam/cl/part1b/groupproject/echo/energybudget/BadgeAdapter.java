@@ -24,12 +24,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.function.Consumer;
 
 
 public class BadgeAdapter extends BaseAdapter {
     private Context mContext;
     private String mType;
-    private Map<String,Integer> badgeState;
     private Analytics analytics;
     private final static String tree = "tree";
     private final static String flower = "flower";
@@ -44,7 +44,7 @@ public class BadgeAdapter extends BaseAdapter {
 
 
     // references to our images
-    private Integer[] deviceBadgeIcons = {
+    private static Integer[] deviceBadgeIcons = {
             R.drawable.kettle_badge,
             R.drawable.drier_badge,
             R.drawable.tv_badge,
@@ -54,7 +54,7 @@ public class BadgeAdapter extends BaseAdapter {
 
     private Integer[] currentIcons;
 
-    private Integer[] houseBadgeIcons = {
+    private static Integer[] houseBadgeIcons = {
             R.drawable.tree1_badge,
             R.drawable.tree2_badge,
             R.drawable.tree3_badge,
@@ -72,14 +72,14 @@ public class BadgeAdapter extends BaseAdapter {
     private static Map<Integer, String> badgeTitles;
     private static Map<Integer, String> badgeEnabledContent;
     private static Map<Integer, String> badgeDisabledContent;
-    private static Map<String, List<Integer>> categoryToId;
+    public static Map<String, Integer> categoryToId;
     static{
         categoryToId = new HashMap<>();
-        categoryToId.put(kitchen, Collections.singletonList(9));
-        categoryToId.put(heating, Arrays.asList(8, 41));
-        categoryToId.put(light, Collections.singletonList(304));
-        categoryToId.put(bathroom, Collections.singletonList(43));
-        categoryToId.put(entertainment, Collections.singletonList(30));
+        categoryToId.put(kitchen, 9);
+        categoryToId.put(heating, 8);
+        categoryToId.put(light, 304);
+        categoryToId.put(bathroom, 43);
+        categoryToId.put(entertainment, 30);
 
         badgeLevels = new HashMap<>();
         badgeLevels.put(R.drawable.tree1_badge, 1);
@@ -167,23 +167,23 @@ public class BadgeAdapter extends BaseAdapter {
         badgeDisabledContent.put(R.drawable.tree1_badge,
                 "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.tree2_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.tree3_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.flower1_badge,
                 "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.tree3_badge,
+                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.flower1_badge,
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.flower2_badge,
                 "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.flower3_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.sheep_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.rabbit_badge,
                 "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.fox_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.mountain_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
+                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
         badgeDisabledContent.put(R.drawable.kettle_badge,
                 "You can unlock this badge by saving more energy on kettle usage.");
         badgeDisabledContent.put(R.drawable.drier_badge,
@@ -197,22 +197,15 @@ public class BadgeAdapter extends BaseAdapter {
     }
 
 
-    private Map<Integer, Integer> idMap;
+    public Map<Integer, Integer> idMap;
 
 
     public BadgeAdapter(Context c, String type) {
         mContext = c;
         mType = type;
-        badgeState = new HashMap<>();
-        for(Integer icon : deviceBadgeIcons){
-            badgeState.put(badgeCategoryMap.get(icon), 0);
-        }
-        for(Integer icon : houseBadgeIcons){
-            badgeState.put(badgeCategoryMap.get(icon), 0);
-        }
+
         UserData.getUser(user -> {
             analytics = new Analytics(user);
-            calculateBadges();
         });
 
         idMap = new HashMap<>();
@@ -227,15 +220,12 @@ public class BadgeAdapter extends BaseAdapter {
     }
 
     //hardcoded for now
-    public void calculateBadges() {
-        for(String category : badgeCategoryMap.values()){
-            setBadgeState(category,analytics.checkBadge(category));
-        }
-    }
+    public void calculateBadge(String category, Consumer<Integer> callback) {
 
-    public void setBadgeState(String category, Integer value){
-        badgeState.put(category, value);
-        notifyDataSetChanged();
+        analytics.checkBadge(category, level -> {
+            callback.accept(level);
+        }
+        );
     }
 
 
@@ -264,12 +254,9 @@ public class BadgeAdapter extends BaseAdapter {
         for(int i= 0; i<deviceBadgeIcons.length; i++){
             int icon = deviceBadgeIcons[i];
             String category = badgeCategoryMap.get(icon);
-            List<Integer> ids = categoryToId.get(category);
-            for (Integer id : ids) {
-                if (!idMap.containsKey(id)){
-                   hiddenPositions.add(i);
-                   break;
-                }
+            Integer id = categoryToId.get(category);
+            if (!idMap.containsKey(id)){
+                hiddenPositions.add(i);
             }
         }
     }
@@ -305,64 +292,70 @@ public class BadgeAdapter extends BaseAdapter {
             currentIcons = deviceBadgeIcons;
         }
 
+        ;
         Integer icon = currentIcons[position];
         imageView.setImageResource(icon);
         String category = badgeCategoryMap.get(icon);
-        if(badgeState.get(category)<badgeLevels.get(icon)){
-            imageView.clearColorFilter();
-        } else {
-            setIconColour(imageView, colourSelection(category));
-        }
 
-        imageView.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                LayoutInflater inflater = LayoutInflater.from(mContext);
-                //inflate the view for the popupwindow
-                View popupView = inflater.inflate(R.layout.popup, null);
-
-                int colour;
-                String content;
-                if (badgeState.get(category)<badgeLevels.get(icon)) {
-                    colour = R.color.greyed_out;
-                    content = badgeDisabledContent.get(icon);
-                } else {
-                    colour = colourSelection(category);
-                    content = badgeEnabledContent.get(icon);
-                }
-
-                //set the border color
-                LinearLayout border = popupView.findViewById(R.id.popup_border);
-                border.setBackground(new ColorDrawable(ContextCompat.getColor(popupView.getContext(), colour)));
-
-                //set the title
-                TextView title = popupView.findViewById(R.id.title);
-                title.setText(badgeTitles.get(icon));
-                title.setTextColor(ContextCompat.getColor(popupView.getContext(), colour));
-
-                TextView contentView = popupView.findViewById(R.id.content);
-                contentView.setText(content);
-
-                //set the size
-                DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
-                int width = displayMetrics.widthPixels * 2 / 3;
-                int height = displayMetrics.heightPixels * 2 / 3;
-                int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
-                int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST);
-                popupView.measure(widthMeasureSpec, heightMeasureSpec);
-                int popupHeight = popupView.getMeasuredHeight();
-                int popupWidth = popupView.getMeasuredWidth();
-
-                //create a popup window
-                PopupWindow popupWindow = new PopupWindow(popupView, popupWidth, popupHeight);
-                popupWindow.setTouchable(true);
-                popupWindow.setOutsideTouchable(true);
-                popupWindow.setBackgroundDrawable(new ColorDrawable());
-                popupWindow.setTouchInterceptor(new View.OnTouchListener(){
-                    @Override public boolean onTouch(View v, MotionEvent event){
-                        popupWindow.dismiss();
-                        return true; } });
-                popupWindow.showAtLocation(popupView, Gravity.CENTER, 0, 0);
+        calculateBadge(category, level->{
+            if(level<badgeLevels.get(icon)){
+                imageView.clearColorFilter();
+            } else {
+                setIconColour(imageView, colourSelection(category));
             }
+
+            imageView.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    LayoutInflater inflater = LayoutInflater.from(mContext);
+                    //inflate the view for the popupwindow
+                    View popupView = inflater.inflate(R.layout.popup, null);
+
+                    int colour;
+                    String content;
+                    if (level<badgeLevels.get(icon)) {
+                        colour = R.color.greyed_out;
+                        content = badgeDisabledContent.get(icon);
+                    } else {
+                        colour = colourSelection(category);
+                        content = badgeEnabledContent.get(icon);
+                    }
+
+                    //set the border color
+                    LinearLayout border = popupView.findViewById(R.id.popup_border);
+                    border.setBackground(new ColorDrawable(ContextCompat.getColor(popupView.getContext(), colour)));
+
+                    //set the title
+                    TextView title = popupView.findViewById(R.id.title);
+                    title.setText(badgeTitles.get(icon));
+                    title.setTextColor(ContextCompat.getColor(popupView.getContext(), colour));
+
+                    TextView contentView = popupView.findViewById(R.id.content);
+                    contentView.setText(content);
+
+                    //set the size
+                    DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
+                    int width = displayMetrics.widthPixels * 2 / 3;
+                    int height = displayMetrics.heightPixels * 2 / 3;
+                    int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+                    int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST);
+                    popupView.measure(widthMeasureSpec, heightMeasureSpec);
+                    int popupHeight = popupView.getMeasuredHeight();
+                    int popupWidth = popupView.getMeasuredWidth();
+
+                    //create a popup window
+                    PopupWindow popupWindow = new PopupWindow(popupView, popupWidth, popupHeight);
+                    popupWindow.setTouchable(true);
+                    popupWindow.setOutsideTouchable(true);
+                    popupWindow.setBackgroundDrawable(new ColorDrawable());
+                    popupWindow.setTouchInterceptor(new View.OnTouchListener(){
+                        @Override public boolean onTouch(View v, MotionEvent event){
+                            popupWindow.dismiss();
+                            return true; } });
+                    popupWindow.showAtLocation(popupView, Gravity.CENTER, 0, 0);
+                }
+                }
+        );
+
         });
 
         return imageView;

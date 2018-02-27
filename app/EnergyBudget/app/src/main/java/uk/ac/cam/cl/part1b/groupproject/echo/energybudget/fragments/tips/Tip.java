@@ -15,13 +15,16 @@ public class Tip implements Comparable<Tip>{
     private boolean ignored;
     private boolean done;
     private int importance;
+    private TipType type;
 
-    public Tip(String title, String description, boolean ignored, boolean done, int importance) {
+
+    public Tip(String title, String description, boolean ignored, boolean done, int importance, TipType type) {
         this.title = title;
         this.description = description;
         this.ignored = ignored;
         this.done = done;
         this.importance = importance;
+        this.type = type;
     }
 
     public String getTitle() {
@@ -106,5 +109,13 @@ public class Tip implements Comparable<Tip>{
                 return tip1.getTitle().compareTo(tip2.getTitle());
             }
         }
+    }
+
+    public TipType getType() {
+        return type;
+    }
+
+    public void setType(TipType type) {
+        this.type = type;
     }
 }

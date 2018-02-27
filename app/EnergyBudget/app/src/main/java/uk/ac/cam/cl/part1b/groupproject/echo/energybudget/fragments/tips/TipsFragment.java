@@ -2,6 +2,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
 import android.os.Bundle;
 import android.support.annotation.Nullable;
+import android.support.design.widget.TabLayout;
 import android.support.v4.app.Fragment;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -17,22 +18,28 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 public class TipsFragment extends Fragment {
 
+    private static final String TIPS_DATABASE = "tips_database";
     private ListView listView;
     private CustomListAdapterTip listAdapter;
+    private TabLayout tabLayout;
 
     private TipDatabase tipDatabase;
-    private List<Tip> tips;
+    private List<Tip> tipsDisplayed;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         //todo add tips to saved instance state
         super.onCreate(savedInstanceState);
-
+        
         if ( tipDatabase == null ){
             tipDatabase = TipDatabase.getInstance( getContext() );
         }
 
-        tips = new ArrayList<>();
+        tipDatabase.addTip(new Tip("Some Advice", "Ignore henry", true, false, 1, TipType.ADVICE));
+
+        tipDatabase.addTip(new Tip("An upgrade", "Get a new henry", false, true, 1, TipType.UPGRADE));
+
+        tipsDisplayed = new ArrayList<>();
     }
 
 
@@ -45,9 +52,39 @@ public class TipsFragment extends Fragment {
         //initialise objects
         listView = view.findViewById(R.id.tips_listview);
 
-        listAdapter = new CustomListAdapterTip(tips, getContext());
+        listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
 
         listView.setAdapter(listAdapter);
+
+        tabLayout = view.findViewById(R.id.tips_tabs);
+
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                //if upgrades
+                if (tab.getPosition() == 0) {
+                    tipsDisplayed.addAll(tipDatabase.getUpgrades());
+                    listAdapter.notifyDataSetChanged();
+                }
+
+                //if advice
+                if (tab.getPosition() == 1) {
+                    tipsDisplayed.addAll(tipDatabase.getAdvice());
+                    listAdapter.notifyDataSetChanged();
+                }
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+                //todo do more efficiently with two listViews
+                tipsDisplayed.clear();
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+                //unused, maybe set scroll position to top, or return to list if tip expanded
+            }
+        });
 
         return view;
     }
@@ -62,15 +99,9 @@ public class TipsFragment extends Fragment {
             Log.e("TipsFragment","Tips file on disk is corrupt");
         }
 
-        tips.addAll(tipDatabase.getAllTips());
-
-        //debug code
-        //if (tips.size() == 0) {
-            tips.add(new Tip("First tip","Hello world",true,false, 5));
-            tips.add(new Tip("Second tip", "Henry sucks", false, false, 1));
-
-        //}
-
+        //initialise advice
+        tipsDisplayed.clear();
+        tipsDisplayed.addAll(tipDatabase.getUpgrades());
         listAdapter.notifyDataSetChanged();
 
         super.onStart();
@@ -78,6 +109,7 @@ public class TipsFragment extends Fragment {
 
     @Override
     public void onStop() {
+        //may want to add more frequent writebacks, in the event of a crash this really won't work.
         try {
             tipDatabase.writeInstanceToDisk();
         } catch (IOException e) {

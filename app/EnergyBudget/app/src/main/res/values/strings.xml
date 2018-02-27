@@ -13,5 +13,7 @@
     <string name="ignore">Ignore</string>
     <string name="not_done">Undo</string>
     <string name="not_ignored">Restore</string>
+    <string name="upgrades">Upgrades</string>
+    <string name="advice">Advice</string>
 
 </resources>
