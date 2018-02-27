@@ -22,35 +22,34 @@ import android.widget.ListView;
 
 public class TipDatabase {
 
-    private List<Tip> upgrades, advice;
+    private final List<Tip> upgrades, advice;
     private SparseArray<Double> applianceEfficiencies;
     private static final String FILENAME = "data.tipdatabase";
     // Singleton instance
     private static TipDatabase instance;
 
     //Constructor
-    private TipDatabase(Context context) {
+    private TipDatabase() {
         this.upgrades = new LinkedList<>();
         this.advice = new LinkedList<>();
         this.applianceEfficiencies = new SparseArray<>();
     }
 
-    // May return null
     public static synchronized TipDatabase getInstance() {
-        return TipDatabase.instance;
-    }
-
-    public static synchronized TipDatabase getInstance(Context context) {
-        if(TipDatabase.instance == null) TipDatabase.instance = new TipDatabase(context);
+        if(TipDatabase.instance == null) TipDatabase.instance = new TipDatabase();
         return TipDatabase.instance;
     }
 
     //Adding tips
     public void addTip(Tip t) {
         if (t.getType()==TipType.UPGRADE) {
-            upgrades.add(t);
+            synchronized (upgrades) {
+                upgrades.add(t);
+            }
         } else if (t.getType()==TipType.ADVICE) {
-            advice.add(t);
+            synchronized (advice) {
+                advice.add(t);
+            }
         }
     }
 
@@ -64,11 +63,15 @@ public class TipDatabase {
     }
 
     public List<Tip> getAdvice() {
-        return this.advice;
+        synchronized (advice) {
+            return this.advice;
+        }
     }
 
     public List<Tip> getUpgrades() {
-        return this.upgrades;
+        synchronized (upgrades) {
+            return this.upgrades;
+        }
     }
 
     //Get tips that are neither complete nor ignored, use getIncomplete(List<Tip> tips) instead

@@ -33,7 +33,7 @@ public class TipsFragment extends Fragment {
         super.onCreate(savedInstanceState);
         
         if ( tipDatabase == null ){
-            tipDatabase = TipDatabase.getInstance( getContext() );
+            tipDatabase = TipDatabase.getInstance();
         }
 
         tipDatabase.addTip(new Tip("Some Advice", "Ignore henry", true, false, 1, TipType.ADVICE));
