@@ -387,7 +387,7 @@ public class HomeFragment extends Fragment {
                 this.tipDisplayed = true;
             }
             else {
-                List<Tip> upgrades = TipDatabase.getInstance().getUpgrades();
+                List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
                 if (upgrades.size() > 0) {
                     tip = upgrades.get(0).getDescription();
                     this.tipDisplayed = true;

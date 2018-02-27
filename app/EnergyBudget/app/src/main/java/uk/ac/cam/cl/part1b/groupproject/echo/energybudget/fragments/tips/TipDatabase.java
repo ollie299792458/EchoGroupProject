@@ -132,6 +132,7 @@ public class TipDatabase {
             Log.v(TAG, "Wrote tips to disk");
         } catch (IOException e) {
             Log.e(TAG, "Failure writing database");
+            Log.e(TAG, e.getMessage());
         }
     }
 
@@ -147,9 +148,9 @@ public class TipDatabase {
             fi.close();
             Log.v(TAG, "Read tips from disk");
         } catch (IOException e) {
-            Log.e(TAG, "Failure reading database");
+            Log.e(TAG, "Failure reading database - could be empty");
         } catch (ClassNotFoundException e) {
-            Log.e(TAG , "Corrupt or nonexistant database");
+            Log.e(TAG , "Corrupt database");
         }
     }
 
