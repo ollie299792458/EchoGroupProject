@@ -244,9 +244,9 @@ public class Analytics {
             List<Tip> newAdvice = new ArrayList<>();
             for (int applianceID : applianceIDs) {
                 // See if data for appliance is already cached
-                if (this.appDataCache.getId() != applianceID) {
-                    this.appDataCache = this.userData.getAppliance(applianceID);
-                }
+                /*if (appDataCache == null || appDataCache.getId() != applianceID) {
+                    appDataCache = userData.getAppliance(applianceID);
+                }*/
                 ApplianceData appliance = userData.getAppliance(applianceID);
                 if (appliance == null) continue;
 
@@ -288,9 +288,9 @@ public class Analytics {
             List<Tip> newUpgrades = new ArrayList<>();
             for (int applianceID : applianceIDs) {
                 // See if data for appliance is already cached
-                if (this.appDataCache.getId() != applianceID) {
-                    this.appDataCache = this.userData.getAppliance(applianceID);
-                }
+                /*if (appDataCache == null || appDataCache.getId() != applianceID) {
+                    appDataCache = userData.getAppliance(applianceID);
+                }*/
                 ApplianceData appliance = userData.getAppliance(applianceID);
                 if (appliance == null) continue;
 
