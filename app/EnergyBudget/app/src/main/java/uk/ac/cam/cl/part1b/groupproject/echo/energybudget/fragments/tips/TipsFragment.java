@@ -93,7 +93,7 @@ public class TipsFragment extends Fragment {
     @Override
     public void onStart() {
         try {
-            tipDatabase.readInstanceFromDisk();
+            tipDatabase.readInstanceFromDisk(getContext());
         } catch (IOException e) {
             Log.w("TipsFragment","Failed to read tips from disk");
         } catch (ClassNotFoundException e) {
@@ -112,7 +112,7 @@ public class TipsFragment extends Fragment {
     public void onStop() {
         //may want to add more frequent writebacks, in the event of a crash this really won't work.
         try {
-            tipDatabase.writeInstanceToDisk();
+            tipDatabase.writeInstanceToDisk(getContext());
         } catch (IOException e) {
             Log.w("TipsFragment","Failed to write tips to disk");
         }

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import android.content.Context;
+import android.util.SparseArray;
 import android.widget.ListView;
 
 /**
@@ -21,19 +22,17 @@ import android.widget.ListView;
 
 public class TipDatabase {
 
-    private transient Context context;
     private List<Tip> upgrades, advice;
-    private Map<Integer,Double> applianceEfficiencies;
+    private SparseArray<Double> applianceEfficiencies;
     private static final String FILENAME = "data.tipdatabase";
     // Singleton instance
     private static TipDatabase instance;
 
     //Constructor
     private TipDatabase(Context context) {
-        this.context = context;
         this.upgrades = new LinkedList<>();
         this.advice = new LinkedList<>();
-        this.applianceEfficiencies = new HashMap<>();
+        this.applianceEfficiencies = new SparseArray<>();
     }
 
     // May return null
@@ -108,7 +107,7 @@ public class TipDatabase {
 
     /* DISK */
 
-    public void writeInstanceToDisk() throws IOException {
+    public void writeInstanceToDisk(Context context) throws IOException {
         FileOutputStream f = context.openFileOutput(FILENAME, Context.MODE_PRIVATE);
         ObjectOutputStream o = new ObjectOutputStream(f);
 
@@ -119,7 +118,7 @@ public class TipDatabase {
         f.close();
     }
 
-    public void readInstanceFromDisk() throws IOException, ClassNotFoundException {
+    public void readInstanceFromDisk(Context context) throws IOException, ClassNotFoundException {
         FileInputStream fi = context.openFileInput( FILENAME );
         ObjectInputStream oi = new ObjectInputStream(fi);
 
