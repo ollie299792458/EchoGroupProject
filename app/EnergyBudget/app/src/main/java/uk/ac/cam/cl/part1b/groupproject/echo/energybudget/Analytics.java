@@ -56,10 +56,8 @@ public class Analytics {
         housePercentages.put(mountain, 10);
         houseTimeUnits = new HashMap<>();
         houseTimeUnits.put(tree, TimeUnit.DAY);
-        //TODO:change to TimeUnit.WEEK when implemented
-        houseTimeUnits.put(flower, TimeUnit.DAY);
-        //TODO:change to TimeUnit.WEEK when implemented
-        houseTimeUnits.put(animal, TimeUnit.DAY);
+        houseTimeUnits.put(flower, TimeUnit.WEEK);
+        houseTimeUnits.put(animal, TimeUnit.WEEK);
         houseTimeUnits.put(mountain, TimeUnit.MONTH);
         deviceUseTime.put(5, TimeUnit.HOUR);
         deviceUseTime.put(6, TimeUnit.MIN);
@@ -160,8 +158,7 @@ public class Analytics {
                 Integer id = categoryToId.get(category);
                 if (idMap.containsKey(id)){
                     Integer realId = idMap.get(id);
-                    //TODO:change to TimeUnit.WEEK when implemented
-                    percentageChangeAppliance(realId, TimeUnit.toId(TimeUnit.DAY), change -> {
+                    percentageChangeAppliance(realId, TimeUnit.toId(TimeUnit.WEEK), change -> {
                         if (change > -5) {
                             badges.put(category, 0);
                         } else {

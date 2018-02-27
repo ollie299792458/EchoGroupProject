@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,14 +47,9 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
     private UserData userData;
 
-    private TimeUnit timeUnit = TimeUnit.HOUR;
-
-    public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
-    static {
-        chartUnits.put(TimeUnit.HOUR, 24);
-        chartUnits.put(TimeUnit.DAY, 31);
-        chartUnits.put(TimeUnit.MONTH, 12);
-    }
+    private TimeUnit rangeUnit = TimeUnit.DAY;
+    private TimeUnit divisionUnit = TimeUnit.HOUR;
+    private int numDivisions = 24;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -119,13 +113,24 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         timeRadioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
             switch (i) {
                 case R.id.dayRadioButton:
-                    timeUnit = TimeUnit.HOUR;
+                    rangeUnit = TimeUnit.DAY;
+                    divisionUnit = TimeUnit.HOUR;
+                    numDivisions = 24;
+                    break;
+                case R.id.weekRadioButton:
+                    rangeUnit = TimeUnit.WEEK;
+                    divisionUnit = TimeUnit.DAY;
+                    numDivisions = 7;
                     break;
                 case R.id.monthRadioButton:
-                    timeUnit = TimeUnit.DAY;
+                    rangeUnit = TimeUnit.MONTH;
+                    divisionUnit = TimeUnit.DAY;
+                    numDivisions = 31;
                     break;
                 case R.id.yearRadioButton:
-                    timeUnit = TimeUnit.MONTH;
+                    rangeUnit = TimeUnit.YEAR;
+                    divisionUnit = TimeUnit.MONTH;
+                    numDivisions = 12;
                     break;
                 default: // shouldn't happen
                     Log.i(TAG, "Invalid button provided to checked listener.");
@@ -147,6 +152,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         this.userData = userData;
         timeRadioGroup.setVisibility(View.VISIBLE);
         timeRadioGroup.setEnabled(true);
+        timeRadioGroup.check(R.id.dayRadioButton);
 
         displayData();
     }
@@ -224,16 +230,16 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
     private void displayData() {
         XAxis x = lineChart.getXAxis();
-        x.setValueFormatter((value, ax) -> formatTime((int)value, timeUnit, false));
+        x.setValueFormatter((value, ax) -> formatTime((int)value, divisionUnit, false));
 
-        userData.getRange(timeUnit, TimeUnit.nowSec(), chartUnits.get(timeUnit), range -> {
+        userData.getRange(divisionUnit, TimeUnit.nowSec(), numDivisions, range -> {
             ArrayList<Entry> chartEntries = new ArrayList<>();
             ArrayList<ListElement> listEntries = new ArrayList<>();
 
             for (Map.Entry<Integer, Double> entry : range.entrySet()) {
                 chartEntries.add(new Entry(entry.getKey(), entry.getValue().intValue()));
                 listEntries.add(new ListElement(
-                        formatTime(entry.getKey(), timeUnit, true),
+                        formatTime(entry.getKey(), divisionUnit, true),
                         formatUsage(entry.getValue())));
             }
 
