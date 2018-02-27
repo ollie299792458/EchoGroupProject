@@ -381,7 +381,7 @@ public class HomeFragment extends Fragment {
     private void writeTip() {
         if (!tipDisplayed) {
             String tip;
-            List<Tip> advice = TipDatabase.getInstance().getAdvice();
+            List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
             if (advice.size() > 0) {
                 tip = advice.get(0).getDescription();
                 this.tipDisplayed = true;
