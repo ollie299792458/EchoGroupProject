@@ -282,38 +282,38 @@ public class HomeFragment extends Fragment {
 
         //Trees
         hasUnlockedTree(bool->{
-            if (!bool){
-                mTree1.setVisibility(View.GONE);
-                mFruitTree.setVisibility(View.GONE);
+            if (bool){
+                mTree1.setVisibility(View.VISIBLE);
+                mFruitTree.setVisibility(View.VISIBLE);
             }
         });
 
         hasUnlockedFruitTree(bool->{
-            if (!bool){
-                mFruitTree.setVisibility(View.GONE);
+            if (bool){
+                mFruitTree.setVisibility(View.VISIBLE);
             }
         });
 
         hasUnlockedPalmTree(bool->{
-            if (!bool){
-                mPalmTree.setVisibility(View.GONE);
+            if (bool){
+                mPalmTree.setVisibility(View.VISIBLE);
             }
         });
 
         // Plants/Flower
 
         getFlowerLevel(flowerLevel ->{
-            if (flowerLevel < 3) {
-                mFlowerPot.setVisibility(View.GONE);
-                mPinkFlower1.setVisibility(View.GONE);
-                mRedFlower2.setVisibility(View.GONE);
-                if (flowerLevel < 2) {
-                    mYellowFlower1.setVisibility(View.GONE);
-                    mRedFlower1.setVisibility(View.GONE);
-                    if (flowerLevel < 1) {
-                        mPlant.setVisibility(View.GONE);
-                        mYellowFlower2.setVisibility(View.GONE);
-                        mPinkFlower2.setVisibility(View.GONE);
+            if (flowerLevel > 0) {
+                mPlant.setVisibility(View.VISIBLE);
+                mYellowFlower2.setVisibility(View.VISIBLE);
+                mPinkFlower2.setVisibility(View.VISIBLE);
+                if (flowerLevel >1) {
+                    mYellowFlower1.setVisibility(View.VISIBLE);
+                    mRedFlower1.setVisibility(View.VISIBLE);
+                    if (flowerLevel > 2) {
+                        mFlowerPot.setVisibility(View.VISIBLE);
+                        mPinkFlower1.setVisibility(View.VISIBLE);
+                        mRedFlower2.setVisibility(View.VISIBLE);
                     }
                 }
             }
@@ -323,12 +323,12 @@ public class HomeFragment extends Fragment {
 
         // Animals
         getAnimalLevel(animalLevel ->{
-            if (animalLevel < 3) {
-                mFox.setVisibility(View.GONE);
-                if (animalLevel < 2) {
-                    mRabbit.setVisibility(View.GONE);
-                    if (animalLevel < 1) {
-                        mSheep.setVisibility(View.GONE);
+            if (animalLevel > 0) {
+                mSheep.setVisibility(View.VISIBLE);
+                if (animalLevel > 1) {
+                    mRabbit.setVisibility(View.VISIBLE);
+                    if (animalLevel > 2) {
+                        mFox.setVisibility(View.VISIBLE);
                     }
                 }
             }
@@ -337,8 +337,8 @@ public class HomeFragment extends Fragment {
 
         // Mountain
         hasUnlockedMountain(bool ->{
-            if(!bool){
-                mMountain.setVisibility(View.GONE);
+            if(bool){
+                mMountain.setVisibility(View.VISIBLE);
             }
         }
         );
@@ -348,7 +348,7 @@ public class HomeFragment extends Fragment {
 
     // Consumption
 
-    private void displayConsumptions() {
+    private void displayConsumptions(double energyAmount) {
         String energyPrefix = "Energy:  ";
         String costPrefix = "Cost:      £";
         String coalPrefix = "Coal:      ";
@@ -356,10 +356,7 @@ public class HomeFragment extends Fragment {
         String energySuffix = " kWh";
         String coalSuffix = " KG";
 
-        //TODO;
         // Amount of energy used in the time period in kWh
-        double energyAmount = 6.47238;
-
         double costAmount = findMoney(energyAmount);
         double coalAmount  = findKGofCoal(energyAmount);
 
@@ -444,7 +441,6 @@ public class HomeFragment extends Fragment {
         mEnergyText = rootView.findViewById(R.id.EnergyAmount);
         mCostText = rootView.findViewById(R.id.CostAmount);
         mCoalText = rootView.findViewById(R.id.CoalAmount);
-        displayConsumptions();
 
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
         writeTip();
@@ -501,7 +497,9 @@ public class HomeFragment extends Fragment {
             double power = range.get(t);
 
             double energy = power * ((double)duration / 3600.0);
+            // :D
             double energyBudget = POWER_BUDGET * (double)TimeUnit.toSec(timeUnit) / 3600.0;
+            // :D
 
             double energyLeft = (energyBudget - energy) / 1000.0;
             int progress = (int)(Math.min(1.0, energy / energyBudget) * 100.0);
@@ -519,6 +517,10 @@ public class HomeFragment extends Fragment {
                         (power <= POWER_BUDGET ? "You are on track! :)" : "You are not on track.");
             }
             progressText.setText(progressString);
+
+            //Finding actual kWh used
+            double kWh = energy/1000;
+            displayConsumptions(kWh);
         });
 
 

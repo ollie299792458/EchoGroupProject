@@ -27,7 +27,6 @@ public class TipDatabase {
     private static final String FILENAME = "data.tipdatabase";
     // Singleton instance
     private static TipDatabase instance;
-    //TODO: Automatic update after a certain time
 
     //Constructor
     private TipDatabase(Context context) {

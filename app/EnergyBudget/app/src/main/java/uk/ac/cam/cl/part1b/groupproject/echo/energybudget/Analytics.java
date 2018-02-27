@@ -15,6 +15,10 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.Tip;
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipType;
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
+
 public class Analytics {
 
     public UserData userData;
@@ -180,12 +184,12 @@ public class Analytics {
     /* Tips checks */
 
     //For each appliance carry out the following calculations as appropriate
-    // compare to benchmark for efficiency √
+    // compare to benchmark for efficiency √ -HM
     // usage frequency
-    // compare to past usage √
+    // compare to past usage √ -HM
     // energy per use
 
-    public void checkAppliance(int applianceTypeID) {
+    public void generateApplianceTips(int applianceTypeID) {
         // See if data for appliance is already cached
         if (this.appDataCache.getId() != applianceTypeID) {
             this.appDataCache = this.userData.getAppliance(applianceTypeID);
@@ -208,8 +212,19 @@ public class Analytics {
             //divide by the total number of hours
             hourlyUsage = hourlyUsage/result.values().size();
             //compare with benchmark
-            double applianceComparisonEfficiency = this.efficiencyBenchmark.get(applianceTypeID)/hourlyUsage;
-            // TODO: Put in application efficiencies;
+            double applianceComparisonEfficiency = hourlyUsage/this.efficiencyBenchmark.get(applianceTypeID);
+            // Put in application efficiencies;
+            if (applianceComparisonEfficiency > 1) {
+                //Make the tip
+                String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                String title = "Upgrade " + applianceName;
+                String sEfficiency = String.format("%.2f", applianceComparisonEfficiency);
+                String description = "Your " + applianceName + " uses " + sEfficiency +
+                        " times as much energy as recommended benchmark devices";
+                Tip t = new Tip(title,description,false,false,1, TipType.UPGRADE);
+
+                TipsFragment.tipDatabase.addTip(t);
+            }
         });
     }
 
@@ -229,10 +244,19 @@ public class Analytics {
                 }
             }
             oldUsage = oldUsage/3;
+            double percentageIncrease = newUsage/oldUsage;
 
             //check if there has been a significant increase
-            if (newUsage/oldUsage > usagePercentageIncreases.get(applianceTypeID)) {
-                //TODO: make a new tip
+            if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
+                //Make the tip
+                String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                String title = "Upgrade " + applianceName;
+                String sIncrease = String.format("%.2f", percentageIncrease);
+                String description = "You've used your " + applianceName + " " + sIncrease +
+                        "% more than this week than previous weeks";
+                Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
+
+               TipsFragment.tipDatabase.addTip(t);
             }
         });
     }

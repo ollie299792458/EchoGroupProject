@@ -6,6 +6,6 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
  * Should move to inheritence if tip types diverge too much
  */
 
-enum TipType {
+public enum TipType {
     ADVICE, UPGRADE
 }

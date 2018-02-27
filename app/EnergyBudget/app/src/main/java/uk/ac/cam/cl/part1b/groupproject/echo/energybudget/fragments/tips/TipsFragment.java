@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.Analytics;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 public class TipsFragment extends Fragment {
@@ -23,7 +24,7 @@ public class TipsFragment extends Fragment {
     private CustomListAdapterTip listAdapter;
     private TabLayout tabLayout;
 
-    private TipDatabase tipDatabase;
+    public static TipDatabase tipDatabase;
     private List<Tip> tipsDisplayed;
 
     @Override
