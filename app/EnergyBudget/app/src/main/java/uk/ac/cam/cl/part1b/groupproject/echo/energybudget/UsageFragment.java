@@ -290,6 +290,9 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         analytics.percentageChangeTotal(TimeUnit.toId(rangeUnit), change -> {
             int changeInt = change.intValue();
             String percentageString = changeInt + "%";
+            if (changeInt>0){
+                percentageString = "+" + percentageString;
+            }
 
             changeValue.setText(percentageString);
             changeArrow.setVisibility(View.VISIBLE);
