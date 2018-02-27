@@ -1,19 +1,17 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
-import android.app.Activity;
 import android.content.Context;
 import android.support.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import java.util.Comparator;
 import java.util.List;
 
-import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.MainActivity;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 
 /**
@@ -25,7 +23,7 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnClickListener{
 
     private List<Tip> dataSet;
-    Context mContext;
+    private Context mContext;
     private int oldDescColor;
     private int oldTitleColor;
 
@@ -33,8 +31,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     private static class ViewHolder {
         TextView tipTitle;
         TextView tipDescription;
-        Button tipDone;
-        Button tipIgnored;
+        ImageButton tipDone;
     }
 
     public CustomListAdapterTip(List<Tip> data, Context context) {
@@ -53,11 +50,8 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         {
             //todo add undo toast
             case R.id.tips_done:
-                dataSet.get(position).setDone(!dataSet.get(position).isDone());
-                this.notifyDataSetChanged();
-                break;
-            case R.id.tips_ignore:
-                dataSet.get(position).setIgnored(!dataSet.get(position).isIgnored());
+                TipDatabase tipDatabase = TipDatabase.getInstance(mContext);
+                tipDatabase.updateTip(dataSet.get(position), !dataSet.get(position).isDone(), getContext());
                 this.notifyDataSetChanged();
                 break;
         }
@@ -99,7 +93,6 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
             viewHolder.tipTitle = convertView.findViewById(R.id.tip_title);
             viewHolder.tipDescription = convertView.findViewById(R.id.tip_description);
             viewHolder.tipDone = convertView.findViewById(R.id.tips_done);
-            viewHolder.tipIgnored = convertView.findViewById(R.id.tips_ignore);
 
             oldDescColor = viewHolder.tipDescription.getCurrentTextColor();
             oldTitleColor = viewHolder.tipTitle.getCurrentTextColor();
@@ -117,23 +110,15 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
 
         viewHolder.tipTitle.setText(tip.getTitle());
         viewHolder.tipDescription.setText(tip.getDescription());
-        viewHolder.tipIgnored.setOnClickListener(this);
         viewHolder.tipDone.setOnClickListener(this);
-        viewHolder.tipIgnored.setTag(position);
         viewHolder.tipDone.setTag(position);
         viewHolder.tipDone.setEnabled(true);
-        viewHolder.tipIgnored.setEnabled(true);
-        viewHolder.tipDone.setText(R.string.done);
-        viewHolder.tipIgnored.setText(R.string.ignore);
+        viewHolder.tipDone.setContentDescription(mContext.getString(R.string.done));
+        viewHolder.tipDone.setImageResource(R.drawable.ic_done_tip);
         deshade(viewHolder);
         if (tip.isDone()) {
-            viewHolder.tipIgnored.setEnabled(false);
-            viewHolder.tipDone.setText(R.string.not_done);
-            shade(viewHolder);
-        }
-        if (tip.isIgnored()) {
-            viewHolder.tipDone.setEnabled(false);
-            viewHolder.tipIgnored.setText(R.string.not_ignored);
+            viewHolder.tipDone.setContentDescription(mContext.getString(R.string.not_done));
+            viewHolder.tipDone.setImageResource(R.drawable.ic_undo_tip);
             shade(viewHolder);
         }
         // Return the completed view to render on screen

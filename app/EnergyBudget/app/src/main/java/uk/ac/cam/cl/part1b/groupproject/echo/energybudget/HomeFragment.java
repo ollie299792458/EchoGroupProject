@@ -129,15 +129,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void getFlowerLevel(Consumer<Integer> callback) {
-        analytics.checkBadge(flower, level ->{
-            callback.accept(level);
-        });
+        analytics.checkBadge(flower, callback);
     }
 
     private void getAnimalLevel(Consumer<Integer> callback) {
-        analytics.checkBadge(animal, level ->{
-            callback.accept(level);
-        });
+        analytics.checkBadge(animal, callback);
     }
 
     private void hasUnlockedMountain(Consumer<Boolean> callback) {
@@ -240,6 +236,7 @@ public class HomeFragment extends Fragment {
 
     private void moveCloud() {
 
+        DevicesFragment.setIconColour(mCloud, R.color.happyCloud);
         // Colour Cloud
         getCloudColour(colour ->{
             DevicesFragment.setIconColour(mCloud,colour);}

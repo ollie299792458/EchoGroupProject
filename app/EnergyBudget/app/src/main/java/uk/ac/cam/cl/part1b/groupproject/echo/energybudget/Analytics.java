@@ -187,27 +187,6 @@ public class Analytics {
     // compare to past usage √ -HM
     // energy per use
 
-    //Compare to past usage
-//    public void checkForIncreasedUsage(int applianceTypeID) {
-//        appDataCache.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
-//            double oldUsage = 0;
-//            double newUsage = 0;
-//            //comparing last week with the 3 weeks before it
-//            Object[] values = result.values().toArray();
-//            for (int i=0; i<28; i++) {
-//                if (i<21) {
-//                    oldUsage += (double)values[i];;
-//                }
-//                else {
-//                    newUsage += (double)values[i];
-//                }
-//            }
-//            oldUsage = oldUsage/3;
-//            double percentageIncrease = newUsage/oldUsage;
-//
-//            c.accept(percentageIncrease);
-//        });
-//    }
 
     public double checkForIncreasedUsage(TreeMap<Integer, Double> result) {
         double oldUsage = 0;
@@ -303,32 +282,32 @@ public class Analytics {
         });
     }
 
-    /* Returns the percentage change in energy usage since last week as a callback
+    /* Returns the percentage change in energy usage since last time period as a callback
     Less than 0 if energy saved
     */
     public void percentageChangeTotal(int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
-        userData.getRange(unit, TimeUnit.nowSec(), 2, result -> {
-            callback.accept(percentageChange((result)));
-        });
+        userData.getRange(unit, TimeUnit.nowSec(), 2, result ->
+            callback.accept(percentageChange(result))
+        );
     }
 
     public void percentageChangeAppliance(int applianceID, int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
         userData.getAppliance(applianceID).getRange(unit, TimeUnit.nowSec(), 2, result -> {
-                callback.accept(percentageChange(result));
+            callback.accept(percentageChange(result));
         });
     }
 
     private double percentageChange(TreeMap<Integer, Double> times) {
         if(times.size() > 1) {
             int stamp = times.lastKey();
-            double thisWeek = times.get(stamp);
-            double lastWeek = times.get(times.lowerKey(stamp));
+            double thisPeriod = times.get(stamp);
+            double lastPeriod = times.get(times.lowerKey(stamp));
 
-            return ((thisWeek/lastWeek - 1)*100);
+            return ((thisPeriod/lastPeriod - 1)*100);
         }
         return 0.0;
     }

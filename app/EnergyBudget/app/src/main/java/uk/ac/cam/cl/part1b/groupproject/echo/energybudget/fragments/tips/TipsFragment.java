@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TabLayout;
 import android.support.v4.app.Fragment;
+import android.support.v4.widget.SwipeRefreshLayout;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,12 +21,11 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 public class TipsFragment extends Fragment {
 
     private static final String TIPS_DATABASE = "tips_database";
-    private ListView listView;
     private CustomListAdapterTip listAdapter;
-    private TabLayout tabLayout;
 
-    public static TipDatabase tipDatabase;
+    private TipDatabase tipDatabase;
     private List<Tip> tipsDisplayed;
+    private TipType tabSelected = TipType.UPGRADE;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -33,12 +33,12 @@ public class TipsFragment extends Fragment {
         super.onCreate(savedInstanceState);
         
         if ( tipDatabase == null ){
-            tipDatabase = TipDatabase.getInstance();
+            tipDatabase = TipDatabase.getInstance(getContext());
         }
 
-        tipDatabase.addTip(new Tip("Some Advice", "Ignore henry", true, false, 1, TipType.ADVICE));
+        tipDatabase.addTip(new Tip("Some Advice", "Ignore henry", true, false, 1, TipType.ADVICE),getContext());
 
-        tipDatabase.addTip(new Tip("An upgrade", "Get a new henry", false, true, 1, TipType.UPGRADE));
+        tipDatabase.addTip(new Tip("An upgrade", "Get a new henry", false, true, 1, TipType.UPGRADE), getContext());
 
         tipsDisplayed = new ArrayList<>();
     }
@@ -51,27 +51,27 @@ public class TipsFragment extends Fragment {
         View view = inflater.inflate(R.layout.tips_fragment, container, false);
 
         //initialise objects
-        listView = view.findViewById(R.id.tips_listview);
-
+        ListView listView = view.findViewById(R.id.tips_listview);
         listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
-
         listView.setAdapter(listAdapter);
 
-        tabLayout = view.findViewById(R.id.tips_tabs);
+        SwipeRefreshLayout swipeRefreshLayout = view.findViewById(R.id.tipsswiperefresh);
+        swipeRefreshLayout.setOnRefreshListener(() -> {refresh();swipeRefreshLayout.setRefreshing(false);});
 
+        TabLayout tabLayout = view.findViewById(R.id.tips_tabs);
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 //if upgrades
                 if (tab.getPosition() == 0) {
-                    tipsDisplayed.addAll(tipDatabase.getUpgrades());
-                    listAdapter.notifyDataSetChanged();
+                    tabSelected = TipType.UPGRADE;
+                    refresh();
                 }
 
                 //if advice
                 if (tab.getPosition() == 1) {
-                    tipsDisplayed.addAll(tipDatabase.getAdvice());
-                    listAdapter.notifyDataSetChanged();
+                    tabSelected = TipType.ADVICE;
+                    refresh();
                 }
             }
 
@@ -91,31 +91,23 @@ public class TipsFragment extends Fragment {
     }
 
     @Override
-    public void onStart() {
-        try {
-            tipDatabase.readInstanceFromDisk(getContext());
-        } catch (IOException e) {
-            Log.w("TipsFragment","Failed to read tips from disk");
-        } catch (ClassNotFoundException e) {
-            Log.e("TipsFragment","Tips file on disk is corrupt");
-        }
+    public void onResume() {
 
-        //initialise advice
-        tipsDisplayed.clear();
-        tipsDisplayed.addAll(tipDatabase.getUpgrades());
-        listAdapter.notifyDataSetChanged();
+        refresh();
 
-        super.onStart();
+        super.onResume();
     }
 
-    @Override
-    public void onStop() {
-        //may want to add more frequent writebacks, in the event of a crash this really won't work.
-        try {
-            tipDatabase.writeInstanceToDisk(getContext());
-        } catch (IOException e) {
-            Log.w("TipsFragment","Failed to write tips to disk");
+    private void refresh() {
+        //todo Analytics.blah.getallofdatips; tipDatabse.addTips(daTips)
+        tipDatabase.addTip(new Tip("An upgrade", "Get a better refresh", true, 1, TipType.UPGRADE), getContext());
+
+        tipsDisplayed.clear();
+        if (tabSelected == TipType.UPGRADE) {
+            tipsDisplayed.addAll(tipDatabase.getUpgrades());
+        } else if (tabSelected == TipType.ADVICE) {
+            tipsDisplayed.addAll(tipDatabase.getAdvice());
         }
-        super.onStop();
+        listAdapter.notifyDataSetChanged();
     }
 }

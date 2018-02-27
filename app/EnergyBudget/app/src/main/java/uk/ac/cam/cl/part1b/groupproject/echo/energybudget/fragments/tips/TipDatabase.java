@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import android.content.Context;
+import android.util.Log;
 import android.util.SparseArray;
 import android.widget.ListView;
 
@@ -23,8 +24,8 @@ import android.widget.ListView;
 public class TipDatabase {
 
     private final List<Tip> upgrades, advice;
-    private SparseArray<Double> applianceEfficiencies;
     private static final String FILENAME = "data.tipdatabase";
+    private static final String TAG = "TipDatabase";
     // Singleton instance
     private static TipDatabase instance;
 
@@ -32,16 +33,23 @@ public class TipDatabase {
     private TipDatabase() {
         this.upgrades = new LinkedList<>();
         this.advice = new LinkedList<>();
-        this.applianceEfficiencies = new SparseArray<>();
     }
 
-    public static synchronized TipDatabase getInstance() {
-        if(TipDatabase.instance == null) TipDatabase.instance = new TipDatabase();
+    public static synchronized TipDatabase getInstance(Context context) {
+        if(TipDatabase.instance == null) {
+            TipDatabase.instance = new TipDatabase();
+            instance.readInstanceFromDisk(context);
+        }
         return TipDatabase.instance;
     }
 
-    //Adding tips
-    public void addTip(Tip t) {
+    public void addTip(Tip t, Context context) {
+        addTip(t);
+        writeInstanceToDisk(context);
+    }
+
+    //Adding tips, use addTips for efficiency
+    private void addTip(Tip t) {
         if (t.getType()==TipType.UPGRADE) {
             synchronized (upgrades) {
                 upgrades.add(t);
@@ -51,6 +59,18 @@ public class TipDatabase {
                 advice.add(t);
             }
         }
+    }
+
+    public void updateTip(Tip t, boolean done, Context context) {
+        t.setDone(done);
+        writeInstanceToDisk(context);
+    }
+
+    public void addTips(List<Tip> ts, Context context) {
+        for (Tip t :ts) {
+            addTip(t);
+        }
+        writeInstanceToDisk(context);
     }
 
     //Getting tips
@@ -97,42 +117,40 @@ public class TipDatabase {
         return incompleteTips;
     }
 
-    //APPLICATION EFFICIENCIES
-
-    public void addEfficiency(int appID, double effiecencyComp) {
-        applianceEfficiencies.put(appID,effiecencyComp);
-    }
-
-    //May need adjusting if values are not present
-    public double getApplianceEfficiency(int appID) {
-        return applianceEfficiencies.get(appID);
-    }
-
     /* DISK */
 
-    public void writeInstanceToDisk(Context context) throws IOException {
-        FileOutputStream f = context.openFileOutput(FILENAME, Context.MODE_PRIVATE);
-        ObjectOutputStream o = new ObjectOutputStream(f);
+    private synchronized void writeInstanceToDisk(Context context)  {
+        try {
+            FileOutputStream f = context.openFileOutput(FILENAME, Context.MODE_PRIVATE);
+            ObjectOutputStream o = new ObjectOutputStream(f);
 
-        // Write objects to file
-        o.writeObject( this );
+            // Write objects to file
+            o.writeObject(instance);
 
-        o.close();
-        f.close();
+            o.close();
+            f.close();
+            Log.v(TAG, "Wrote tips to disk");
+        } catch (IOException e) {
+            Log.e(TAG, "Failure writing database");
+        }
     }
 
-    public void readInstanceFromDisk(Context context) throws IOException, ClassNotFoundException {
-        FileInputStream fi = context.openFileInput( FILENAME );
-        ObjectInputStream oi = new ObjectInputStream(fi);
+    private synchronized void readInstanceFromDisk(Context context) {
+        try {
+            FileInputStream fi = context.openFileInput(FILENAME);
+            ObjectInputStream oi = new ObjectInputStream(fi);
 
-        // Read objects
-        TipDatabase tipDB = (TipDatabase) oi.readObject();
+            // Read objects
+            instance = (TipDatabase) oi.readObject();
 
-//        this.id = ball1.getId();
-
-
-        oi.close();
-        fi.close();
+            oi.close();
+            fi.close();
+            Log.v(TAG, "Read tips from disk");
+        } catch (IOException e) {
+            Log.e(TAG, "Failure reading database");
+        } catch (ClassNotFoundException e) {
+            Log.e(TAG , "Corrupt or nonexistant database");
+        }
     }
 
     /* DISK END */
