@@ -57,7 +57,9 @@ public class TipsFragment extends Fragment {
         ListView listView = view.findViewById(R.id.tips_listview);
         listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
         listView.setAdapter(listAdapter);
-        analytics = new Analytics(UserData.getUserSync());
+        UserData.getUser(userData ->{
+            analytics = new Analytics(userData);
+        });
 
         swipeRefreshLayout = view.findViewById(R.id.tipsswiperefresh);
         swipeRefreshLayout.setOnRefreshListener(this::refresh);
