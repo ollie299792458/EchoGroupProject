@@ -84,7 +84,7 @@ public class Analytics {
         for (int i : applianceIDs) {
             //TODO: make this actual sensible amounts of data
             efficiencyBenchmark.put(i,10.0);
-            usagePercentageIncreases.put(i,1.3);
+            usagePercentageIncreases.put(i,1.15);
         }
     }
 

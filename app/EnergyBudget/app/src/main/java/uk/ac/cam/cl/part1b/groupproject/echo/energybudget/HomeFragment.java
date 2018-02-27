@@ -376,6 +376,7 @@ public class HomeFragment extends Fragment {
     // Tip
 
     private void writeTip() {
+
         mTipBody.setText("Here is a bloody inciteful tip");
     }
 
