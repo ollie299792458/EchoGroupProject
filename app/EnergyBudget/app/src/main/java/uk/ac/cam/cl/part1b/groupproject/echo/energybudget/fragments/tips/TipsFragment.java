@@ -17,15 +17,18 @@ import java.util.List;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.Analytics;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
+import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.UserData;
 
 public class TipsFragment extends Fragment {
 
     private static final String TIPS_DATABASE = "tips_database";
     private CustomListAdapterTip listAdapter;
+    private SwipeRefreshLayout swipeRefreshLayout;
 
     private TipDatabase tipDatabase;
     private List<Tip> tipsDisplayed;
     private TipType tabSelected = TipType.UPGRADE;
+    private Analytics analytics;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -54,9 +57,10 @@ public class TipsFragment extends Fragment {
         ListView listView = view.findViewById(R.id.tips_listview);
         listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
         listView.setAdapter(listAdapter);
+        analytics = new Analytics(UserData.getUserSync());
 
-        SwipeRefreshLayout swipeRefreshLayout = view.findViewById(R.id.tipsswiperefresh);
-        swipeRefreshLayout.setOnRefreshListener(() -> {refresh();swipeRefreshLayout.setRefreshing(false);});
+        swipeRefreshLayout = view.findViewById(R.id.tipsswiperefresh);
+        swipeRefreshLayout.setOnRefreshListener(this::refresh);
 
         TabLayout tabLayout = view.findViewById(R.id.tips_tabs);
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -99,15 +103,23 @@ public class TipsFragment extends Fragment {
     }
 
     private void refresh() {
-        //todo Analytics.blah.getallofdatips; tipDatabse.addTips(daTips)
+        analytics.generateAdviceTips(0,tips -> {tipDatabase.setAdviceTips(tips,getContext());finishRefresh(TipType.ADVICE);});
+        analytics.generateUpgradeTips(0,tips -> {tipDatabase.setUpgradeTips(tips,getContext());finishRefresh(TipType.UPGRADE);});
+
         tipDatabase.addTip(new Tip("An upgrade", "Get a better refresh", true, 1, TipType.UPGRADE), getContext());
 
-        tipsDisplayed.clear();
-        if (tabSelected == TipType.UPGRADE) {
-            tipsDisplayed.addAll(tipDatabase.getUpgrades());
-        } else if (tabSelected == TipType.ADVICE) {
-            tipsDisplayed.addAll(tipDatabase.getAdvice());
+    }
+
+    private void finishRefresh(TipType type) {
+        if (tabSelected == type) {
+            tipsDisplayed.clear();
+            if (tabSelected == TipType.UPGRADE) {
+                tipsDisplayed.addAll(tipDatabase.getUpgrades());
+            } else if (tabSelected == TipType.ADVICE) {
+                tipsDisplayed.addAll(tipDatabase.getAdvice());
+            }
+            listAdapter.notifyDataSetChanged();
         }
-        listAdapter.notifyDataSetChanged();
+        swipeRefreshLayout.setRefreshing(false);
     }
 }

@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -21,7 +22,7 @@ import android.widget.ListView;
  * Updated by oliver on 26/02/2018
  */
 
-public class TipDatabase {
+public class TipDatabase implements Serializable{
 
     private final List<Tip> upgrades, advice;
     private static final String FILENAME = "data.tipdatabase";
@@ -71,6 +72,18 @@ public class TipDatabase {
             addTip(t);
         }
         writeInstanceToDisk(context);
+    }
+
+    //it trusts you give it an array of only Upgrade tips
+    public void setUpgradeTips(List<Tip> tips, Context context) {
+        upgrades.clear();
+        addTips(tips,context);
+    }
+
+    //it trusts you give it an array of only Advice tips
+    public void setAdviceTips(List<Tip> tips, Context context) {
+        advice.clear();
+        addTips(tips,context);
     }
 
     //Getting tips
@@ -132,7 +145,6 @@ public class TipDatabase {
             Log.v(TAG, "Wrote tips to disk");
         } catch (IOException e) {
             Log.e(TAG, "Failure writing database");
-            Log.e(TAG, e.getMessage());
         }
     }
 

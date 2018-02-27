@@ -2,6 +2,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
 import android.support.annotation.NonNull;
 
+import java.io.Serializable;
 import java.util.Comparator;
 
 /**
@@ -9,7 +10,7 @@ import java.util.Comparator;
  *
  * Basic data class for tips to be displayed, to complement the database
  */
-public class Tip implements Comparable<Tip>{
+public class Tip implements Comparable<Tip>, Serializable{
     private String title = "";
     private String description = "";
     private boolean done;
