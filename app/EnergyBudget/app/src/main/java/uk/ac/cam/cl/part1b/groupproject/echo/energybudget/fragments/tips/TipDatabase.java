@@ -25,6 +25,7 @@ public class TipDatabase {
 
     private final List<Tip> upgrades, advice;
     private static final String FILENAME = "data.tipdatabase";
+    private static final String TAG = "TipDatabase";
     // Singleton instance
     private static TipDatabase instance;
 
@@ -58,6 +59,11 @@ public class TipDatabase {
                 advice.add(t);
             }
         }
+    }
+
+    public void updateTip(Tip t, boolean done, Context context) {
+        t.setDone(done);
+        writeInstanceToDisk(context);
     }
 
     public void addTips(List<Tip> ts, Context context) {
@@ -123,8 +129,9 @@ public class TipDatabase {
 
             o.close();
             f.close();
+            Log.v(TAG, "Wrote tips to disk");
         } catch (IOException e) {
-            Log.e("TipsDatabase", "Failure writing database");
+            Log.e(TAG, "Failure writing database");
         }
     }
 
@@ -134,16 +141,15 @@ public class TipDatabase {
             ObjectInputStream oi = new ObjectInputStream(fi);
 
             // Read objects
-            try {
-                instance = (TipDatabase) oi.readObject();
-            } catch (ClassNotFoundException e) {
-                Log.e("TipsDatabase", "Corrupt or nonexistant database");
-            }
+            instance = (TipDatabase) oi.readObject();
 
             oi.close();
             fi.close();
+            Log.v(TAG, "Read tips from disk");
         } catch (IOException e) {
-            Log.e("TipsDatabase", "Failure reading database");
+            Log.e(TAG, "Failure reading database");
+        } catch (ClassNotFoundException e) {
+            Log.e(TAG , "Corrupt or nonexistant database");
         }
     }
 

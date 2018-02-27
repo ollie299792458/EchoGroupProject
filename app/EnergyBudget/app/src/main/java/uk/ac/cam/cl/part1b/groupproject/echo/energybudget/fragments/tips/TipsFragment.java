@@ -90,11 +90,6 @@ public class TipsFragment extends Fragment {
         return view;
     }
 
-    //todo plan
-    //on resume refresh
-    //on refresh write
-    //on activitycreated (or similar) read
-
     @Override
     public void onResume() {
 
