@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Filterable {
+    public static final String TAG = "DeviceCustomListAdapter";
 
     private int selectedDeviceItem = -1;
     private final Activity context;

@@ -1,14 +1,18 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.XAxis;
@@ -40,16 +44,25 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         }
     }
 
-
     private ListView listView;
     private LineChart lineChart;
-    RadioGroup timeRadioGroup;
+    private RadioGroup timeRadioGroup;
+
+    private TextView changeText;
+    private TextView changeValue;
+    private ImageView changeArrow;
 
     private UserData userData;
 
     private TimeUnit rangeUnit = TimeUnit.DAY;
     private TimeUnit divisionUnit = TimeUnit.HOUR;
     private int numDivisions = 24;
+
+    private int RedColor;
+    private int GreenColor;
+    private int GreyColor;
+    private Drawable ArrowUpRes;
+    private Drawable ArrowDownRes;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -61,6 +74,15 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
         listView = view.findViewById(R.id.usageList);
 
+        RedColor = ContextCompat.getColor(getContext(), R.color.flower_badge);
+        GreenColor = ContextCompat.getColor(getContext(), R.color.tree_badge);
+        GreyColor = ContextCompat.getColor(getContext(), R.color.greyed_out);
+        ArrowUpRes = ContextCompat.getDrawable(getContext(), R.drawable.arrow_up);
+        ArrowDownRes = ContextCompat.getDrawable(getContext(), R.drawable.arrow_down);
+
+        changeText = view.findViewById(R.id.changeText);
+        changeValue = view.findViewById(R.id.changeValue);
+        changeArrow = view.findViewById(R.id.changeArrow);
         // Inflate the layout for this fragment
         UserData.getUser(this::init);
 
@@ -256,6 +278,39 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
             Collections.reverse(listEntries);
             updateUsageList(listEntries);
+        });
+
+        Analytics analytics = new Analytics(userData);
+        analytics.percentageChangeTotal(TimeUnit.toId(rangeUnit), change -> {
+            int changeInt = change.intValue();
+            String percentageString = changeInt + "%";
+
+            changeValue.setText(percentageString);
+            changeArrow.setVisibility(View.VISIBLE);
+
+            String rangeUnitName = "last " + rangeUnit.toString().toLowerCase();
+            if (rangeUnit == TimeUnit.DAY) {
+                rangeUnitName = "yesterday";
+            }
+            String text = text = "Usage compared to " + rangeUnitName + ":";
+
+            int c;
+            if (changeInt < 0) {
+                c = GreenColor;
+                changeArrow.setImageDrawable(ArrowDownRes);
+            } else if (changeInt > 0) {
+                c = RedColor;
+                changeArrow.setImageDrawable(ArrowUpRes);
+            } else {
+                c = GreyColor;
+                text = "No change.";
+                changeArrow.setVisibility(View.INVISIBLE);
+            }
+
+            changeValue.setTextColor(c);
+            changeText.setTextColor(c);
+            changeText.setText(text);
+            changeArrow.setColorFilter(c);
         });
     }
 
