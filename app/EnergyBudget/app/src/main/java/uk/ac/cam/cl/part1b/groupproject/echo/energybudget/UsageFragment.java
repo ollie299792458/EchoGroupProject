@@ -61,6 +61,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
     private int RedColor;
     private int GreenColor;
     private int GreyColor;
+    private int BlueColor;
+    private int LightBlueColor;
     private Drawable ArrowUpRes;
     private Drawable ArrowDownRes;
 
@@ -77,6 +79,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         RedColor = ContextCompat.getColor(getContext(), R.color.flower_badge);
         GreenColor = ContextCompat.getColor(getContext(), R.color.tree_badge);
         GreyColor = ContextCompat.getColor(getContext(), R.color.greyed_out);
+        BlueColor = ContextCompat.getColor(getContext(),R.color.bathroom_icon);
+        LightBlueColor = ContextCompat.getColor(getContext(),R.color.bathroom_badge);
         ArrowUpRes = ContextCompat.getDrawable(getContext(), R.drawable.arrow_up);
         ArrowDownRes = ContextCompat.getDrawable(getContext(), R.drawable.arrow_down);
 
@@ -224,8 +228,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         lineDataSet.setCircleRadius(4f);
         lineDataSet.setCircleColor(Color.MAGENTA);
         lineDataSet.setHighLightColor(Color.GREEN);
-        lineDataSet.setColor(Color.rgb(104, 241, 175));
-        lineDataSet.setFillColor(Color.rgb(104, 241, 175));
+        lineDataSet.setColor(BlueColor);
+        lineDataSet.setFillColor(LightBlueColor);
         lineDataSet.setFillAlpha(100);
         lineDataSet.setDrawHorizontalHighlightIndicator(false);
         lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
