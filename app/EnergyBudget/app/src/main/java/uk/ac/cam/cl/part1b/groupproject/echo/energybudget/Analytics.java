@@ -207,13 +207,45 @@ public class Analytics {
         return percentageIncrease;
     }
 
-    public void generateAdviceTips(int applianceTypeID, Consumer<List<Tip>> callback) {
+    //CHanged from this - @Vlad why is there applianceTypeID is parameters?
+//    public void generateAdviceTips(int applianceTypeID, Consumer<List<Tip>> callback) {
+//        userData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
+//            List<Tip> newAdvice = new ArrayList<>();
+//            for (int applianceID : applianceIDs) {
+//                // See if data for appliance is already cached
+//                if (this.appDataCache.getId() != applianceID) {
+//                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
+//                }
+//                ApplianceData appliance = userData.getAppliance(applianceID);
+//                if (appliance == null) continue;
+//
+//                double percentageIncrease = checkForIncreasedUsage(
+//                        appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28));
+//
+//                //check if there has been a significant increase
+//                if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
+//                    //Make the tip
+//                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+//                    String title = "Increased " + applianceName + " Usage";
+//                    String sIncrease = String.format("%.2f", percentageIncrease);
+//                    String description = "You've used your " + applianceName + " " + sIncrease +
+//                            "% more than this week than previous weeks";
+//                    Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
+//
+//                    newAdvice.add(t);
+//                }
+//            }
+//            callback.accept(newAdvice);
+//        });
+//    }
+
+    public void generateAdviceTips(Consumer<List<Tip>> callback) {
         userData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
             List<Tip> newAdvice = new ArrayList<>();
             for (int applianceID : applianceIDs) {
                 // See if data for appliance is already cached
                 if (this.appDataCache.getId() != applianceID) {
-                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
+                    this.appDataCache = this.userData.getAppliance(applianceID);
                 }
                 ApplianceData appliance = userData.getAppliance(applianceID);
                 if (appliance == null) continue;
@@ -222,9 +254,9 @@ public class Analytics {
                         appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28));
 
                 //check if there has been a significant increase
-                if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
+                if (percentageIncrease > usagePercentageIncreases.get(applianceID)) {
                     //Make the tip
-                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                    String applianceName = DevicesFragment.nameMap.get(applianceID);
                     String title = "Increased " + applianceName + " Usage";
                     String sIncrease = String.format("%.2f", percentageIncrease);
                     String description = "You've used your " + applianceName + " " + sIncrease +
@@ -251,13 +283,13 @@ public class Analytics {
         return efficiencyComparison;
     }
 
-    public void generateUpgradeTips(int applianceTypeID, Consumer<List<Tip>> callback) {
+    public void generateUpgradeTips(Consumer<List<Tip>> callback) {
         userData.getRange(TimeUnit.HOUR, TimeUnit.nowSec(), 12, result -> {
             List<Tip> newUpgrades = new ArrayList<>();
             for (int applianceID : applianceIDs) {
                 // See if data for appliance is already cached
                 if (this.appDataCache.getId() != applianceID) {
-                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
+                    this.appDataCache = this.userData.getAppliance(applianceID);
                 }
                 ApplianceData appliance = userData.getAppliance(applianceID);
                 if (appliance == null) continue;
@@ -266,9 +298,9 @@ public class Analytics {
                         appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 12),applianceID);
 
                 //check if above the benchmark amount
-                if (efficiency > efficiencyBenchmark.get(applianceTypeID)) {
+                if (efficiency > efficiencyBenchmark.get(applianceID)) {
                     //Make the tip
-                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
+                    String applianceName = DevicesFragment.nameMap.get(applianceID);
                     String title = "Upgrade " + applianceName;
                     String sUsageComparison = String.format("%.2f", efficiency);
                     String description = "Your " + applianceName + " consumes " + sUsageComparison +
