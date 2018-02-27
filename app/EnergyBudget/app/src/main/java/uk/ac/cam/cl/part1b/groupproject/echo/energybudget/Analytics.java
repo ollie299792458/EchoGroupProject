@@ -84,7 +84,7 @@ public class Analytics {
         for (int i : applianceIDs) {
             //TODO: make this actual sensible amounts of data
             efficiencyBenchmark.put(i,10.0);
-            usagePercentageIncreases.put(i,1.3);
+            usagePercentageIncreases.put(i,1.15);
         }
     }
 
@@ -220,7 +220,8 @@ public class Analytics {
                         " times as much energy as recommended benchmark devices";
                 Tip t = new Tip(title,description,false,false,1, TipType.UPGRADE);
 
-                TipsFragment.tipDatabase.addTip(t);
+                //todo fix this
+                //TipsFragment.tipDatabase.addTip(t);
             }
         });
     }
@@ -253,7 +254,8 @@ public class Analytics {
                         "% more than this week than previous weeks";
                 Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
 
-               TipsFragment.tipDatabase.addTip(t);
+                //todo fix this
+                 //TipsFragment.tipDatabase.addTip(t);
             }
         });
     }

@@ -41,6 +41,12 @@ public class BadgeAdapter extends BaseAdapter {
     private static final String housekeeping = "housekeeping";
     private static final String heating = "heating";
     private static final String light = "light";
+    private static final String daily_usage =
+            "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if your usage increases again!";
+    private static final String weekly_usage =
+            "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if your usage increases again!";
+    private static final String monthly_usage =
+            "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if your usage increases again!";
 
 
     // references to our images
@@ -164,26 +170,16 @@ public class BadgeAdapter extends BaseAdapter {
         badgeEnabledContent.put(R.drawable.light_badge,
                 "You saved energy by turning the lights off more often - well done!");
         badgeDisabledContent = new HashMap<>();
-        badgeDisabledContent.put(R.drawable.tree1_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.tree2_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.tree3_badge,
-                "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.flower1_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.flower2_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.flower3_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.sheep_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.rabbit_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.fox_badge,
-                "You can unlock this badge by saving more energy on a weekly basis. Be careful, you can lose the badge if you use more again!");
-        badgeDisabledContent.put(R.drawable.mountain_badge,
-                "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if you use more again!");
+        badgeDisabledContent.put(R.drawable.tree1_badge, daily_usage);
+        badgeDisabledContent.put(R.drawable.tree2_badge, daily_usage);
+        badgeDisabledContent.put(R.drawable.tree3_badge, daily_usage);
+        badgeDisabledContent.put(R.drawable.flower1_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.flower2_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.flower3_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.sheep_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.rabbit_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.fox_badge, weekly_usage);
+        badgeDisabledContent.put(R.drawable.mountain_badge, monthly_usage);
         badgeDisabledContent.put(R.drawable.kettle_badge,
                 "You can unlock this badge by saving more energy on kettle usage.");
         badgeDisabledContent.put(R.drawable.drier_badge,

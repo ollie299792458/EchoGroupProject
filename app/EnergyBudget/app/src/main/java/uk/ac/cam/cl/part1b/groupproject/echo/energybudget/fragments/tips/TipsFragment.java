@@ -20,11 +20,9 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 public class TipsFragment extends Fragment {
 
     private static final String TIPS_DATABASE = "tips_database";
-    private ListView listView;
     private CustomListAdapterTip listAdapter;
-    private TabLayout tabLayout;
 
-    public static TipDatabase tipDatabase;
+    private TipDatabase tipDatabase;
     private List<Tip> tipsDisplayed;
 
     @Override
@@ -51,13 +49,10 @@ public class TipsFragment extends Fragment {
         View view = inflater.inflate(R.layout.tips_fragment, container, false);
 
         //initialise objects
-        listView = view.findViewById(R.id.tips_listview);
-
+        ListView listView = view.findViewById(R.id.tips_listview);
         listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
-
         listView.setAdapter(listAdapter);
-
-        tabLayout = view.findViewById(R.id.tips_tabs);
+        TabLayout tabLayout = view.findViewById(R.id.tips_tabs);
 
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
