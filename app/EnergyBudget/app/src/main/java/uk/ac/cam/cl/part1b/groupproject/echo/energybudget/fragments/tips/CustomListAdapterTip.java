@@ -23,7 +23,7 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnClickListener{
 
     private List<Tip> dataSet;
-    Context mContext;
+    private Context mContext;
     private int oldDescColor;
     private int oldTitleColor;
 
