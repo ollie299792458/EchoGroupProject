@@ -105,6 +105,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
 
         lineChart.getAxisRight().setEnabled(false);
 
+        lineChart.setNoDataText("Loading chart data...");
+        lineChart.setNoDataTextColor(Color.DKGRAY);
 
         //set listener
         lineChart.setOnChartValueSelectedListener(this);
