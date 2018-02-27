@@ -314,7 +314,7 @@ public class Analytics {
                         String sUsageComparison = String.format("%.2f", efficiency);
                         String description = "Your " + applianceName + " consumes " + sUsageComparison +
                                 " % of the recommended amount for benchmark devices";
-                        Tip t = new Tip(title, description, false, false, 1, TipType.ADVICE);
+                        Tip t = new Tip(title, description, false, false, 1, TipType.UPGRADE);
 
                         newUpgrades.add(t);
                     }
