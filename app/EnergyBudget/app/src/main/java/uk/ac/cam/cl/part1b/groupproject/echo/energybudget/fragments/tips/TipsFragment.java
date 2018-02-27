@@ -24,7 +24,7 @@ public class TipsFragment extends Fragment {
     private CustomListAdapterTip listAdapter;
     private TabLayout tabLayout;
 
-    public static TipDatabase tipDatabase;
+    private TipDatabase tipDatabase;
     private List<Tip> tipsDisplayed;
 
     @Override
