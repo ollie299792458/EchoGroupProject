@@ -56,6 +56,7 @@ public class TipDatabase {
     }
 
     //Getting tips
+    @Deprecated
     public List<Tip> getAllTips() {
         List<Tip> tips = new LinkedList<>();
         tips.addAll(upgrades);
