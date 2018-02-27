@@ -102,7 +102,13 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
                     if (currentMap.keySet().contains(idMap.get(id2))){
                         double usage1 = currentMap.get(idMap.get(id1));
                         double usage2 = currentMap.get(idMap.get(id2));
-                        return (int)(usage2 - usage1);
+                        if (usage2-usage1>0){
+                            return 1;
+                        } else if (usage2-usage1<0) {
+                            return -1;
+                        } else {
+                            return 0;
+                        }
                     } else {
                         return -1;
                     }
