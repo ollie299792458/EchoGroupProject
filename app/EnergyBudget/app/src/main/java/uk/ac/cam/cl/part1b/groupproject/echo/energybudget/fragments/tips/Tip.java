@@ -12,16 +12,22 @@ import java.util.Comparator;
 public class Tip implements Comparable<Tip>{
     private String title = "";
     private String description = "";
-    private boolean ignored;
     private boolean done;
     private int importance;
     private TipType type;
 
+    public Tip(String title, String description, boolean done, int importance, TipType type) {
+        this.title = title;
+        this.description = description;
+        this.done = done;
+        this.importance = importance;
+        this.type = type;
+    }
 
+    @Deprecated
     public Tip(String title, String description, boolean ignored, boolean done, int importance, TipType type) {
         this.title = title;
         this.description = description;
-        this.ignored = ignored;
         this.done = done;
         this.importance = importance;
         this.type = type;
@@ -51,12 +57,9 @@ public class Tip implements Comparable<Tip>{
         this.done = done;
     }
 
+    @Deprecated //always returns false
     public boolean isIgnored() {
-        return ignored;
-    }
-
-    public void setIgnored(boolean ignored) {
-        this.ignored = ignored;
+        return false;
     }
 
     public int getImportance() {
