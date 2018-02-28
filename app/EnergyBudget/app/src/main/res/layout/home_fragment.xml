@@ -481,41 +481,44 @@
         android:layout_height="0dp"
         android:orientation="vertical">
 
-        <RadioGroup
-            android:id="@+id/homeTimeRadioGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checkedButton="@+id/dayRadioButton"
-            android:orientation="horizontal"
-            android:paddingLeft="@dimen/activity_horizontal_margin"
-            android:paddingTop="12dp"
-            android:visibility="visible">
+            <RadioGroup
+                android:id="@+id/homeTimeRadioGroup"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:checkedButton="@+id/dayRadioButton"
+                android:orientation="horizontal"
+                android:weightSum="1">
 
-            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
-                android:id="@+id/dayRadioButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Day" />
+                <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                    android:id="@+id/dayRadioButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:layout_weight="0.25"
+                    android:text="Day" />
 
-            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
-                android:id="@+id/weekRadioButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Week" />
+                <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                    android:id="@+id/weekRadioButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.25"
+                    android:text="Week" />
 
-            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
-                android:id="@+id/monthRadioButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Month" />
+                <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                    android:id="@+id/monthRadioButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.25"
+                    android:text="Month" />
 
-            <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
-                android:id="@+id/yearRadioButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Year" />
+                <uk.ac.cam.cl.part1b.groupproject.echo.energybudget.TimeSelectRadioButton
+                    android:id="@+id/yearRadioButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.25"
+                    android:text="Year" />
 
-        </RadioGroup>
+            </RadioGroup>
 
         <!--Usage Progress Bar-->
         <LinearLayout
