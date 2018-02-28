@@ -39,6 +39,8 @@
     <color name = "heating_badge">#ffb380</color>
     <color name = "light_badge">#ffe680</color>
 
+    <color name="white">#ffffff</color>
+
     <color name="greyed_out">#cccccc</color>
 
     <color name="time_outline">#99c2ff</color>
