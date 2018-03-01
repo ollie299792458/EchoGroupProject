@@ -57,7 +57,6 @@ public class TipDatabase implements Serializable{
                 t.setDone(upgrades.get(i).isDone());
                 upgrades.set(i, t);
             }
-            upgrades.add(t);
         } else if (t.getType()==TipType.ADVICE) {
             advice.add(t);
         }
@@ -77,6 +76,7 @@ public class TipDatabase implements Serializable{
 
     //it trusts you give it an array of only Upgrade tips
     public void setUpgradeTips(List<Tip> tips, Context context) {
+        //todo doesn't properly delete outdated upgrades
         addTips(tips,context);
         Log.v(TAG, "Added "+tips.size()+" upgrade tips");
     }
