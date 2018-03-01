@@ -74,10 +74,6 @@ public class ApplianceData {
         );
     }
 
-    public void updateUsageCount() {
-        //To fill
-    }
-
     public int getId() {
         return id;
     }

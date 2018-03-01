@@ -528,60 +528,53 @@
             android:layout_margin="10dp"
             android:orientation="vertical">
 
-            <!--<ProgressBar-->
-            <!--android:id="@+id/ConsumptionBar"-->
-            <!--style="?android:attr/progressBarStyleHorizontal"-->
-            <!--android:progressDrawable="@drawable/custom_loading_bar"-->
-            <!--android:background="#FF0000"-->
-            <!--android:layout_width="match_parent"-->
-            <!--android:layout_height="40dp"-->
-            <!--android:layout_marginBottom="10dp"-->
-            <!--android:layout_marginLeft="20dp"-->
-            <!--android:layout_marginRight="20dp"-->
-            <!--android:layout_marginTop="10dp"-->
-            <!--android:layout_weight="0.15"-->
-            <!--android:indeterminate="false"-->
-            <!--android:indeterminateOnly="false"-->
-            <!--android:max="100"-->
-            <!--android:progress="65" />-->
+            <TextView
+                android:id="@+id/progressText"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginBottom="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="10dp"
+                android:text="Budget:" />
 
             <LinearLayout
                 android:id="@+id/progressSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginTop="0dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
                 android:orientation="horizontal">
 
                 <ProgressBar
                     android:id="@+id/progressBar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginBottom="10dp"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginRight="20dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center"
                     android:layout_weight="0.2"
                     android:max="100"
-                    android:progress="45" />
+                    android:layout_marginTop="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:minHeight="20dp"
+                    android:progress="45"
+                    android:scaleY="4" />
 
                 <TextView
                     android:id="@+id/progressPercentage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="10dp"
                     android:layout_weight="0.8"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:gravity="center"
                     android:text="56%"
                     android:textSize="20sp" />
 
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/progressText"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="20dp"
-                android:text="Budget:" />
 
         </LinearLayout>
 
@@ -600,7 +593,7 @@
                 android:layout_marginLeft="20dp"
                 android:layout_weight="0.9"
                 android:gravity="center_vertical"
-                app:srcCompat="@drawable/powerbutton" />
+                app:srcCompat="@drawable/bolt" />
 
             <TextView
                 android:id="@+id/EnergyAmount"
@@ -628,7 +621,7 @@
                 android:layout_marginLeft="20dp"
                 android:layout_weight="0.9"
                 android:gravity="center_vertical"
-                app:srcCompat="@drawable/moneybag" />
+                app:srcCompat="@drawable/dollar" />
 
             <TextView
                 android:id="@+id/CostAmount"
@@ -674,7 +667,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:layout_margin="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="5dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
             android:background="@drawable/shape"
             android:orientation="vertical">
 
@@ -693,7 +689,7 @@
                 android:layout_marginBottom="10dp"
                 android:layout_marginEnd="10dp"
                 android:layout_marginStart="10dp"
-                android:text="You currently use 3.4 times as much energy powering your fridge compared to the recommeneded amount, have youc onsidered buying a more energy efficient one?"
+                android:text="You currently use 3.4 times as much energy powering your fridge compared to the recommended amount, have you considered buying a more energy efficient one?"
                 android:textSize="14sp" />
         </LinearLayout>
 

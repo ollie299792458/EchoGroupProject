@@ -34,6 +34,11 @@ public class TipsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         //todo add tips to saved instance state
         super.onCreate(savedInstanceState);
+
+        Tip t1 = new Tip("hi","hi",false,1,TipType.UPGRADE,20);
+        Tip t2 = new Tip("hi","hi",false,1,TipType.UPGRADE,20);
+
+        Log.e("TipHALP", String.valueOf(t1.equals(t2)));
     }
 
 

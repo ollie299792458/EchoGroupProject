@@ -28,6 +28,7 @@ class ApiRequestTask extends AsyncTask<URL, Integer, JSONObject> {
     Exception failure = null;
 
     /**
+     * Create task to query the database. It takes the url of the request and returns the result JSON.
      * @param onSuccess Function to be called on success, with the JSON as a String.
      * @param onError   Function to be called if it failed, providing exception.
      */
