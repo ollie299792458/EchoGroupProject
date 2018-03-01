@@ -109,7 +109,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         nameMap.put(38, "Bath dryer");
         nameMap.put(39, "Ecocute");
         nameMap.put(40, "Heater");
-        nameMap.put(41, "Electric water heater");
+        nameMap.put(41, "Water heater");
         nameMap.put(42, "Electric cooker");
         nameMap.put(43, "Tumble dryer");
         nameMap.put(44, "Freezer");
