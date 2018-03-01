@@ -86,8 +86,6 @@ public class HomeFragment extends Fragment {
 
     private static final double POWER_BUDGET = 2000.0;
 
-    private boolean tipDisplayed = false;
-
     private int RedColor;
     private int GreenColor;
 
@@ -403,26 +401,22 @@ public class HomeFragment extends Fragment {
     // Tip
 
     private void writeTip() {
-        if (!tipDisplayed) {
-            String tip;
-            List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
-            if (advice.size() > 0) {
-                tip = advice.get(0).getDescription();
-                this.tipDisplayed = true;
+        String tip;
+        List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
+        if (advice.size() > 0) {
+            tip = advice.get(0).getDescription();
+        }
+        else {
+            List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
+            if (upgrades.size() > 0) {
+                tip = upgrades.get(0).getDescription();
             }
             else {
-                List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
-                if (upgrades.size() > 0) {
-                    tip = upgrades.get(0).getDescription();
-                    this.tipDisplayed = true;
-                }
-                else {
-                    tip = "You will consume less energy if you only put the amount of water you need " +
-                            "in the kettle, rather than boiling a whole kettle.";
-                }
+                tip = "You will consume less energy if you only put the amount of water you need " +
+                        "in the kettle, rather than boiling a whole kettle.";
             }
-            mTipBody.setText(tip);
         }
+        mTipBody.setText(tip);
     }
 
     @Override
@@ -452,6 +446,7 @@ public class HomeFragment extends Fragment {
                 UserData.getUser(user -> {
                     analytics = new Analytics(user);
                     drawLandscape();
+                    writeTip();
                 });
             }
         });
@@ -489,7 +484,6 @@ public class HomeFragment extends Fragment {
         mCoalText = rootView.findViewById(R.id.CoalAmount);
 
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
-        writeTip();
 
         RedColor = ContextCompat.getColor(getContext(), R.color.flower_badge);
         GreenColor = ContextCompat.getColor(getContext(), R.color.tree_badge);

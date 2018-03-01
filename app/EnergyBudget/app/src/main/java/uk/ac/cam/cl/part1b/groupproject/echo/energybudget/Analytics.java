@@ -259,7 +259,8 @@ public class Analytics {
                         //Make the tip
                         String applianceName = DevicesFragment.nameMap.get(applianceID);
                         String title = "Increased " + applianceName + " Usage";
-                        String sIncrease = String.format("%.2f", percentageIncrease);
+                        int intIncrease = (int)Math.round(percentageIncrease);
+                        String sIncrease = String.format("%.1f", percentageIncrease);
                         String description = "You've used your " + applianceName + " " + sIncrease +
                                 "% more than this week than previous weeks";
                         Tip t = new Tip(title, description, false, false, 1, TipType.ADVICE);
@@ -311,11 +312,10 @@ public class Analytics {
                         //Make the tip
                         String applianceName = DevicesFragment.nameMap.get(applianceID);
                         String title = "Upgrade " + applianceName;
-                        String sUsageComparison = String.format("%.2f", efficiency);
+                        String sUsageComparison = String.format("%.1f", efficiency);
                         String description = "Your " + applianceName + " consumes " + sUsageComparison +
-                                " % of the recommended amount for benchmark devices";
-                        Tip t = new Tip(title, description, false, false, 1, TipType.UPGRADE);
-
+                                " % more than the recommended amount for benchmark devices";
+                        Tip t = new Tip(title, description, false, 1, TipType.UPGRADE, applianceID);
                         newUpgrades.add(t);
                     }
                 }
@@ -335,7 +335,7 @@ public class Analytics {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
         userData.getRange(unit, TimeUnit.nowSec(), 2, result ->
-            callback.accept(percentageChange(result))
+                callback.accept(percentageChange(result))
         );
     }
 

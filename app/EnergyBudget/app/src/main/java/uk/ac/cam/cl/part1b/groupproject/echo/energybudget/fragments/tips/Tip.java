@@ -10,13 +10,24 @@ import java.util.Comparator;
  *
  * Basic data class for tips to be displayed, to complement the database
  */
-public class Tip implements Comparable<Tip>, Serializable{
+public class Tip implements Comparable<Tip>, Serializable {
     private String title = "";
     private String description = "";
     private boolean done;
     private int importance;
     private TipType type;
+    private int applianceId;
 
+    public Tip(String title, String description, boolean done, int importance, TipType type, int applianceId) {
+        this.title = title;
+        this.description = description;
+        this.done = done;
+        this.importance = importance;
+        this.type = type;
+        this.applianceId = applianceId;
+    }
+
+    @Deprecated
     public Tip(String title, String description, boolean done, int importance, TipType type) {
         this.title = title;
         this.description = description;
@@ -115,11 +126,24 @@ public class Tip implements Comparable<Tip>, Serializable{
         }
     }
 
+    @Override
+    public boolean equals(Object t) {
+        return t instanceof Tip && type == TipType.UPGRADE && ((Tip) t).type == TipType.UPGRADE && applianceId == ((Tip) t).applianceId;
+    }
+
     public TipType getType() {
         return type;
     }
 
     public void setType(TipType type) {
         this.type = type;
+    }
+
+    public int getApplianceId() {
+        return applianceId;
+    }
+
+    public void setApplianceId(int applianceId) {
+        this.applianceId = applianceId;
     }
 }
