@@ -20,7 +20,17 @@ public class UserData {
     // Global access to the main user data
     private static UserData user = null;
 
-    public static final String CUSTOMER = "0055_UK00000008";
+    public static final String CUSTOMER = "0055_UK00000031";
+
+    /*usable IDs: 4 - three fridges, 6, 7, 8 - v.high usage, 9, 12-two TVs,
+    15- high outlet load usage but crashes on usage, 16-very high oven use,
+    17 - have a heater!!, 18, 19, 21, 24, 25 - heater and PV, good variety,
+    26, 27, 28 - only two categories, 29 - outlet load, 30, 31 - have a humidifier!, 32-outlet load,
+    33,34,35 - 4 TVs, 36, 37, 39, 40, 41 - use their PV, 42, 43, 44, 49, 50, 53, 55 - heater usage
+    (also 4 appliance badges!), 56, 57, 58, 59, 62, 66, 67
+
+    best to use 25, 29, 41, 31, 55?
+    */
 
     /**
      * DEPRECATED: Please avoid using.
