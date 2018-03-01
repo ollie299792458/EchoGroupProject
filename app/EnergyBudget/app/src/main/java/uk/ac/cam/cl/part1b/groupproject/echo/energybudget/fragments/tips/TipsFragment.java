@@ -39,10 +39,6 @@ public class TipsFragment extends Fragment {
             tipDatabase = TipDatabase.getInstance(getContext());
         }
 
-        tipDatabase.addTip(new Tip("Some Advice", "Ignore henry", true, false, 1, TipType.ADVICE),getContext());
-
-        tipDatabase.addTip(new Tip("An upgrade", "Get a new henry", false, true, 1, TipType.UPGRADE), getContext());
-
         tipsDisplayed = new ArrayList<>();
     }
 
@@ -57,7 +53,9 @@ public class TipsFragment extends Fragment {
         ListView listView = view.findViewById(R.id.tips_listview);
         listAdapter = new CustomListAdapterTip(tipsDisplayed, getContext());
         listView.setAdapter(listAdapter);
-        analytics = new Analytics(UserData.getUserSync());
+        UserData.getUser(userData ->{
+            analytics = new Analytics(userData);
+        });
 
         swipeRefreshLayout = view.findViewById(R.id.tipsswiperefresh);
         swipeRefreshLayout.setOnRefreshListener(this::refresh);
@@ -105,8 +103,6 @@ public class TipsFragment extends Fragment {
     private void refresh() {
         analytics.generateAdviceTips(tips -> {tipDatabase.setAdviceTips(tips,getContext());finishRefresh(TipType.ADVICE);});
         analytics.generateUpgradeTips(tips -> {tipDatabase.setUpgradeTips(tips,getContext());finishRefresh(TipType.UPGRADE);});
-
-        tipDatabase.addTip(new Tip("An upgrade", "Get a better refresh", true, 1, TipType.UPGRADE), getContext());
 
     }
 

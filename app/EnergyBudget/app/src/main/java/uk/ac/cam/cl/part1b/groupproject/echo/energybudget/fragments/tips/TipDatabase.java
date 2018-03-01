@@ -78,12 +78,14 @@ public class TipDatabase implements Serializable{
     public void setUpgradeTips(List<Tip> tips, Context context) {
         upgrades.clear();
         addTips(tips,context);
+        Log.v(TAG, "Added "+tips.size()+" upgrade tips");
     }
 
     //it trusts you give it an array of only Advice tips
     public void setAdviceTips(List<Tip> tips, Context context) {
         advice.clear();
         addTips(tips,context);
+        Log.v(TAG, "Added "+tips.size()+" advice tips");
     }
 
     //Getting tips
