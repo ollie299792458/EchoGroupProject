@@ -23,20 +23,24 @@ public class UserData {
     public static final String CUSTOMER = "0055_UK00000008";
 
     /**
+     * DEPRECATED: Please avoid using.
      * Returns the user is it exists or null otherwise
-     * @return
+     * @return the user
      */
     public static UserData getUserSync() {
         return user;
     }
 
+    /**
+     * Fetch the user data through an API request and pass it to callback when ready.
+     * @param callback Function to be called when user is ready.
+     */
     public static void getUser(Consumer<UserData> callback) {
         if (user == null) {
             ApiRequestTask task = new ApiRequestTask(userObj -> {
                 try {
                     user = new UserData(userObj);
                     callback.accept(user);
-//                    user.populateUsageData();
                 } catch (JSONException e) {
                     Log.w(TAG, "Failed to parse user data.");
                 }
@@ -47,7 +51,6 @@ public class UserData {
             String queryString = String.format(Locale.US,
                     "https://api.energybudget.co.uk/get_customer?" +
                             "customer=%s", CUSTOMER);
-            // TODO: remove hardcoded bits
             try {
                 URL url = new URL(queryString);
                 task.execute(url);
@@ -85,37 +88,12 @@ public class UserData {
         }
     }
 
-    /**
-     * Will query populate the data we are most likely to use
-     */
-    public void populateUsageData() {
-        fetchRecentUsage(TimeUnit.MIN, 120);
-        fetchRecentUsage(TimeUnit.HOUR, 48);
-        fetchRecentUsage(TimeUnit.DAY, 60);
-        fetchRecentUsage(TimeUnit.MONTH, 12);
-        fetchRecentUsage(TimeUnit.YEAR, 2);
-    }
-
-    /**
-     * Will query for a range of time units, ending now
-     * TODO: will ignore WEEKLY. implement if needed
-     * @param unit TimeUnit for which to pull data.
-     * @param numUnits how many units back to fetch(note API limitations)
-     */
-    private void fetchRecentUsage(TimeUnit unit, int numUnits) {
-        fetchRange(unit, (int) (System.currentTimeMillis() / 1000), numUnits);
-    }
-
     public void fetchRange(TimeUnit unit, int endTime, int numUnits) {
         fetchRange(unit, endTime, numUnits, () -> {});
     }
 
     /**
      * Will fetch range of data for all appliances, regardless of if it is cached or not.
-     * @param unit
-     * @param endTime
-     * @param numUnits
-     * @param onSuccess
      */
     public void fetchRange(TimeUnit unit, int endTime, int numUnits, Runnable onSuccess) {
         // We don't support weekly yet
@@ -160,6 +138,9 @@ public class UserData {
         return appliances.get(applianceID);
     }
 
+    /**
+     * Helper for json parsing int array.
+     */
     private int[] convertJsonIntArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -170,6 +151,9 @@ public class UserData {
         return result;
     }
 
+    /**
+     * Helper for json parsing double array.
+     */
     private double[] convertJsonDoubleArray(JSONArray json) throws JSONException {
         int len = json.length();
 
@@ -184,6 +168,9 @@ public class UserData {
         return result;
     }
 
+    /**
+     * Helper for json parsing to build a map from two arrays
+     */
     private TreeMap<Integer, Double> buildUsageMap(int[] timestamps, double[] powers) throws JSONException {
         if (powers.length != timestamps.length) {
             throw new JSONException("Timestamps and data do not match.");
@@ -196,7 +183,12 @@ public class UserData {
         return usage;
     }
 
-    public void updateData(JSONObject json) throws JSONException {
+    /**
+     * Update data with a json. Will parse json to extract data.
+     * @param json json with the data
+     * @throws JSONException if json is not the expected format
+     */
+    private void updateData(JSONObject json) throws JSONException {
         JSONArray data = json.getJSONArray("data");
         int dataLen = data.length();
 
@@ -243,10 +235,10 @@ public class UserData {
     /**
      * Get range of data.
      * If endTime is larger then current time it will force fetch.
-     * @param unit
-     * @param endTime
-     * @param numUnits
-     * @param callback
+     * @param unit TimeUnit range in it
+     * @param endTime range should end before endTime
+     * @param numUnits number of units to pull for the range
+     * @param callback the function to call with the resulting range
      */
     public void getRange(TimeUnit unit, int endTime, int numUnits, Consumer<TreeMap<Integer, Double>> callback) {
         int startTime = endTime - numUnits * TimeUnit.toSec(unit);
