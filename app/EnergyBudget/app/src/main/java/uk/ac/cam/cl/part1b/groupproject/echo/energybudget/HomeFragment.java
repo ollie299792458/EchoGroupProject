@@ -102,9 +102,28 @@ public class HomeFragment extends Fragment {
         return kWh*0.13;
     }
 
-    // Given kWh of energy, gives the equivalent energy as meters climbed
+    //Given kWh of energy, gives the equivalent energy as meters climbed
     public static double metersClimbed (double kWh) {
         return (3600000 * kWh)/(9.8*75);
+    }
+
+    //Gets the colour that corresponds to the current time of day (given in minutes)
+    public static int getTimeColour(double time) {
+        if (time < 310 || time > 1265) {
+            return R.color.night;
+        }
+        else if (time >= 310 && time < 355 || time <= 1265 && time >1220) {
+            return R.color.astronomical_twilight;
+        }
+        else if (time >= 355 && time < 395 || time <= 1220 && time >1180) {
+            return R.color.nautical_twilight;
+        }
+        else if (time >= 395 && time < 420 || time <= 1180 && time >1140) {
+            return R.color.civil_twilight;
+        }
+        else {
+            return R.color.daylight;
+        }
     }
 
     // UNLOCKS

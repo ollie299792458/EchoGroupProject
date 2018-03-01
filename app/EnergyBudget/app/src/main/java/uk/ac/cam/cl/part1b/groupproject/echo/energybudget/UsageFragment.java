@@ -168,7 +168,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         });
 
         // make sure it appears by bringing it to the front
-        timeRadioGroup.bringToFront();
+        //timeRadioGroup.bringToFront();
 
         // and with this we don't want the legend anymore
         lineChart.getLegend().setEnabled(false);
