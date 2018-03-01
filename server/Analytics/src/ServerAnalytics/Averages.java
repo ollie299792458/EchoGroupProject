@@ -1,6 +1,5 @@
 package ServerAnalytics;
 
-import apple.laf.JRSUIUtils;
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.node.ArrayNode;
@@ -13,7 +12,14 @@ import java.util.TreeMap;
 public class Averages {
 
     private static HashMap<Integer, TreeMap<Integer, Double>> energyTimeUnit;
+    private static JsonNode customers;
     private static int endTime;
+
+    static {
+        try {
+            customers = new ObjectMapper().readTree(new File("customers_ids.json"));
+        } catch(IOException e) {}
+    }
 
     private static void populateMap() {
         energyTimeUnit = new HashMap<>();
@@ -57,9 +63,8 @@ public class Averages {
         ObjectMapper mapper = new ObjectMapper();
         int custWithData=0;
 
-        for(int i=1; i<71; i++) {
-            URL custURL = new URL("https://api.energybudget.co.uk/observed_data?customer=0055_UK000000" +
-                    String.format("%02d", i) + "&sts=" + Long.toString(startTime) + "&ets=" +
+        for(JsonNode custID : customers) {
+            URL custURL = new URL("https://api.energybudget.co.uk/observed_data?customer=" + custID.toString() + "&sts=" + Long.toString(startTime) + "&ets=" +
                     Long.toString(endTime) + "&time_units=" + Integer.toString(time_units));
 
             JsonNode customer = mapper.readTree(custURL);
@@ -73,6 +78,23 @@ public class Averages {
                 }
             }
         }
+
+//        for(int i=1; i<71; i++) {
+//            URL custURL = new URL("https://api.energybudget.co.uk/observed_data?customer=0055_UK000000" +
+//                    String.format("%02d", i) + "&sts=" + Long.toString(startTime) + "&ets=" +
+//                    Long.toString(endTime) + "&time_units=" + Integer.toString(time_units));
+//
+//            JsonNode customer = mapper.readTree(custURL);
+//            JsonNode data = customer.get("data");
+//
+//            if (data.get(0) != null) {
+//                if(data.get(0).get("root_powers") != null) {
+//                    custWithData++;
+//                    JsonNode energies = data.get(0).get("root_powers");
+//                    totalEnergy += energies.get(0).asDouble();
+//                }
+//            }
+//        }
         System.out.println(totalEnergy);
 
         return totalEnergy/custWithData;
