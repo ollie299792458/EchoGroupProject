@@ -53,7 +53,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
             //todo add undo toast
             case R.id.tips_done:
                 TipDatabase tipDatabase = TipDatabase.getInstance(mContext);
-                tipDatabase.updateTip(dataSet.get(position), !dataSet.get(position).isDone(), getContext());
+                tipDatabase.updateTip(dataSet.get(position), !dataSet.get(position).isDone(), mContext);
                 this.notifyDataSetChanged();
                 break;
         }

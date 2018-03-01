@@ -1,9 +1,11 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.animation.ObjectAnimator;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
 import android.support.v4.content.res.ResourcesCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -84,7 +86,8 @@ public class HomeFragment extends Fragment {
 
     private static final double POWER_BUDGET = 2000.0;
 
-    private boolean tipDisplayed = false;
+    private int RedColor;
+    private int GreenColor;
 
     UserData user;
     TimeUnit timeUnit = TimeUnit.DAY;
@@ -398,26 +401,22 @@ public class HomeFragment extends Fragment {
     // Tip
 
     private void writeTip() {
-        if (!tipDisplayed) {
-            String tip;
-            List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
-            if (advice.size() > 0) {
-                tip = advice.get(0).getDescription();
-                this.tipDisplayed = true;
+        String tip;
+        List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
+        if (advice.size() > 0) {
+            tip = advice.get(0).getDescription();
+        }
+        else {
+            List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
+            if (upgrades.size() > 0) {
+                tip = upgrades.get(0).getDescription();
             }
             else {
-                List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
-                if (upgrades.size() > 0) {
-                    tip = upgrades.get(0).getDescription();
-                    this.tipDisplayed = true;
-                }
-                else {
-                    tip = "You will consume less energy if you only put the amount of water you need " +
-                            "in the kettle, rather than boiling a whole kettle.";
-                }
+                tip = "You will consume less energy if you only put the amount of water you need " +
+                        "in the kettle, rather than boiling a whole kettle.";
             }
-            mTipBody.setText(tip);
         }
+        mTipBody.setText(tip);
     }
 
     @Override
@@ -447,6 +446,7 @@ public class HomeFragment extends Fragment {
                 UserData.getUser(user -> {
                     analytics = new Analytics(user);
                     drawLandscape();
+                    writeTip();
                 });
             }
         });
@@ -484,7 +484,9 @@ public class HomeFragment extends Fragment {
         mCoalText = rootView.findViewById(R.id.CoalAmount);
 
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
-        writeTip();
+
+        RedColor = ContextCompat.getColor(getContext(), R.color.flower_badge);
+        GreenColor = ContextCompat.getColor(getContext(), R.color.tree_badge);
 
         progressBar = rootView.findViewById(R.id.progressBar);
         progressPercentage = rootView.findViewById(R.id.progressPercentage);
@@ -557,8 +559,14 @@ public class HomeFragment extends Fragment {
                 progressString = "You have used your energy budget :(";
             } else {
                 String left =  new DecimalFormat("#.##").format(energyLeft);
-                progressString = "You have " + left + "kWh left. " +
-                        (power <= POWER_BUDGET ? "You are on track! :)" : "You are not on track.");
+                progressString = "You have " + left + "kWh left. ";
+                if (power <= POWER_BUDGET) {
+                    progressString += "You are on track! :)";
+                    progressBar.getProgressDrawable().setTint(GreenColor);
+                } else {
+                    progressString += "You are not on track.";
+                    progressBar.getProgressDrawable().setTint(RedColor);
+                }
             }
             progressText.setText(progressString);
 

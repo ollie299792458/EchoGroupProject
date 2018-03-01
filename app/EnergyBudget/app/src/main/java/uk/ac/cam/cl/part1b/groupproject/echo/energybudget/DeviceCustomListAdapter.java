@@ -57,21 +57,20 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
 
-        //get a list of ids
-        idList = new ArrayList<>(DevicesFragment.iconMap.keySet());
-
         //map from typeIds which are used in iconMap and nameMap to actual Ids in user data
         idMap = new HashMap<>();
         for (int j=0; j<DevicesFragment.userData.appliances.size(); j++){
             //for each available appliance for the user, map the typeId to actual id
             int key = DevicesFragment.userData.appliances.keyAt(j);
             int typeId = DevicesFragment.userData.appliances.get(key).getTypeId();
-            idMap.put(typeId, key);
+            idMap.put(key, typeId);
         }
 
         displayedCategory = "";
         displayedTime = TimeUnit.DAY;
         currentMap = percentageDevicesDay;
+        //get a list of ids
+        idList = new ArrayList<>(currentMap.keySet());
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
@@ -83,10 +82,10 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         hiddenPositions.clear();
         visiblePositions.clear();
         for(int i=0; i<idList.size(); i++){
-            String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
+            String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idMap.get(idList.get(i))));
             if (!displayedCategory.equals(category)
                     && !displayedCategory.isEmpty()
-                    || !currentMap.keySet().contains(idMap.get(idList.get(i)))){
+                    || !currentMap.keySet().contains(idList.get(i))){
                 hiddenPositions.add(i);
             } else {
                 visiblePositions.add(i);
@@ -100,34 +99,21 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             public int compare(Integer id1,Integer id2){
                 //compare if both are in user data
                 //if not in user data treat as smaller
-                if (currentMap.keySet().contains(idMap.get(id1))){
-                    if (currentMap.keySet().contains(idMap.get(id2))){
-                        double usage1 = currentMap.get(idMap.get(id1));
-                        double usage2 = currentMap.get(idMap.get(id2));
-                        if (usage2-usage1>0){
-                            return 1;
-                        } else if (usage2-usage1<0) {
-                            return -1;
-                        } else {
-                            return 0;
-                        }
-                    } else {
-                        return -1;
-                    }
+                double usage1 = currentMap.get(id1);
+                double usage2 = currentMap.get(id2);
+                if (usage2-usage1>0){
+                    return 1;
+                } else if (usage2-usage1<0) {
+                    return -1;
                 } else {
-                    if (currentMap.keySet().contains(idMap.get(id2))) {
-                        return 1;
-                    }
-                    else{
-                        return 0;
-                    }
+                    return 0;
                 }
             }});
     }
 
     //get count of visible objects
     public int getCount() {
-        return idList.size() - hiddenPositions.size();
+        return currentMap.keySet().size() - hiddenPositions.size();
     }
 
     public void updateCurrentCategory(){
@@ -136,6 +122,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
                 || !(displayedTime == DevicesFragment.currentTimeUnit)){
             displayedCategory = DevicesFragment.currentCategory;
             displayedTime = DevicesFragment.currentTimeUnit;
+            idList = new ArrayList<>(currentMap.keySet());
             sortIdList();
             updateHiddenPositions();
             notifyDataSetChanged();
@@ -165,8 +152,9 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
         //get the icon and name
         int id = idList.get(position);
-        int icon = DevicesFragment.iconMap.get(id);
-        title.setText(DevicesFragment.nameMap.get(id));
+        int typeId = idMap.get(id);
+        int icon = DevicesFragment.iconMap.get(typeId);
+        title.setText(DevicesFragment.nameMap.get(typeId));
         image.setImageResource(icon);
 
         //set text colour
@@ -177,7 +165,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         DevicesFragment.setIconColour(image,colour);
 
         //get appliance data for the device
-        ApplianceData applianceData = DevicesFragment.userData.getAppliance(idMap.get(id));
+        ApplianceData applianceData = DevicesFragment.userData.getAppliance(id);
 
         //set line chart data
         lineChart.setTouchEnabled(false);
@@ -195,7 +183,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
 
         //only draw chart if we have actual data - otherwise breaks
-        if (currentMap.get(idMap.get(id)).floatValue() >= 0.05){
+        if (currentMap.get(id).floatValue() >= 0.05){
             //reuse call from usage fragment
             applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
                 ArrayList<Entry> values = new ArrayList<>();
@@ -233,7 +221,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             //timeRadioGroup.setVisibility(View.VISIBLE);
         }
         
-        String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(idMap.get(id)))+"%";
+        String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(id))+"%";
         extra.setText(text);
         notifyDataSetChanged();
         return rowView;
