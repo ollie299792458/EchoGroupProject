@@ -551,16 +551,17 @@
                     android:id="@+id/progressBar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="30dp"
+                    android:layout_height="25dp"
                     android:layout_gravity="center"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="0dp"
                     android:layout_weight="0.2"
                     android:max="100"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
-                    android:minHeight="20dp"
                     android:progress="45"
-                    android:scaleY="4" />
+                    android:progressDrawable="@drawable/energy_progress_green" />
+
+
 
                 <TextView
                     android:id="@+id/progressPercentage"
@@ -580,7 +581,7 @@
 
         <!-- Consumption stats -->
         <!--Energy-->
-        <LinearLayout
+            <LinearLayout
             android:id="@+id/UsageSummary2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

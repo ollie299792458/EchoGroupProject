@@ -562,10 +562,10 @@ public class HomeFragment extends Fragment {
                 progressString = "You have " + left + "kWh left. ";
                 if (power <= POWER_BUDGET) {
                     progressString += "You are on track! :)";
-                    progressBar.getProgressDrawable().setTint(GreenColor);
+                    progressBar.setProgressDrawable(getResources().getDrawable(R.drawable.energy_progress_green, getContext().getTheme()));
                 } else {
                     progressString += "You are not on track.";
-                    progressBar.getProgressDrawable().setTint(RedColor);
+                    progressBar.setProgressDrawable(getResources().getDrawable(R.drawable.energy_progress_red, getContext().getTheme()));
                 }
             }
             progressText.setText(progressString);
