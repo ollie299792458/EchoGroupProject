@@ -34,12 +34,6 @@ public class TipsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         //todo add tips to saved instance state
         super.onCreate(savedInstanceState);
-        
-        if ( tipDatabase == null ){
-            tipDatabase = TipDatabase.getInstance(getContext());
-        }
-
-        tipsDisplayed = new ArrayList<>();
     }
 
 
@@ -48,6 +42,12 @@ public class TipsFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.tips_fragment, container, false);
+
+
+        //start tip database
+        tipDatabase = TipDatabase.getInstance(getContext());
+        tipsDisplayed = new ArrayList<>();
+        tipsDisplayed.addAll(tipDatabase.getUpgrades());
 
         //initialise objects
         ListView listView = view.findViewById(R.id.tips_listview);
@@ -67,12 +67,14 @@ public class TipsFragment extends Fragment {
                 //if upgrades
                 if (tab.getPosition() == 0) {
                     tabSelected = TipType.UPGRADE;
+                    tipsDisplayed.clear();
                     refresh();
                 }
 
                 //if advice
                 if (tab.getPosition() == 1) {
                     tabSelected = TipType.ADVICE;
+                    tipsDisplayed.clear();
                     refresh();
                 }
             }
