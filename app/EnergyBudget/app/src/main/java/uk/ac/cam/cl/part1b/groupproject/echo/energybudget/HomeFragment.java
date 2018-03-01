@@ -1,9 +1,11 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.animation.ObjectAnimator;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
 import android.support.v4.content.res.ResourcesCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -85,6 +87,9 @@ public class HomeFragment extends Fragment {
     private static final double POWER_BUDGET = 2000.0;
 
     private boolean tipDisplayed = false;
+
+    private int RedColor;
+    private int GreenColor;
 
     UserData user;
     TimeUnit timeUnit = TimeUnit.DAY;
@@ -486,6 +491,9 @@ public class HomeFragment extends Fragment {
         mTipBody = rootView.findViewById(R.id.TipOfTheDayBody);
         writeTip();
 
+        RedColor = ContextCompat.getColor(getContext(), R.color.flower_badge);
+        GreenColor = ContextCompat.getColor(getContext(), R.color.tree_badge);
+
         progressBar = rootView.findViewById(R.id.progressBar);
         progressPercentage = rootView.findViewById(R.id.progressPercentage);
         progressText = rootView.findViewById(R.id.progressText);
@@ -557,8 +565,14 @@ public class HomeFragment extends Fragment {
                 progressString = "You have used your energy budget :(";
             } else {
                 String left =  new DecimalFormat("#.##").format(energyLeft);
-                progressString = "You have " + left + "kWh left. " +
-                        (power <= POWER_BUDGET ? "You are on track! :)" : "You are not on track.");
+                progressString = "You have " + left + "kWh left. ";
+                if (power <= POWER_BUDGET) {
+                    progressString += "You are on track! :)";
+                    progressBar.getProgressDrawable().setTint(GreenColor);
+                } else {
+                    progressString += "You are not on track.";
+                    progressBar.getProgressDrawable().setTint(RedColor);
+                }
             }
             progressText.setText(progressString);
 
