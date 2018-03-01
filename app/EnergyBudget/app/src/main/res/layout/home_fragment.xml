@@ -600,7 +600,7 @@
                 android:layout_marginLeft="20dp"
                 android:layout_weight="0.9"
                 android:gravity="center_vertical"
-                app:srcCompat="@drawable/powerbutton" />
+                app:srcCompat="@drawable/bolt" />
 
             <TextView
                 android:id="@+id/EnergyAmount"
@@ -628,7 +628,7 @@
                 android:layout_marginLeft="20dp"
                 android:layout_weight="0.9"
                 android:gravity="center_vertical"
-                app:srcCompat="@drawable/moneybag" />
+                app:srcCompat="@drawable/dollar" />
 
             <TextView
                 android:id="@+id/CostAmount"
