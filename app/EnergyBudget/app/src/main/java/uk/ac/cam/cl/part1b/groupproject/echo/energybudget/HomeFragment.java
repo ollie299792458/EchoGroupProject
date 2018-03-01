@@ -90,6 +90,7 @@ public class HomeFragment extends Fragment {
     TextView progressPercentage;
     TextView progressText;
     RadioGroup timeRadioGroup;
+
     //Given kWh of electricity, outputs equivalent KG of coal
     public static double findKGofCoal(double kWh) {
         return kWh/2.46;
@@ -189,7 +190,6 @@ public class HomeFragment extends Fragment {
         mSun.animate().yBy((float)yDelta).setDuration(0);
         mMoon.animate().xBy((float)-xDelta).setDuration(0);
         mMoon.animate().yBy((float)-yDelta).setDuration(0);
-
     }
 
     private void colourSky() {
@@ -262,7 +262,7 @@ public class HomeFragment extends Fragment {
 
         //Finding the time
         int mins = cal.get(Calendar.MINUTE);
-        double translationFactor = (mins-30)/30;
+        double translationFactor = ((double)mins-30)/30;
 
         // don't want it always on the screen so use time multiplier
         double xDelta = translationFactor*rootWidth;
