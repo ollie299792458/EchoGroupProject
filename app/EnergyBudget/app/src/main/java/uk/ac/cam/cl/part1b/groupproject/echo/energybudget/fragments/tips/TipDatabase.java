@@ -52,13 +52,14 @@ public class TipDatabase implements Serializable{
     //Adding tips, use addTips for efficiency
     private void addTip(Tip t) {
         if (t.getType()==TipType.UPGRADE) {
-            synchronized (upgrades) {
-                upgrades.add(t);
+            int i = upgrades.indexOf(t);
+            if (i != -1) {
+                t.setDone(upgrades.get(i).isDone());
+                upgrades.set(i, t);
             }
+            upgrades.add(t);
         } else if (t.getType()==TipType.ADVICE) {
-            synchronized (advice) {
-                advice.add(t);
-            }
+            advice.add(t);
         }
     }
 
@@ -76,7 +77,6 @@ public class TipDatabase implements Serializable{
 
     //it trusts you give it an array of only Upgrade tips
     public void setUpgradeTips(List<Tip> tips, Context context) {
-        upgrades.clear();
         addTips(tips,context);
         Log.v(TAG, "Added "+tips.size()+" upgrade tips");
     }
