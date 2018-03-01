@@ -3,11 +3,11 @@
 We have successfully produced an app that connects to the Informetis API and displays the energy consumption breakdown for a user. The consumption can be viewed overall, by appliance and over time allowing users to really get a feel for where there energy is going. The app compares the user to their past consumption, recommended benchmarks and personal targets to encourage more sustainable usage. This data is analysed and the users are presented with tips in order to help them on this endeavour. Badges can be unlocked which contribute to the unlocking of elements on the users virtual house landscape on the home screen. 
 
 The app is split into 5 screens.
-**Home** - Displays the house landscape, key summary data and “Tip Of The Day”
-**Appliances** - Breaks down energy consumption by appliance
-**Usage** - Reports energy usage over time
-**Badges** - Shows locked and unlocked badges 
-**Tips** - Gives tips for how to reduce consumption specific to the user
+* **Home** - Displays the house landscape, key summary data and “Tip Of The Day”
+* **Appliances** - Breaks down energy consumption by appliance
+* **Usage** - Reports energy usage over time
+* **Badges** - Shows locked and unlocked badges 
+* **Tips** - Gives tips for how to reduce consumption specific to the user
 
 ## Icons used:
 https://www.flaticon.com/packs/space-elements by Freepik
