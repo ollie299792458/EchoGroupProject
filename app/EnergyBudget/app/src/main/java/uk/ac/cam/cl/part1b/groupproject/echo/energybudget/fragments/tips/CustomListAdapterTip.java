@@ -1,7 +1,9 @@
 package uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.support.annotation.NonNull;
+import android.support.v4.content.ContextCompat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -115,10 +117,14 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         viewHolder.tipDone.setEnabled(true);
         viewHolder.tipDone.setContentDescription(mContext.getString(R.string.done));
         viewHolder.tipDone.setImageResource(R.drawable.ic_done_tip);
+        viewHolder.tipDone.setBackgroundTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(mContext,R.color.colorAccent)));
         deshade(viewHolder);
         if (tip.isDone()) {
             viewHolder.tipDone.setContentDescription(mContext.getString(R.string.not_done));
             viewHolder.tipDone.setImageResource(R.drawable.ic_undo_tip);
+            viewHolder.tipDone.setBackgroundTintList(
+                    ColorStateList.valueOf(ContextCompat.getColor(mContext,R.color.greyed_out)));
             shade(viewHolder);
         }
         // Return the completed view to render on screen

@@ -90,7 +90,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         // Inflate the layout for this fragment
         UserData.getUser(this::init);
 
-        lineChart.setViewPortOffsets(100, 10, 10, 50);
+        lineChart.setViewPortOffsets(100, 10, 100, 50);
         lineChart.setBackgroundColor(Color.TRANSPARENT);
 
         // no description text
@@ -168,7 +168,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
         });
 
         // make sure it appears by bringing it to the front
-        timeRadioGroup.bringToFront();
+        //timeRadioGroup.bringToFront();
 
         // and with this we don't want the legend anymore
         lineChart.getLegend().setEnabled(false);
@@ -280,6 +280,7 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
             } else {
                 lineChart.setData(createLineData(chartEntries));
             }
+
             lineChart.invalidate();
 
             Collections.reverse(listEntries);
