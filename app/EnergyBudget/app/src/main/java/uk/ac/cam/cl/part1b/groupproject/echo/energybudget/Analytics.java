@@ -30,7 +30,7 @@ public class Analytics {
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
     private static double threshold = 0.5;
 
-    private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304};
+    private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304,997};
     private final static String tree = "tree";
     private final static String flower = "flower";
     private final static String animal = "animal";
