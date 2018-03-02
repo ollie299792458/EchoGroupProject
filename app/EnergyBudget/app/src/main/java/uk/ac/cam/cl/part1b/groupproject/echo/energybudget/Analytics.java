@@ -262,7 +262,7 @@ public class Analytics {
                         int intIncrease = (int)Math.round(percentageIncrease);
                         String sIncrease = String.format("%.1f", percentageIncrease);
                         String description = "This week you've used your " + applianceName + " " + sIncrease +
-                                "% more than than in previous weeks";
+                                "% more than in previous weeks";
                         Tip t = new Tip(title, description, false, false, 1, TipType.ADVICE);
 
                         newAdvice.add(t);
