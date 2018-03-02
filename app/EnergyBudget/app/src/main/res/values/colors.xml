@@ -49,5 +49,9 @@
     <color name="time_selected_background">#cc99c2ff</color>
     <color name="time_selected_text">#ffffff</color>
 
+    <color name="progress_background">#dddddd</color>
+    <color name="progress_green">#66cc99</color>
+    <color name="progress_red">#ff6666</color>
+
     <color name="transparent">#00000000</color>
 </resources>
