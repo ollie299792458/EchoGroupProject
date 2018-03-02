@@ -39,6 +39,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
     private List<Integer> idList;
     private Map<Integer, Integer> idMap;
+    private Map<Integer, List<Integer>> typeIdMap;
     public HashMap<Integer, Double> currentMap;
 
     public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
@@ -59,18 +60,26 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
         //map from typeIds which are used in iconMap and nameMap to actual Ids in user data
         idMap = new HashMap<>();
+        typeIdMap = new HashMap<>();
         for (int j=0; j<DevicesFragment.userData.appliances.size(); j++){
             //for each available appliance for the user, map the typeId to actual id
             int key = DevicesFragment.userData.appliances.keyAt(j);
             int typeId = DevicesFragment.userData.appliances.get(key).getTypeId();
             idMap.put(key, typeId);
+            if (!typeIdMap.containsKey(typeId)){
+                ArrayList<Integer> applianceIdList = new ArrayList<>();
+                applianceIdList.add(key);
+                typeIdMap.put(typeId, applianceIdList);
+            } else {
+                typeIdMap.get(typeId).add(key);
+            }
         }
 
         displayedCategory = "";
         displayedTime = TimeUnit.DAY;
         currentMap = percentageDevicesDay;
         //get a list of ids
-        idList = new ArrayList<>(currentMap.keySet());
+        idList = new ArrayList<>(typeIdMap.keySet());
         sortIdList();
         updateHiddenPositions();
         notifyDataSetChanged();
@@ -82,10 +91,9 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         hiddenPositions.clear();
         visiblePositions.clear();
         for(int i=0; i<idList.size(); i++){
-            String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idMap.get(idList.get(i))));
+            String category = DevicesFragment.iconCategories.get(DevicesFragment.iconMap.get(idList.get(i)));
             if (!displayedCategory.equals(category)
-                    && !displayedCategory.isEmpty()
-                    || !currentMap.keySet().contains(idList.get(i))){
+                    && !displayedCategory.isEmpty()){
                 hiddenPositions.add(i);
             } else {
                 visiblePositions.add(i);
@@ -99,8 +107,14 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
             public int compare(Integer id1,Integer id2){
                 //compare if both are in user data
                 //if not in user data treat as smaller
-                double usage1 = currentMap.get(id1);
-                double usage2 = currentMap.get(id2);
+                double usage1 = 0;
+                double usage2 = 0;
+                for (Integer applianceId : typeIdMap.get(id1)){
+                    usage1 += currentMap.get(applianceId);
+                }
+                for (Integer applianceId : typeIdMap.get(id2)){
+                    usage2 += currentMap.get(applianceId);
+                }
                 if (usage2-usage1>0){
                     return 1;
                 } else if (usage2-usage1<0) {
@@ -113,7 +127,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
     //get count of visible objects
     public int getCount() {
-        return currentMap.keySet().size() - hiddenPositions.size();
+        return typeIdMap.keySet().size() - hiddenPositions.size();
     }
 
     public void updateCurrentCategory(){
@@ -122,7 +136,6 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
                 || !(displayedTime == DevicesFragment.currentTimeUnit)){
             displayedCategory = DevicesFragment.currentCategory;
             displayedTime = DevicesFragment.currentTimeUnit;
-            idList = new ArrayList<>(currentMap.keySet());
             sortIdList();
             updateHiddenPositions();
             notifyDataSetChanged();
@@ -152,9 +165,12 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
         //get the icon and name
         int id = idList.get(position);
-        int typeId = idMap.get(id);
-        int icon = DevicesFragment.iconMap.get(typeId);
-        title.setText(DevicesFragment.nameMap.get(typeId));
+        int icon = DevicesFragment.iconMap.get(id);
+        String text = DevicesFragment.nameMap.get(id);
+        if (typeIdMap.get(id).size()>1){
+            text += " x" + typeIdMap.get(id).size();
+        }
+        title.setText(text);
         image.setImageResource(icon);
 
         //set text colour
@@ -163,9 +179,6 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         title.setTextColor(ContextCompat.getColor(getContext(),colour));
         //set icon colour
         DevicesFragment.setIconColour(image,colour);
-
-        //get appliance data for the device
-        ApplianceData applianceData = DevicesFragment.userData.getAppliance(id);
 
         //set line chart data
         lineChart.setTouchEnabled(false);
@@ -182,34 +195,44 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         //if no data, make the text match colour to icon
         lineChart.setNoDataTextColor(ContextCompat.getColor(getContext(),colour));
 
-        //only draw chart if we have actual data - otherwise breaks
-        if (currentMap.get(id).floatValue() >= 0.05){
-            //reuse call from usage fragment
-            applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
-                ArrayList<Entry> values = new ArrayList<>();
-                for (Map.Entry<Integer, Double> entry : range.entrySet()) {
-                    values.add(new Entry(entry.getKey(), entry.getValue().intValue()));
-                }
 
-                LineDataSet lineDataSet = new LineDataSet(values, "");
-                lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-                lineDataSet.setCubicIntensity(0.2f);
-                lineDataSet.setDrawFilled(true);
-                lineDataSet.setDrawCircles(false);
-                lineDataSet.setLineWidth(1.8f);
-                lineDataSet.setColor(ContextCompat.getColor(getContext(),colour));
-                lineDataSet.setFillColor(Color.WHITE);
-                lineDataSet.setFillAlpha(100);
-                lineDataSet.setDrawHorizontalHighlightIndicator(false);
-                lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
+        ArrayList<Entry> values = new ArrayList<>();
+        for (Integer applianceId : typeIdMap.get(id)){
+            ApplianceData applianceData = DevicesFragment.userData.getAppliance(applianceId);
+            //only draw chart if we have actual data - otherwise breaks
+            if (currentMap.get(applianceId).floatValue() >= 0.05){
+                //get appliance data for the device
+                //reuse call from usage fragment
+                applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
+                    int count=0;
+                    for (Map.Entry<Integer, Double> entry : range.entrySet()) {
+                        if (values.size()<range.entrySet().size()) {
+                            values.add(new Entry(entry.getKey(), entry.getValue().floatValue()));
+                        } else {
+                            Entry oldEntry = values.get(count);
+                            oldEntry.setY(oldEntry.getY()+entry.getValue().floatValue());
+                        }
+                        count++;
+                    }
+                    LineDataSet lineDataSet = new LineDataSet(values, "");
+                    lineDataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                    lineDataSet.setCubicIntensity(0.2f);
+                    lineDataSet.setDrawFilled(true);
+                    lineDataSet.setDrawCircles(false);
+                    lineDataSet.setLineWidth(1.8f);
+                    lineDataSet.setColor(ContextCompat.getColor(getContext(),colour));
+                    lineDataSet.setFillColor(Color.WHITE);
+                    lineDataSet.setFillAlpha(100);
+                    lineDataSet.setDrawHorizontalHighlightIndicator(false);
+                    lineDataSet.setFillFormatter((dataSet, dataProvider) -> -10);
 
-                LineData lineData = new LineData(lineDataSet);
-                lineData.setDrawValues(false);
+                    LineData lineData = new LineData(lineDataSet);
+                    lineData.setDrawValues(false);
 
-                lineChart.setData(lineData);
-                lineChart.invalidate();
-
-            });
+                    lineChart.setData(lineData);
+                    lineChart.invalidate();
+                });
+            }
         }
 
 
@@ -220,9 +243,13 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
             //timeRadioGroup.setVisibility(View.VISIBLE);
         }
-        
-        String text = String.format(Locale.getDefault(),"%,.1f", currentMap.get(id))+"%";
-        extra.setText(text);
+
+        float usage = 0;
+        for(Integer applianceId : typeIdMap.get(id)){
+            usage += currentMap.get(applianceId);
+        }
+        String extraText = String.format(Locale.getDefault(),"%,.1f", usage)+"%";
+        extra.setText(extraText);
         notifyDataSetChanged();
         return rowView;
     }

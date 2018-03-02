@@ -20,7 +20,7 @@ public class UserData {
     // Global access to the main user data
     private static UserData user = null;
 
-    public static final String CUSTOMER = "0055_UK00000031";
+    public static final String CUSTOMER = "0055_UK00000025";
 
     /*usable IDs: 4 - three fridges, 6, 7, 8 - v.high usage, 9, 12-two TVs,
     15- high outlet load usage but crashes on usage, 16-very high oven use,
