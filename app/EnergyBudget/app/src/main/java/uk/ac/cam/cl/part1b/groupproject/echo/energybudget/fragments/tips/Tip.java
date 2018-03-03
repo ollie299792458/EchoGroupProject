@@ -8,7 +8,9 @@ import java.util.Comparator;
 /**
  * Created by oliver on 13/02/18.
  *
- * Basic data class for tips to be displayed, to complement the database
+ * Basic data class for tips to be displayed, to allow data structures to be build around tips
+ *
+ * Should be implemented into a database on any future rewrite
  */
 public class Tip implements Comparable<Tip>, Serializable {
     private String title = "";
@@ -18,7 +20,17 @@ public class Tip implements Comparable<Tip>, Serializable {
     private TipType type;
     private int applianceId;
 
-    public Tip(String title, String description, boolean done, int importance, TipType type, int applianceId) {
+    /**
+     * Up to date constructor
+     *
+     * @param title Title of the tip
+     * @param description Description of the tip
+     * @param done Whether or not the tip has been done
+     * @param importance How important the tip is, 1 being of high importance
+     * @param type What type the tips is
+     * @param applianceId The identifier of the appliance associated with the tip
+     */
+    public Tip(@NonNull String title, @NonNull String description, boolean done, int importance, @NonNull TipType type, int applianceId) {
         this.title = title;
         this.description = description;
         this.done = done;
@@ -27,6 +39,9 @@ public class Tip implements Comparable<Tip>, Serializable {
         this.applianceId = applianceId;
     }
 
+    /**
+     * Deprecated constructor, does not include support for applianceId, so will result in duplicate tips, due to the absence of effective equality testing
+     */
     @Deprecated
     public Tip(String title, String description, boolean done, int importance, TipType type) {
         this.title = title;
@@ -36,6 +51,10 @@ public class Tip implements Comparable<Tip>, Serializable {
         this.type = type;
     }
 
+    /**
+     * Deprecated constructor, does not include support for applianceId, so will result in duplicate tips, due to the absence of effective equality testing
+     * Also includes the 'ignored' boolean, which is no longer used
+     */
     @Deprecated
     public Tip(String title, String description, boolean ignored, boolean done, int importance, TipType type) {
         this.title = title;
@@ -90,8 +109,10 @@ public class Tip implements Comparable<Tip>, Serializable {
      *
      * Ties are broken by importance (higher at top), followed by title (alphabetically first at top)
      *
+     * Note: All tips are now ignored
+     *
      * @param o tip to compare to
-     * @return
+     * @return See {@link Comparable#compareTo(Object)}'s return value
      */
     @Override
     public int compareTo(@NonNull Tip o) {
@@ -126,6 +147,10 @@ public class Tip implements Comparable<Tip>, Serializable {
         }
     }
 
+    /**
+     * @param t
+     * @return
+     */
     @Override
     public boolean equals(Object t) {
         if (t instanceof  Tip) {

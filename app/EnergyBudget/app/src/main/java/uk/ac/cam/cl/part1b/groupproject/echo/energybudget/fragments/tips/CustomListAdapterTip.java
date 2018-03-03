@@ -19,23 +19,44 @@ import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.R;
 /**
  * Created by oliver on 13/02/18.
  *
- * Standard custom list adapter for java
+ * Standard custom list adapter for java - extended to display two textviews (title and description), and a "done/undo" button
+ *
+ * Is dependent on {@link TipDatabase}
  */
 
 public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnClickListener{
 
-    private List<Tip> dataSet;
+    /**
+     * The current set of {@link Tip}
+     */
+    private final List<Tip> dataSet;
+    /**
+     * The context in which the adapter operates
+     */
     private Context mContext;
+    /**
+     * Stores the default small text colour (to be restored on {@link #deShade(ViewHolder)})
+     */
     private int oldDescColor;
+    /**
+     * Stores the default big text colour (to be restored on {@link #deShade(ViewHolder)})
+     */
     private int oldTitleColor;
 
-    // View lookup cache
+    /**
+     * View lookup cache, allows views to be recycled without needing to reinflate
+     */
     private static class ViewHolder {
         TextView tipTitle;
         TextView tipDescription;
         ImageButton tipDone;
     }
 
+    /**
+     * Creates a customlistadapter tip
+     * @param data the data object to be operated on for the entirety of the adapters life (is final)
+     * @param context the context in which the adapter is to operate
+     */
     public CustomListAdapterTip(List<Tip> data, Context context) {
         super(context, R.layout.tips_custom_list_item, data);
         this.dataSet = data;
@@ -43,32 +64,44 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
 
     }
 
+    /**
+     * Used to handle clicks to the done/undo button
+     *
+     * @param v The view that was clicked
+     */
     @Override
     public void onClick(View v) {
 
+        //get the list item that was clicked
         int position=(Integer) v.getTag();
 
+        //switch statement to support more buttons/actions if necessary
         switch (v.getId())
         {
             //todo add undo toast
             case R.id.tips_done:
+                //get the tips database - could be abstracted out, results in a triangle of dependencies - but works
                 TipDatabase tipDatabase = TipDatabase.getInstance(mContext);
+                //update the tip (alternating based on its current state, to handle both 'done' and 'undo' actions
                 tipDatabase.updateTip(dataSet.get(position), !dataSet.get(position).isDone(), mContext);
+                //update the list
                 this.notifyDataSetChanged();
                 break;
         }
     }
 
-    //todo add separators
-    //todo pad tips
-
     /**
-     * Sort data according Tip.compareTo()
+     * Sort data according {@link Tip#compareTo(Tip)}
      */
     private void sortDataSet() {
         dataSet.sort(Comparator.naturalOrder());
     }
 
+    /**
+     * Overridden to force the sorting of the dataset before continuing
+     *
+     * {@link ArrayAdapter#notifyDataSetChanged()}
+     */
     @Override
     public void notifyDataSetChanged() {
         sortDataSet();
@@ -76,6 +109,14 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
     }
 
 
+    /**
+     * Called by android to create the listview item by item
+     *
+     * @param position
+     * @param convertView
+     * @param parent
+     * @return
+     */
     @NonNull
     @Override
     public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -87,20 +128,25 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         //sort dataset
         sortDataSet();
 
+        //if the cachedview hasn't been inflated, inflate it
         if (convertView == null) {
 
             viewHolder = new ViewHolder();
             LayoutInflater inflater = LayoutInflater.from(mContext);
             convertView = inflater.inflate(R.layout.tips_custom_list_item, parent, false);
+            //set up the cache
             viewHolder.tipTitle = convertView.findViewById(R.id.tip_title);
             viewHolder.tipDescription = convertView.findViewById(R.id.tip_description);
             viewHolder.tipDone = convertView.findViewById(R.id.tips_done);
 
+            //store the default text colours
             oldDescColor = viewHolder.tipDescription.getCurrentTextColor();
             oldTitleColor = viewHolder.tipTitle.getCurrentTextColor();
 
+            //put the cache into the tag
             convertView.setTag(viewHolder);
         } else {
+            //otherwise, just get the cached view from the tag
             viewHolder = (ViewHolder) convertView.getTag();
         }
 
@@ -110,6 +156,7 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         result.startAnimation(animation);
         lastPosition = position;*/
 
+        //fill in the view with the information in the tip
         viewHolder.tipTitle.setText(tip.getTitle());
         viewHolder.tipDescription.setText(tip.getDescription());
         viewHolder.tipDone.setOnClickListener(this);
@@ -117,9 +164,10 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         viewHolder.tipDone.setEnabled(true);
         viewHolder.tipDone.setContentDescription(mContext.getString(R.string.done));
         viewHolder.tipDone.setImageResource(R.drawable.ic_done_tip);
+        //make the 'done' button stand out
         viewHolder.tipDone.setBackgroundTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(mContext,R.color.colorAccent)));
-        deshade(viewHolder);
+        deShade(viewHolder);
         if (tip.isDone()) {
             viewHolder.tipDone.setContentDescription(mContext.getString(R.string.not_done));
             viewHolder.tipDone.setImageResource(R.drawable.ic_undo_tip);
@@ -131,11 +179,19 @@ public class CustomListAdapterTip extends ArrayAdapter<Tip> implements View.OnCl
         return convertView;
     }
 
-    private void deshade(ViewHolder viewHolder) {
+    /**
+     * Sets the text colour back to default for both the title and description
+     * @param viewHolder viewholder to have text colour changed
+     */
+    private void deShade(ViewHolder viewHolder) {
         viewHolder.tipTitle.setTextColor(oldTitleColor);
         viewHolder.tipDescription.setTextColor(oldDescColor);
     }
 
+    /**
+     * Sets the text colour to a greyed out shade, for both the title and description
+     * @param viewHolder viewholder to have text colour changed
+     */
     private void shade(ViewHolder viewHolder) {
         viewHolder.tipTitle.setTextColor(mContext.getColor(R.color.greyed_out));
         viewHolder.tipDescription.setTextColor(mContext.getColor(R.color.greyed_out));
