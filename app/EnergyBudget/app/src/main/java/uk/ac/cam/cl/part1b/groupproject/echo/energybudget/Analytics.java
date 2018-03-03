@@ -29,6 +29,8 @@ public class Analytics {
     private static HashMap<TimeUnit, TreeMap<Integer, Double>> percentageUsage = new HashMap<>();
     private static SparseArray<TimeUnit> deviceUseTime = new SparseArray<>();
     private static double threshold = 0.5;
+    private static double weeklyIncreaseThreshold = 0.15;
+    private static double efficiencyComparisonBenchmark = 10.0;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304,997};
     private final static String tree = "tree";
@@ -83,9 +85,8 @@ public class Analytics {
         deviceUseTime.put(304, TimeUnit.HALFHOUR);
 
         for (int i : applianceIDs) {
-            //TODO: make this actual sensible amounts of data
-            efficiencyBenchmark.put(i,10.0);
-            usagePercentageIncreases.put(i,1.15);
+            efficiencyBenchmark.put(i,efficiencyComparisonBenchmark);
+            usagePercentageIncreases.put(i,1 + weeklyIncreaseThreshold);
         }
     }
 
@@ -181,69 +182,39 @@ public class Analytics {
 
     /* Tips checks */
 
-    //For each appliance carry out the following calculations as appropriate
-    // compare to benchmark for efficiency √ -HM
-    // usage frequency
-    // compare to past usage √ -HM
-    // energy per use
 
-
-    public double checkForIncreasedUsage(TreeMap<Integer, Double> result) {
+    // Given the usage of a appliance over the last 4 weeks,
+    // returns the usage in the last week compared to the 3 weeks before
+    // as a fraction - (new usage) / (old usage)
+    public double weeklyUsageComparison(TreeMap<Integer, Double> fourWeeksUsage) {
         double oldUsage = 0;
         double newUsage = 0;
-        //comparing last week with the 3 weeks before it
-        Object[] values = result.values().toArray();
+        Object[] values = fourWeeksUsage.values().toArray();
+        //for last 28 days of data
         for (int i=0; i<28; i++) {
             if (i<21) {
+                // first 3 weeks
                 oldUsage += (double)values[i];;
             }
             else {
+                // most recent week
                 newUsage += (double)values[i];
             }
         }
-        oldUsage = oldUsage/3;
-        double percentageIncrease = newUsage/oldUsage;
-
-        return percentageIncrease;
+        oldUsage = oldUsage/3; //divide by 3 as 3 weeks measured
+        return newUsage/oldUsage;
     }
 
-    //CHanged from this - @Vlad why is there applianceTypeID is parameters?
-//    public void generateAdviceTips(int applianceTypeID, Consumer<List<Tip>> callback) {
-//        userData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result -> {
-//            List<Tip> newAdvice = new ArrayList<>();
-//            for (int applianceID : applianceIDs) {
-//                // See if data for appliance is already cached
-//                if (this.appDataCache.getId() != applianceID) {
-//                    this.appDataCache = this.userData.getAppliance(applianceTypeID);
-//                }
-//                ApplianceData appliance = userData.getAppliance(applianceID);
-//                if (appliance == null) continue;
-//
-//                double percentageIncrease = checkForIncreasedUsage(
-//                        appliance.getUsageData().getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28));
-//
-//                //check if there has been a significant increase
-//                if (percentageIncrease > usagePercentageIncreases.get(applianceTypeID)) {
-//                    //Make the tip
-//                    String applianceName = DevicesFragment.nameMap.get(applianceTypeID);
-//                    String title = "Increased " + applianceName + " Usage";
-//                    String sIncrease = String.format("%.2f", percentageIncrease);
-//                    String description = "You've used your " + applianceName + " " + sIncrease +
-//                            "% more than this week than previous weeks";
-//                    Tip t = new Tip(title,description,false,false,1, TipType.ADVICE);
-//
-//                    newAdvice.add(t);
-//                }
-//            }
-//            callback.accept(newAdvice);
-//        });
-//    }
-
     private int adviceCounter;
+    // Given a consumer/callback of the List of tips generated, it returns a list of tips
+    // to this callback.
+    // This uses the weeklyUsageComparison method to test for tips
     public void generateAdviceTips(Consumer<List<Tip>> callback) {
         adviceCounter = 0;
         List<Tip> newAdvice = new ArrayList<>();
+        // For all of the testable appliances
         for (int applianceID : idMap.keySet()) {
+            // Get data for the appliance
             // See if data for appliance is already cached
             int realId = idMap.get(applianceID);
             if (appDataCache == null || appDataCache.getId() != realId) {
@@ -251,9 +222,12 @@ public class Analytics {
             }
             ApplianceData applianceData = userData.getAppliance(realId);
             if (applianceData == null) continue;
+            //Get last 4 weeks of data
             applianceData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 28, result->{
                 if(!result.isEmpty()) {
-                    double percentageIncrease = checkForIncreasedUsage(result);
+                    // If we have results
+                    // find comparison to previous weeks
+                    double percentageIncrease = weeklyUsageComparison(result);
                     //check if there has been a significant increase
                     if (percentageIncrease > usagePercentageIncreases.get(applianceID)) {
                         //Make the tip
@@ -278,21 +252,25 @@ public class Analytics {
         }
     }
 
-
-    public double updateEfficiency(TreeMap<Integer, Double> result, int applianceID) {
+    // Given an appliance id and the usage in the last 12 hours
+    // returns the fraction of hourly usage compared to benchmark amount
+    public double recentHourlyConsumption(TreeMap<Integer, Double> result, int applianceID) {
         double hourlyUsage = 0;
         //comparing last week with the 3 weeks before it
         Object[] values = result.values().toArray();
         Object[] iDs = result.keySet().toArray();
         for (int i=0; i<12; i++) {
+            // Sum consumption in last 12 hours
             hourlyUsage += (double)values[i];;
         }
-        double efficiencyComparison = hourlyUsage/Analytics.efficiencyBenchmark.get(applianceID);
-
-        return efficiencyComparison;
+        double benchmarkAmount = Analytics.efficiencyBenchmark.get(applianceID);
+        return hourlyUsage/benchmarkAmount;
     }
 
     int upgradeCounter;
+    // Given a consumer/callback of the List of tips generated, it returns a list of upgrade tips
+    // to this callback.
+    // This uses the recentHourlyConsumption method to test for tips
     public void generateUpgradeTips(Consumer<List<Tip>> callback) {
         upgradeCounter = 0;
         List<Tip> newUpgrades = new ArrayList<>();
@@ -306,7 +284,7 @@ public class Analytics {
             if (applianceData == null) continue;
             applianceData.getRange(TimeUnit.DAY, TimeUnit.nowSec(), 12, result ->{
                 if (!result.isEmpty()) {
-                    double efficiency = updateEfficiency(result, applianceID);
+                    double efficiency = recentHourlyConsumption(result, applianceID);
                     //check if above the benchmark amount
                     if (efficiency > efficiencyBenchmark.get(applianceID)) {
                         //Make the tip

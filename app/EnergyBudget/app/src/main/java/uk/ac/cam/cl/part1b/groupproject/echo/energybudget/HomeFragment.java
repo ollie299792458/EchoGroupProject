@@ -98,42 +98,21 @@ public class HomeFragment extends Fragment {
 
     //Given kWh of electricity, outputs equivalent KG of coal
     public static double findKGofCoal(double kWh) {
+        // coal produces roughly 2.46kWh/Kilo
         return kWh/2.46;
     }
 
     //Given kWh of electricity, outputs cost in pounds
     public static double findMoney (double kWh) {
+        // Using average electricity prices in UK for estimate
         return kWh*0.13;
     }
 
-    //Given kWh of energy, gives the equivalent energy as meters climbed
-    public static double metersClimbed (double kWh) {
-        return (3600000 * kWh)/(9.8*75);
-    }
-
-    //Gets the colour that corresponds to the current time of day (given in minutes)
-    public static int getTimeColour(double time) {
-        if (time < 310 || time > 1265) {
-            return R.color.night;
-        }
-        else if (time >= 310 && time < 355 || time <= 1265 && time >1220) {
-            return R.color.astronomical_twilight;
-        }
-        else if (time >= 355 && time < 395 || time <= 1220 && time >1180) {
-            return R.color.nautical_twilight;
-        }
-        else if (time >= 395 && time < 420 || time <= 1180 && time >1140) {
-            return R.color.civil_twilight;
-        }
-        else {
-            return R.color.daylight;
-        }
-    }
-
     // UNLOCKS
+    // Functions using the badge checking from analytics
 
-    private void hasUnlockedTree(Consumer<Boolean> callback) {
-
+    // Different trees require different levels
+    private void hasUnlockedNormalTree(Consumer<Boolean> callback) {
         analytics.checkBadge(tree, level ->{
             callback.accept(level>0);
         });
@@ -177,9 +156,6 @@ public class HomeFragment extends Fragment {
         int minutes = cal.get(Calendar.MINUTE);
         double time = hours+minutes/60;
 
-        //FOR SIMULATION ONLY
-//        time = cal.get(Calendar.SECOND) * 24/60;
-
         // finding parametric t
         // t should change from 0 to 2π during the course of the day
         // 0  at sunrise, π at sunset
@@ -201,13 +177,12 @@ public class HomeFragment extends Fragment {
         //Finding the time
         int hours = cal.get(Calendar.HOUR_OF_DAY);
         int minutes = cal.get(Calendar.MINUTE);
-        int time = 60*hours+minutes;
+        int time = 60*hours+minutes; //time of day in minutes
 
-        //SIMULATION ONLY
-//        time = cal.get(Calendar.SECOND) * 24;
-
+        // Colour sky
         int skyColour;
         if (time < 310 || time > 1265) {
+            // Middle of the night
             skyColour = R.color.night;
             mBigDipper.setVisibility(View.VISIBLE);
         }
@@ -226,19 +201,25 @@ public class HomeFragment extends Fragment {
         mLandscape.setBackgroundColor(ResourcesCompat.getColor(getResources(), skyColour, null));
     }
 
+    // houseAreasScore - checks the different areas of the house where specific badges can be
+    //  unlocked and sums up number of badges
     int houseAreasScore;
     private void getCloudColour(Consumer<Integer> callback) {
         houseAreasScore = 0;
+        // For all the different badge areas
         analytics.checkBadge(kitchen, kitchenLevel->{
             analytics.checkBadge(bathroom, bathroomLevel->{
                 analytics.checkBadge(entertainment, entertainmentLevel->{
                     analytics.checkBadge(heating, heatingLevel->{
                         analytics.checkBadge(light, lightLevel->{
+                            // sum the number unlocked
                             houseAreasScore += kitchenLevel;
                             houseAreasScore += bathroomLevel;
                             houseAreasScore += entertainmentLevel;
                             houseAreasScore += heatingLevel;
                             houseAreasScore += lightLevel;
+                            // Colour of the cloud depends on number of
+                            //  specific badges unlocked
                             if (houseAreasScore < 2) {
                                 callback.accept(R.color.sadCloud);
                             }
@@ -258,28 +239,34 @@ public class HomeFragment extends Fragment {
 
     private void moveCloud() {
 
+        // Set as happy as standard so it doesn't appear pitch black if waiting for
+        //  asynchronous calls
         DevicesFragment.setIconColour(mCloud, R.color.happyCloud);
         // Colour Cloud
         getCloudColour(colour ->{
             DevicesFragment.setIconColour(mCloud,colour);}
         );
 
+        // Move the cloud across the screen
+        //  Cloud will move across the screen between quarter past the hours and
+        //  quarter to the hour.
 
-        //Finding the time
+        // Finding minutes past the hours
         int mins = cal.get(Calendar.MINUTE);
+        // make a translation factor - in range [-1,1)
         double translationFactor = ((double)mins-30)/30;
-
         // don't want it always on the screen so use time multiplier
         double xDelta = translationFactor*rootWidth;
-
+        // move
         mCloud.animate().xBy((float)xDelta).setDuration(0);
     }
 
+    // A couple of very basic animations to provide a little more visual interest.
     private void performAnimations() {
         // the times in miliseconds between starting an the animations happening
         int[] times = {1000,5000,10000,20000};
 
-        //shuffling times so that it's not the same every time
+        // shuffling the time so animations do not always occur in same order/time
         int index, temp;
         Random random = new Random();
         for (int i=times.length-1; i>0; i--) {
@@ -291,11 +278,13 @@ public class HomeFragment extends Fragment {
 
         //Tree 1
         ObjectAnimator flipTree1 = ObjectAnimator.ofFloat(mTree1, "rotationY", 0f, 180f);
+        // delay by first time in shuffled array of times
         flipTree1.setStartDelay(times[0]);
         flipTree1.start();
 
         //Fruit Tree
         ObjectAnimator flipFruitTree = ObjectAnimator.ofFloat(mFruitTree, "rotationY", 0f, 180f);
+        // delay by second time in shuffled array of times
         flipFruitTree.setStartDelay(times[1]);
         flipFruitTree.start();
     }
@@ -306,10 +295,9 @@ public class HomeFragment extends Fragment {
         moveCloud();
 
         //Trees
-        hasUnlockedTree(bool->{
+        hasUnlockedNormalTree(bool->{
             if (bool){
                 mTree1.setVisibility(View.VISIBLE);
-                mFruitTree.setVisibility(View.VISIBLE);
             }
         });
 
@@ -328,6 +316,7 @@ public class HomeFragment extends Fragment {
         // Plants/Flower
 
         getFlowerLevel(flowerLevel ->{
+            // Setting which flowers show at differnt levels
             if (flowerLevel > 0) {
                 mPlant.setVisibility(View.VISIBLE);
                 mYellowFlower2.setVisibility(View.VISIBLE);
@@ -348,6 +337,7 @@ public class HomeFragment extends Fragment {
 
         // Animals
         getAnimalLevel(animalLevel ->{
+            // Setting which animals show at different levels
             if (animalLevel > 0) {
                 mSheep.setVisibility(View.VISIBLE);
                 if (animalLevel > 1) {
@@ -371,8 +361,9 @@ public class HomeFragment extends Fragment {
         performAnimations();
     }
 
-    // Consumption
+    // CONSUMPTION
 
+    // Calculating and displaying the 3 main metrics shown
     private void displayConsumptions(double energyAmount) {
         String energyPrefix = "Energy:  ";
         String costPrefix = "Cost:      £";
@@ -381,10 +372,11 @@ public class HomeFragment extends Fragment {
         String energySuffix = " kWh";
         String coalSuffix = " KG";
 
-        // Amount of energy used in the time period in kWh
+        // energyAmount is the amount of energy used in the time period
         double costAmount = findMoney(energyAmount);
         double coalAmount  = findKGofCoal(energyAmount);
 
+        //Convert sensible precision strings
         String sEnergyAmount = String.format("%.2f", energyAmount);
         String sCostAmount = String.format("%.2f", costAmount);
         String sCoalAmount = String.format("%.2f", coalAmount);
@@ -398,20 +390,25 @@ public class HomeFragment extends Fragment {
         mCoalText.setText(coalText);
     }
 
-    // Tip
+    // TIP
 
+    // Extracts the top advice tip from TipDB. If no advice then appliance upgrade tip
     private void writeTip() {
         String tip;
+        //get list of advice tips
         List<Tip> advice = TipDatabase.getInstance(getContext()).getAdvice();
         if (advice.size() > 0) {
+            //get description of first tip
             tip = advice.get(0).getDescription();
         }
         else {
+            // If no advice tips, get appliance upgrades
             List<Tip> upgrades = TipDatabase.getInstance(getContext()).getUpgrades();
             if (upgrades.size() > 0) {
                 tip = upgrades.get(0).getDescription();
             }
             else {
+                // Placeholder tip if no tips found from either list
                 tip = "You will consume less energy if you only put the amount of water you need " +
                         "in the kettle, rather than boiling a whole kettle.";
             }
@@ -445,6 +442,8 @@ public class HomeFragment extends Fragment {
 
                 UserData.getUser(user -> {
                     analytics = new Analytics(user);
+                    // Drawlandscape placed in here as it needs to know landscape dimensions to
+                    //  move certain components - hence the global layout must be decided
                     drawLandscape();
                     writeTip();
                 });
@@ -525,6 +524,7 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    // Gives the consumption so far in the time period and informs the user if they are on track.
     public void displayUsage() {
         // set a day in the future to get current period
         int ets = TimeUnit.nowSec() + TimeUnit.toSec(timeUnit) - 1;
@@ -543,6 +543,7 @@ public class HomeFragment extends Fragment {
             double power = range.get(t);
 
             double energy = power * ((double)duration / 3600.0);
+
             // :D
             double energyBudget = POWER_BUDGET * (double)TimeUnit.toSec(timeUnit) / 3600.0;
             // :D
