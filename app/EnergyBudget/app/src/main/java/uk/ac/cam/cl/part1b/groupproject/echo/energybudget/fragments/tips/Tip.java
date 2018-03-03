@@ -128,7 +128,19 @@ public class Tip implements Comparable<Tip>, Serializable {
 
     @Override
     public boolean equals(Object t) {
-        return t instanceof Tip && type == TipType.UPGRADE && ((Tip) t).type == TipType.UPGRADE && applianceId == ((Tip) t).applianceId;
+        if (t instanceof  Tip) {
+            if (((Tip) t).type == TipType.UPGRADE && type == TipType.UPGRADE) {
+                if (applianceId == ((Tip) t).applianceId) {
+                    return true;
+                }
+            }
+            if (type == TipType.ADVICE && ((Tip) t).type == TipType.ADVICE) {
+                if (applianceId == ((Tip) t).applianceId) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public TipType getType() {

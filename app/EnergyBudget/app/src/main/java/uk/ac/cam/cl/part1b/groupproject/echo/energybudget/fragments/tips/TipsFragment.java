@@ -37,8 +37,6 @@ public class TipsFragment extends Fragment {
 
         Tip t1 = new Tip("hi","hi",false,1,TipType.UPGRADE,20);
         Tip t2 = new Tip("hi","hi",false,1,TipType.UPGRADE,20);
-
-        Log.e("TipHALP", String.valueOf(t1.equals(t2)));
     }
 
 
@@ -102,6 +100,7 @@ public class TipsFragment extends Fragment {
     @Override
     public void onResume() {
 
+        tabSelected = TipType.UPGRADE;
         refresh();
 
         super.onResume();

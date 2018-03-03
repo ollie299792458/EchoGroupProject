@@ -56,9 +56,17 @@ public class TipDatabase implements Serializable{
             if (i != -1) {
                 t.setDone(upgrades.get(i).isDone());
                 upgrades.set(i, t);
+            } else {
+                upgrades.add(t);
             }
         } else if (t.getType()==TipType.ADVICE) {
-            advice.add(t);
+            int i = advice.indexOf(t);
+            if (i != -1) {
+                t.setDone(advice.get(i).isDone());
+                advice.set(i, t);
+            } else {
+                advice.add(t);
+            }
         }
     }
 
@@ -83,7 +91,6 @@ public class TipDatabase implements Serializable{
 
     //it trusts you give it an array of only Advice tips
     public void setAdviceTips(List<Tip> tips, Context context) {
-        advice.clear();
         addTips(tips,context);
         Log.v(TAG, "Added "+tips.size()+" advice tips");
     }
