@@ -306,8 +306,8 @@ public class Analytics {
 
     }
 
-    /* Returns the percentage change in energy usage since last time period as a callback
-    Less than 0 if energy saved
+    /* Returns a callback with the percentage change in energy usage for the house between the last
+        two timeUnits. Less than 0 if energy saved
     */
     public void percentageChangeTotal(int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
@@ -317,6 +317,9 @@ public class Analytics {
         );
     }
 
+    /* Returns a callback with the percentage change in energy usage for the appliance with the provided
+     applianceID between the last two timeUnits. Less than 0 if energy saved
+    */
     public void percentageChangeAppliance(int applianceID, int timeUnit, Consumer<Double> callback) {
         TimeUnit unit = TimeUnit.fromId(timeUnit);
 
@@ -325,6 +328,7 @@ public class Analytics {
         });
     }
 
+    /*Does the percentage change calculation */
     private double percentageChange(TreeMap<Integer, Double> times) {
         if(times.size() > 1) {
             int stamp = times.lastKey();
@@ -345,9 +349,7 @@ public class Analytics {
         TreeMap<Integer, Integer> numUsagesDaily = app.getNumUsagesDaily();
         TreeMap<Integer, Integer> unitUsagesDaily = app.getTimeUsageDaily();
         if(!numUsagesDaily.isEmpty()) {
-            if (endStamp > numUsagesDaily.firstKey() + 86400) {
-                endStamp = numUsagesDaily.firstKey() + 86400;
-            } else {
+            if (endStamp < numUsagesDaily.firstKey() + 86400) {
                 return;
             }
         }
@@ -415,6 +417,9 @@ public class Analytics {
         }
     }
 
+    /* Recursively computes percentage devices until it has computed it for each device (called once
+    per device). This is necessary because we are using callbacks.
+     */
     private void computePercentageDevices(int i, int unitID, int numUnits, double total,
                                           HashMap<Integer, Double> percentageByAppliance,
                                           Consumer<HashMap<Integer, Double>> callback) {
@@ -440,6 +445,9 @@ public class Analytics {
         });
     }
 
+    /* Computes the percentage use per device over the number of units, numUnits, of the given time unit, timeUnit,
+    and returns a callback, a hashmap mapping applianceID to it's percentage usage
+     */
     public void getPercentageDevices(int unitID, int numUnits, Consumer<HashMap<Integer, Double>> callback) {
         HashMap<Integer, Double> percentageByAppliance = new HashMap<>();
 
