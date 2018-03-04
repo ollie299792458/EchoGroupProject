@@ -16,7 +16,7 @@ public class ApplianceAverage {
 
     static {
         try {
-            customers = new ObjectMapper().readTree(new File("/Users/Charlie/Desktop/customer_ids.json"));
+            customers = new ObjectMapper().readTree(new File("customer_ids.json"));
         } catch(IOException e) {}
         readMap();
     }
@@ -30,7 +30,7 @@ public class ApplianceAverage {
 
     private static void readMap() {
         try {
-            FileInputStream fis = new FileInputStream("/Users/Charlie/Desktop/applianceAverages");
+            FileInputStream fis = new FileInputStream("applianceAverages");
             ObjectInputStream ois = new ObjectInputStream(fis);
 
             try {
