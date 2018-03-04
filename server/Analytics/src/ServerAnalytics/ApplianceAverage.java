@@ -10,10 +10,16 @@ import java.util.TreeMap;
 
 public class ApplianceAverage {
 
+    /* timeUnitDeviceEnergies maps the time unit ids to a HashMap which maps appliance ids to a TreeMap which maps
+    Unix timestamps to an average energy computed for that time unit for that device ending at that timestamp
+     */
     private static HashMap<Integer, HashMap<Integer, TreeMap<Integer, Double>>> timeUnitDeviceEnergies;
     private static JsonNode customers;
     private static int endTime = (int) (System.currentTimeMillis()/1000L);
 
+    /* Read in the customer ids from customer_ids.json as soon as the program is run
+    Read in the saved appliance averages hashmap using readMap()
+     */
     static {
         try {
             customers = new ObjectMapper().readTree(new File("customer_ids.json"));
@@ -21,6 +27,7 @@ public class ApplianceAverage {
         readMap();
     }
 
+    /* If there is no saved averages appliance hashmap then create a new one, and put in the time units */
     private static void populateMap() {
         timeUnitDeviceEnergies = new HashMap<>();
         timeUnitDeviceEnergies.put(50, new HashMap<>());
@@ -28,6 +35,8 @@ public class ApplianceAverage {
         timeUnitDeviceEnergies.put(30, new HashMap<>());
     }
 
+    /* Read in a serialised averages hashmap if there is one, otherwise create a new one usinf populateMap()
+    */
     private static void readMap() {
         try {
             FileInputStream fis = new FileInputStream("applianceAverages");
@@ -42,6 +51,9 @@ public class ApplianceAverage {
         }
     }
 
+    /* Get the average usage for each device over the last month (ending at endstamp). Then place these into
+    timeUnitDeviceEnergies
+     */
     private static void monthlyAverage() throws IOException {
         HashMap<Integer, Double> deviceAverage = totalEnergy(50, 2635200);
         HashMap<Integer, TreeMap<Integer, Double>> deviceEnergiesDay = timeUnitDeviceEnergies.get(50);
@@ -52,6 +64,9 @@ public class ApplianceAverage {
         }
     }
 
+    /* Get the average usage for each device over the last day (ending at endstamp). Then place these into
+    timeUnitDeviceEnergies
+     */
     private static void dailyAverage() throws IOException {
         HashMap<Integer, Double> deviceAverage = totalEnergy(40, 86400);
         HashMap<Integer, TreeMap<Integer, Double>> deviceEnergiesDay = timeUnitDeviceEnergies.get(40);
@@ -62,6 +77,9 @@ public class ApplianceAverage {
         }
     }
 
+    /* Get the average usage for each device over the last hour (ending at endstamp). Then place these into
+    timeUnitDeviceEnergies
+     */
     private static void hourlyAverage() throws IOException {
         HashMap<Integer, Double> deviceAverage = totalEnergy(30, 3600);
         HashMap<Integer, TreeMap<Integer, Double>> deviceEnergiesHour = timeUnitDeviceEnergies.get(30);
@@ -72,7 +90,9 @@ public class ApplianceAverage {
         }
     }
 
-
+    /* Calculates the average usage per device over the length of time, length, using the time unit, time_units.
+    Returns a hashmap of appliance IDs mapped to the average rate of energy consumption over that time period
+     */
     private static HashMap<Integer, Double> totalEnergy(int time_units, int length) throws IOException {
         HashMap<Integer, Double> deviceTotalEnergies = new HashMap<>();
         HashMap<Integer, Integer> totalDevicesByID = new HashMap<>();
@@ -111,14 +131,18 @@ public class ApplianceAverage {
         return devicePercentageEnergies;
     }
 
+    /* Serializes timeUnitDeviceEnergies and place it in a file called applianceAverages
+     */
     public static void serialize() throws IOException {
-        FileOutputStream fos =  new FileOutputStream("/Users/Charlie/Desktop/applianceAverages");
+        FileOutputStream fos =  new FileOutputStream("applianceAverages");
         ObjectOutputStream oos = new ObjectOutputStream(fos);
         oos.writeObject(timeUnitDeviceEnergies);
         fos.close();
         oos.close();
     }
 
+    /* Take command line arguments to decide whether to compute hourly, daily or mothly averages
+     */
     public static void main(String[] args) {
         if (args.length == 0) {
             try {
