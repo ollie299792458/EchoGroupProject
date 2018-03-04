@@ -340,7 +340,7 @@ public class Analytics {
         return 0.0;
     }
 
-    /* Calculates the number of usages and the time used for of the
+    /* Calculates the number of usages and the time used in seconds of the
     appliance for the last day */
     public void calculateUsage(int applianceID) {
         ApplianceData app = userData.getAppliance(applianceID);
