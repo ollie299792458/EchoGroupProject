@@ -366,6 +366,7 @@ public class Analytics {
             boolean isOn = false;
             if(energies[0] > appThreshold) {
                 isOn = true;
+                numUsages++;
                 unitUsages++;
             }
 
