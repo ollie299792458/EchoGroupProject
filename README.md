@@ -24,9 +24,9 @@ Smashicons - https://www.flaticon.com/authors/smashicons
 ## User IDs for testing
 
 The user ID is changed in the UserData file with the line
-'''java
+```java
 public static final String CUSTOMER = "0055_UK00000025";
-'''
+```
 where the last 2 digits represent the user ID as shown below
 
 * 4 - three fridges
