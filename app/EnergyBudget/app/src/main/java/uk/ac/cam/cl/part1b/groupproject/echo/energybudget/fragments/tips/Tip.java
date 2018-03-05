@@ -148,8 +148,11 @@ public class Tip implements Comparable<Tip>, Serializable {
     }
 
     /**
-     * @param t
-     * @return
+     * Equality testing for tips, a tip is equal to another tip iff it is of the same type, and it
+     * is associated with the same appliance ID.
+     *
+     * @param t the object to be compared to
+     * @return true if equal, false otherwise
      */
     @Override
     public boolean equals(Object t) {
