@@ -42,7 +42,7 @@ where the last 2 digits represent the user ID as shown below
 * 19
 * 21
 * 24
-* 25 - heater and PV, good variety
+* 25 - heater and PV, good variety, 4 badges
 * 26
 * 27
 * 28 - only two categories
@@ -64,7 +64,7 @@ where the last 2 digits represent the user ID as shown below
 * 49
 * 50
 * 53
-* 55 - heater usage (also 4 appliance badges!)
+* 55 - heater usage
 * 56
 * 57
 * 58
