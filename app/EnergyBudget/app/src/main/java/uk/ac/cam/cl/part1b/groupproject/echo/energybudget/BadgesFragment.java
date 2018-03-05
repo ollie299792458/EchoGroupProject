@@ -5,7 +5,6 @@ import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.GridView;
 
 public class BadgesFragment extends Fragment {
     public final static String device = "device";
@@ -24,6 +23,8 @@ public class BadgesFragment extends Fragment {
             this.userData = userData;
         });
 
+        // use expandable gridview so both gridviews can be made non-scrollable
+        // and put inside a scrollview
         ExpandableGridView deviceGridview = view.findViewById(R.id.device_badges_grid);
         deviceGridview.setExpanded(true);
         deviceGridview.setAdapter(new BadgeAdapter(getContext(), device));

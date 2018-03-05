@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -60,6 +59,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
         //map from typeIds which are used in iconMap and nameMap to actual Ids in user data
         idMap = new HashMap<>();
+        //map from typeIds to applianceIds - in case user has more than one of some appliances
         typeIdMap = new HashMap<>();
         for (int j=0; j<DevicesFragment.userData.appliances.size(); j++){
             //for each available appliance for the user, map the typeId to actual id
@@ -109,12 +109,15 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
                 //if not in user data treat as smaller
                 double usage1 = 0;
                 double usage2 = 0;
+                //aggregate usage over all appliances with the typeId id1
                 for (Integer applianceId : typeIdMap.get(id1)){
                     usage1 += currentMap.get(applianceId);
                 }
+                //aggregate usage over all appliances with the typeId id2
                 for (Integer applianceId : typeIdMap.get(id2)){
                     usage2 += currentMap.get(applianceId);
                 }
+                //sort in decreasing order
                 if (usage2-usage1>0){
                     return 1;
                 } else if (usage2-usage1<0) {
@@ -161,7 +164,6 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         ImageView image = rowView.findViewById(R.id.icon);
         TextView extra = rowView.findViewById(R.id.textView);
         LineChart lineChart = rowView.findViewById(R.id.lineChart);
-        //RadioGroup timeRadioGroup = rowView.findViewById(R.id.timeRadioGroup);
 
         //get the icon and name
         int id = idList.get(position);
@@ -205,6 +207,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
                 //reuse call from usage fragment
                 applianceData.getRange(chartUnitConvert.get(displayedTime), TimeUnit.nowSec(), chartUnits.get(displayedTime), range -> {
                     int count=0;
+                    //accumulate values for each appliance data for that typeId
                     for (Map.Entry<Integer, Double> entry : range.entrySet()) {
                         if (values.size()<range.entrySet().size()) {
                             values.add(new Entry(entry.getKey(), entry.getValue().floatValue()));
@@ -245,6 +248,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
         }
 
         float usage = 0;
+        //aggregate usage over all appliances with that typeId
         for(Integer applianceId : typeIdMap.get(id)){
             usage += currentMap.get(applianceId);
         }
@@ -255,9 +259,11 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     }
 
     public void setVisibleChartIndex(int i) {
+        //if graph already showing, hide on click
         if (selectedDeviceItem == idList.get(visiblePositions.get(i))) {
             selectedDeviceItem = -1;
         }else{
+            //show graph on selecting a list item
             selectedDeviceItem = idList.get(visiblePositions.get(i));
         }
         notifyDataSetChanged();

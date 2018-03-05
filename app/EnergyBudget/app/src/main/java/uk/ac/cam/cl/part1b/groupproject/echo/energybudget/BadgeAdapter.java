@@ -18,12 +18,8 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.function.Consumer;
 
 
@@ -41,6 +37,7 @@ public class BadgeAdapter extends BaseAdapter {
     private static final String housekeeping = "housekeeping";
     private static final String heating = "heating";
     private static final String light = "light";
+    //strings to display if badges are locked
     private static final String daily_usage =
             "You can unlock this badge by saving more energy on a daily basis. Be careful, you can lose the badge if your usage increases again!";
     private static final String weekly_usage =
@@ -49,7 +46,7 @@ public class BadgeAdapter extends BaseAdapter {
             "You can unlock this badge by saving more energy on a monthly basis. Be careful, you can lose the badge if your usage increases again!";
 
 
-    // references to our images
+    // references to device icons
     private static Integer[] deviceBadgeIcons = {
             R.drawable.kettle_badge,
             R.drawable.drier_badge,
@@ -58,8 +55,10 @@ public class BadgeAdapter extends BaseAdapter {
             R.drawable.light_badge
     };
 
+    //array that holds the icons for the current adapter
     private Integer[] currentIcons;
 
+    // references to house icons
     private static Integer[] houseBadgeIcons = {
             R.drawable.tree1_badge,
             R.drawable.tree2_badge,
@@ -80,13 +79,14 @@ public class BadgeAdapter extends BaseAdapter {
     private static Map<Integer, String> badgeDisabledContent;
     public static Map<String, Integer> categoryToId;
     static{
+        // ids for the appliance badges
         categoryToId = new HashMap<>();
         categoryToId.put(kitchen, 9);
-        categoryToId.put(heating, 8);
+        categoryToId.put(heating, 41);
         categoryToId.put(light, 304);
         categoryToId.put(bathroom, 43);
         categoryToId.put(entertainment, 30);
-
+        // available levels for the house badges
         badgeLevels = new HashMap<>();
         badgeLevels.put(R.drawable.tree1_badge, 1);
         badgeLevels.put(R.drawable.tree2_badge, 2);
@@ -103,7 +103,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeLevels.put(R.drawable.tv_badge, 1);
         badgeLevels.put(R.drawable.heater_badge, 1);
         badgeLevels.put(R.drawable.light_badge, 1);
-
+        //categories of each badge icon
         badgeCategoryMap = new HashMap<>();
         badgeCategoryMap.put(R.drawable.tree1_badge, tree);
         badgeCategoryMap.put(R.drawable.tree2_badge, tree);
@@ -120,7 +120,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeCategoryMap.put(R.drawable.tv_badge, entertainment);
         badgeCategoryMap.put(R.drawable.heater_badge, heating);
         badgeCategoryMap.put(R.drawable.light_badge, light);
-
+        //displayed upon clicking on each icon
         badgeTitles = new HashMap<>();
         badgeTitles.put(R.drawable.tree1_badge, "Tree planter");
         badgeTitles.put(R.drawable.tree2_badge, "Environment enthusiast");
@@ -137,7 +137,7 @@ public class BadgeAdapter extends BaseAdapter {
         badgeTitles.put(R.drawable.tv_badge, "Get up from the couch!");
         badgeTitles.put(R.drawable.heater_badge, "Cool it down!");
         badgeTitles.put(R.drawable.light_badge, "Turn the lights off!");
-
+        //extra information displayed upon clicking enabled badges
         badgeEnabledContent = new HashMap<>();
         badgeEnabledContent.put(R.drawable.tree1_badge,
                 "You have unlocked a new tree for your main house!");
@@ -169,6 +169,7 @@ public class BadgeAdapter extends BaseAdapter {
                 "You saved energy by turning the heating off more often - well done!");
         badgeEnabledContent.put(R.drawable.light_badge,
                 "You saved energy by turning the lights off more often - well done!");
+        //information displayed upon clicking disabled badges
         badgeDisabledContent = new HashMap<>();
         badgeDisabledContent.put(R.drawable.tree1_badge, daily_usage);
         badgeDisabledContent.put(R.drawable.tree2_badge, daily_usage);
@@ -198,12 +199,14 @@ public class BadgeAdapter extends BaseAdapter {
 
     public BadgeAdapter(Context c, String type) {
         mContext = c;
+        //keep a type of adapter - either house or device
         mType = type;
 
         UserData.getUser(user -> {
             analytics = new Analytics(user);
         });
 
+        //keep a map from typeIds to keys
         idMap = new HashMap<>();
         for (int j=0; j<BadgesFragment.userData.appliances.size(); j++){
             //for each available appliance for the user, map the typeId to actual id
@@ -282,24 +285,29 @@ public class BadgeAdapter extends BaseAdapter {
             imageView = (ImageView) convertView;
         }
 
+        //set which icons are used
         if (mType.equals(BadgesFragment.house)){
             currentIcons = houseBadgeIcons;
         } else {
             currentIcons = deviceBadgeIcons;
         }
 
-        ;
+        //get the icon and category
         Integer icon = currentIcons[position];
         imageView.setImageResource(icon);
         String category = badgeCategoryMap.get(icon);
 
+        //fetch the badge level asynchronously
         calculateBadge(category, level->{
+            //make it grey if disabled
             if(level<badgeLevels.get(icon)){
                 imageView.clearColorFilter();
             } else {
+                //otherwise recolour it according to category
                 setIconColour(imageView, colourSelection(category));
             }
 
+            //if the badge is clicked by the user
             imageView.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     LayoutInflater inflater = LayoutInflater.from(mContext);
@@ -308,6 +316,7 @@ public class BadgeAdapter extends BaseAdapter {
 
                     int colour;
                     String content;
+                    //set colours and content depending if enabled or disabled
                     if (level<badgeLevels.get(icon)) {
                         colour = R.color.greyed_out;
                         content = badgeDisabledContent.get(icon);
@@ -328,12 +337,14 @@ public class BadgeAdapter extends BaseAdapter {
                     TextView contentView = popupView.findViewById(R.id.content);
                     contentView.setText(content);
 
-                    //set the size
+                    //set the maximum size
                     DisplayMetrics displayMetrics = mContext.getResources().getDisplayMetrics();
                     int width = displayMetrics.widthPixels * 2 / 3;
                     int height = displayMetrics.heightPixels * 2 / 3;
+                    //get the measured size of the content
                     int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
                     int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST);
+                    //create a popup view of whichever size is smaller(mesured or maximum)
                     popupView.measure(widthMeasureSpec, heightMeasureSpec);
                     int popupHeight = popupView.getMeasuredHeight();
                     int popupWidth = popupView.getMeasuredWidth();

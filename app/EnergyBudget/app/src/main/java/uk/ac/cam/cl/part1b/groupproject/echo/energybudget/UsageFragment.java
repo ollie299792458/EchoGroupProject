@@ -167,8 +167,6 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
             displayData();
         });
 
-        // make sure it appears by bringing it to the front
-        //timeRadioGroup.bringToFront();
 
         // and with this we don't want the legend anymore
         lineChart.getLegend().setEnabled(false);
@@ -322,6 +320,8 @@ public class UsageFragment extends Fragment implements OnChartValueSelectedListe
             changeText.setText(text);
             changeArrow.setColorFilter(c);
         });
+
+        lineChart.setViewPortOffsets(100, 10, 100, 50);
     }
 
     @Override

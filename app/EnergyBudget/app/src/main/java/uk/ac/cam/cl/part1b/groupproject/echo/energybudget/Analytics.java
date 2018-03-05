@@ -3,22 +3,19 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 import android.util.SparseArray;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.TimeZone;
 import java.util.TreeMap;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.Tip;
-import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipDatabase;
 import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipType;
-import uk.ac.cam.cl.part1b.groupproject.echo.energybudget.fragments.tips.TipsFragment;
 
 public class Analytics {
 
@@ -31,6 +28,8 @@ public class Analytics {
     private static double threshold = 0.5;
     private static double weeklyIncreaseThreshold = 0.15;
     private static double efficiencyComparisonBenchmark = 10.0;
+
+    public static LinkedHashMap<Integer, String> nameMap;
 
     private static int[] applianceIDs = {5,6,8,9,15,16,20,24,28,30,31,33,34,35,36,37,41,42,43,44,304,997};
     private final static String tree = "tree";
@@ -46,22 +45,26 @@ public class Analytics {
     private static final HashMap<String, Integer> housePercentages;
     public static Map<String, Integer> categoryToId;
     static{
+        // ids for the appliance badges
         categoryToId = new HashMap<>();
         categoryToId.put(kitchen, 9);
-        categoryToId.put(heating, 8);
+        categoryToId.put(heating, 41);
         categoryToId.put(light, 304);
         categoryToId.put(bathroom, 43);
         categoryToId.put(entertainment, 30);
+        // percentage thresholds for awarding the house badges
         housePercentages = new HashMap<>();
         housePercentages.put(tree, 5);
         housePercentages.put(flower, 5);
         housePercentages.put(animal, 10);
         housePercentages.put(mountain, 10);
         houseTimeUnits = new HashMap<>();
+        //time frames for awarding house badges
         houseTimeUnits.put(tree, TimeUnit.DAY);
         houseTimeUnits.put(flower, TimeUnit.WEEK);
         houseTimeUnits.put(animal, TimeUnit.WEEK);
         houseTimeUnits.put(mountain, TimeUnit.MONTH);
+
         deviceUseTime.put(5, TimeUnit.HOUR);
         deviceUseTime.put(6, TimeUnit.MIN);
         deviceUseTime.put(8, TimeUnit.HOUR);
@@ -88,6 +91,56 @@ public class Analytics {
             efficiencyBenchmark.put(i,efficiencyComparisonBenchmark);
             usagePercentageIncreases.put(i,1 + weeklyIncreaseThreshold);
         }
+        nameMap = new LinkedHashMap<>();
+        nameMap.put(1, "Air cleaner");
+        nameMap.put(2, "Air conditioner");
+        nameMap.put(3, "Ceiling fan");
+        nameMap.put(4, "Iron");
+        nameMap.put(5, "Washing machine");
+        nameMap.put(6, "Coffee machine");
+        nameMap.put(7, "Desk lamp");
+        nameMap.put(8, "Electric heater");
+        nameMap.put(9, "Kettle");
+        nameMap.put(10, "Electric piano");
+        nameMap.put(11, "Electric pot");
+        nameMap.put(12, "Floor heating");
+        nameMap.put(13, "Food mixer");
+        nameMap.put(14, "Gaming");
+        nameMap.put(15, "Hair dryer");
+        nameMap.put(16, "Humidifier");
+        nameMap.put(17, "Scanner");
+        nameMap.put(18, "Heated table");
+        nameMap.put(19, "Laptop");
+        nameMap.put(20, "Microwave");
+        nameMap.put(21, "Music player");
+        nameMap.put(22, "Overhead light");
+        nameMap.put(23, "Printer");
+        nameMap.put(24, "Fridge");
+        nameMap.put(25, "Rice cooker");
+        nameMap.put(26, "Tablet");
+        nameMap.put(27, "Telephone");
+        nameMap.put(28, "Toaster");
+        nameMap.put(29, "Toilet");
+        nameMap.put(30, "TV");
+        nameMap.put(31, "Vacuum cleaner");
+        nameMap.put(32, "Vent fan");
+        nameMap.put(33, "Video recorder");
+        nameMap.put(34, "Dishwasher");
+        nameMap.put(35, "Oven");
+        nameMap.put(36, "Bread machine");
+        nameMap.put(37, "Inductive Heater");
+        nameMap.put(38, "Bath dryer");
+        nameMap.put(39, "Ecocute");
+        nameMap.put(40, "Heater");
+        nameMap.put(41, "Water heater");
+        nameMap.put(42, "Electric cooker");
+        nameMap.put(43, "Tumble dryer");
+        nameMap.put(44, "Freezer");
+        nameMap.put(302, "Sewing machine");
+        nameMap.put(304, "Light");
+        nameMap.put(310, "Outlet load");
+        nameMap.put(995, "Main breaker");
+        nameMap.put(997, "PV");
     }
 
     private static Map<String, Boolean> badgesComputed;
@@ -107,6 +160,7 @@ public class Analytics {
             int typeId = userData.appliances.get(key).getTypeId();
             idMap.put(typeId, key);
         }
+        //initialise badges computed
         badgesComputed = new HashMap<>();
         badgesComputed.put(tree, false);
         badgesComputed.put(flower, false);
@@ -118,6 +172,7 @@ public class Analytics {
         badgesComputed.put(heating, false);
         badgesComputed.put(light, false);
 
+        //initialise badges data
         badges = new HashMap<>();
         badges.put(tree, 0);
         badges.put(flower, 0);
@@ -135,20 +190,28 @@ public class Analytics {
     * Badges class calls the check badge function for each badge */
 
     public void checkBadge(String category,  Consumer<Integer> callback) {
+        //if badges already computed, no need to fetch data
         if(!badgesComputed.get(category)){
+            //if it's a house badge
             if(houseTimeUnits.keySet().contains(category)){
+                //fetch data for the corresponding time frame
                 percentageChangeTotal(TimeUnit.toId(houseTimeUnits.get(category)), change ->{
+                    //if the usage has increased
                     if (change > 0){
                         badges.put(category, 0);
                     } else {
-                        if ((Math.abs(change) > housePercentages.get(category) * 3 || badges.get(category) == 3)
+                        //check if they get a level 3 badge
+                        if ((Math.abs(change) >= housePercentages.get(category) * 3 || badges.get(category) == 3)
                                 && !category.equals(mountain)) {
                             badges.put(category, 3);
-                        } else if ((Math.abs(change) > housePercentages.get(category) * 2 || badges.get(category) == 2)
+                            //or if they get a level 2 badge
+                        } else if ((Math.abs(change) >= housePercentages.get(category) * 2 || badges.get(category) == 2)
                                 && !category.equals(mountain)) {
                             badges.put(category, 2);
-                        } else if ((Math.abs(change) > housePercentages.get(category) || badges.get(category) == 1)) {
+                            //or a level 1 badge
+                        } else if ((Math.abs(change) >= housePercentages.get(category) || badges.get(category) == 1)) {
                             badges.put(category, 1);
+                            //otherwise no badge earned
                         } else {
                             badges.put(category, 0);
                         }
@@ -157,13 +220,17 @@ public class Analytics {
                     callback.accept(badges.get(category));
                 });
             } else {
+                //get the appliance badge category
                 Integer id = categoryToId.get(category);
                 if (idMap.containsKey(id)){
                     Integer realId = idMap.get(id);
+                    //get the weekly percentage change
                     percentageChangeAppliance(realId, TimeUnit.toId(TimeUnit.WEEK), change -> {
+                        //if there is an increase or a decrease of less than 5%, then no badge
                         if (change > -5) {
                             badges.put(category, 0);
                         } else {
+                            //if more than 5% give them the badge
                             badges.put(category, 1);
                         }
                         badgesComputed.put(category, true);
@@ -231,7 +298,7 @@ public class Analytics {
                     //check if there has been a significant increase
                     if (percentageIncrease > usagePercentageIncreases.get(applianceID)) {
                         //Make the tip
-                        String applianceName = DevicesFragment.nameMap.get(applianceID);
+                        String applianceName = nameMap.get(applianceID);
                         String title = "Increased " + applianceName + " Usage";
                         int intIncrease = (int)Math.round(percentageIncrease);
                         String sIncrease = String.format("%.1f", percentageIncrease);
@@ -288,7 +355,7 @@ public class Analytics {
                     //check if above the benchmark amount
                     if (efficiency > efficiencyBenchmark.get(applianceID)) {
                         //Make the tip
-                        String applianceName = DevicesFragment.nameMap.get(applianceID);
+                        String applianceName = nameMap.get(applianceID);
                         String title = "Upgrade " + applianceName;
                         String sUsageComparison = String.format("%.1f", efficiency);
                         String description = "Your " + applianceName + " consumes " + sUsageComparison +

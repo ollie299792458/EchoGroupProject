@@ -2,6 +2,7 @@ package uk.ac.cam.cl.part1b.groupproject.echo.energybudget;
 
 import android.animation.ObjectAnimator;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.support.constraint.ConstraintLayout;
 import android.support.v4.app.Fragment;
@@ -241,10 +242,10 @@ public class HomeFragment extends Fragment {
 
         // Set as happy as standard so it doesn't appear pitch black if waiting for
         //  asynchronous calls
-        DevicesFragment.setIconColour(mCloud, R.color.happyCloud);
+        setIconColour(mCloud, R.color.happyCloud);
         // Colour Cloud
         getCloudColour(colour ->{
-            DevicesFragment.setIconColour(mCloud,colour);}
+            setIconColour(mCloud,colour);}
         );
 
         // Move the cloud across the screen
@@ -522,6 +523,12 @@ public class HomeFragment extends Fragment {
             }
             displayUsage();
         });
+    }
+
+    public static void setIconColour(ImageView imageView, int colour){
+        //Set the colour for the particular icon
+        imageView.setColorFilter(ContextCompat.getColor(imageView.getContext(), colour),
+                PorterDuff.Mode.SRC_ATOP);
     }
 
     // Gives the consumption so far in the time period and informs the user if they are on track.
