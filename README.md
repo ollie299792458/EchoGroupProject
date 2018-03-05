@@ -55,6 +55,9 @@ Advice - Having looked at usage patterns this offers ways in which a user can ch
 
 Tips can be ticked so that they will not constantly be shown even if they are recalculated. 
 
+## System Requiremets
+
+The app requires API version 24 or greater. This is Android version 7 or higher, currently Nougat and Oreo.
 
 ## Icons used:
 https://www.flaticon.com/packs/space-elements by Freepik
