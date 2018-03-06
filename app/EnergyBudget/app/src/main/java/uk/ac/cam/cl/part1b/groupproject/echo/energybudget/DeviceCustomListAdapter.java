@@ -40,6 +40,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     private Map<Integer, Integer> idMap;
     private Map<Integer, List<Integer>> typeIdMap;
     public HashMap<Integer, Double> currentMap;
+    public UserData userData;
 
     public static HashMap<TimeUnit, Integer> chartUnits = new HashMap<>();
     public static HashMap<TimeUnit, TimeUnit> chartUnitConvert = new HashMap<>();
@@ -53,18 +54,19 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
     }
 
 
-    public DeviceCustomListAdapter(Activity context, List<String> deviceNames, HashMap<Integer, Double> percentageDevicesDay) {
+    public DeviceCustomListAdapter(Activity context, UserData userData, List<String> deviceNames, HashMap<Integer, Double> percentageDevicesDay) {
         super(context, R.layout.custom_list, deviceNames);
         this.context=context;
+        this.userData = userData;
 
         //map from typeIds which are used in iconMap and nameMap to actual Ids in user data
         idMap = new HashMap<>();
         //map from typeIds to applianceIds - in case user has more than one of some appliances
         typeIdMap = new HashMap<>();
-        for (int j=0; j<DevicesFragment.userData.appliances.size(); j++){
+        for (int j=0; j<userData.appliances.size(); j++){
             //for each available appliance for the user, map the typeId to actual id
-            int key = DevicesFragment.userData.appliances.keyAt(j);
-            int typeId = DevicesFragment.userData.appliances.get(key).getTypeId();
+            int key = userData.appliances.keyAt(j);
+            int typeId = userData.appliances.get(key).getTypeId();
             idMap.put(key, typeId);
             if (!typeIdMap.containsKey(typeId)){
                 ArrayList<Integer> applianceIdList = new ArrayList<>();
@@ -200,7 +202,7 @@ public class DeviceCustomListAdapter extends ArrayAdapter<String> implements Fil
 
         ArrayList<Entry> values = new ArrayList<>();
         for (Integer applianceId : typeIdMap.get(id)){
-            ApplianceData applianceData = DevicesFragment.userData.getAppliance(applianceId);
+            ApplianceData applianceData = userData.getAppliance(applianceId);
             //only draw chart if we have actual data - otherwise breaks
             if (currentMap.get(applianceId).floatValue() >= 0.05){
                 //get appliance data for the device

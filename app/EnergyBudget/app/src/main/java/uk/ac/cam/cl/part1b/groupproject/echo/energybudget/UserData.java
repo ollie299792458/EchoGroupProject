@@ -20,7 +20,7 @@ public class UserData {
     // Global access to the main user data
     private static UserData user = null;
 
-    public static final String CUSTOMER = "0055_UK00000025";
+    public static String CUSTOMER = "0055_UK00000025";
 
     /*usable IDs: 4 - three fridges, 6, 7, 8 - v.high usage, 9, 12-two TVs,
     15- high outlet load usage but crashes on usage, 16-very high oven use,
@@ -51,6 +51,7 @@ public class UserData {
                 try {
                     user = new UserData(userObj);
                     callback.accept(user);
+                    user.fetchRecentUsage();
                 } catch (JSONException e) {
                     Log.w(TAG, "Failed to parse user data.");
                 }
@@ -97,6 +98,15 @@ public class UserData {
             appliances.put(appliance.getId(), appliance);
         }
     }
+
+    public void fetchRecentUsage() {
+        int now = TimeUnit.nowSec();
+        fetchRange(TimeUnit.HOUR, now, 48);
+        fetchRange(TimeUnit.DAY, now, 62);
+        fetchRange(TimeUnit.MONTH, now, 24);
+        fetchRange(TimeUnit.YEAR, now, 2);
+    }
+
 
     public void fetchRange(TimeUnit unit, int endTime, int numUnits) {
         fetchRange(unit, endTime, numUnits, () -> {});

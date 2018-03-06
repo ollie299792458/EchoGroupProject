@@ -220,7 +220,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
 
     private PieChart pieChart;
     DeviceCustomListAdapter adapter;
-    public static UserData userData;
+    public UserData userData;
     //stores the data for percentage usage per device, by time unit
     public static HashMap<TimeUnit, HashMap<Integer,Double>> percentageDevices;
     //stores the data for percentage usage per category, by time unit
@@ -241,19 +241,6 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         view = inflater.inflate(R.layout.devices_fragment, container, false);
-
-        //get user data for appliances
-        UserData.getUser(userData ->{
-            this.userData = userData;
-            idMap = new HashMap<>();
-            for (int j=0; j<userData.appliances.size(); j++) {
-                //for each available appliance for the user, map the typeId to actual id
-                int key = userData.appliances.keyAt(j);
-                int typeId = userData.appliances.get(key).getTypeId();
-                idMap.put(key, typeId);
-            }
-            analytics = new Analytics(userData);
-        });
 
         // Initialise pie chart
         pieChart = view.findViewById(R.id.pieChart);
@@ -287,6 +274,23 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         pieChart.setEntryLabelColor(Color.WHITE);
         pieChart.setEntryLabelTextSize(15);
         pieChart.setDrawEntryLabels(false);
+
+        //get user data for appliances
+        UserData.getUser(this::init);
+
+        return view;
+    }
+
+    public void init(UserData userData) {
+        this.userData = userData;
+        idMap = new HashMap<>();
+        for (int j=0; j<userData.appliances.size(); j++) {
+            //for each available appliance for the user, map the typeId to actual id
+            int key = userData.appliances.keyAt(j);
+            int typeId = userData.appliances.get(key).getTypeId();
+            idMap.put(key, typeId);
+        }
+        analytics = new Analytics(userData);
 
         //if we need to compute the aggregated category percentages
         if (categoryPercentages==null) {
@@ -368,8 +372,6 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
             //call the necessary pie chart displaying etc outside the callback as we have all the data
             nonCallbackOnCreateView();
         }
-
-        return view;
     }
 
     public void nonCallbackOnCreateView(){
@@ -377,7 +379,7 @@ public class DevicesFragment extends Fragment implements OnChartValueSelectedLis
         //initialise a list with deviceNames to populate the adapter
         ArrayList<String> deviceNames = new ArrayList<>(nameMap.values());
         //set the listview adapter
-        adapter = new DeviceCustomListAdapter(getActivity(), deviceNames, percentageDevices.get(TimeUnit.DAY));
+        adapter = new DeviceCustomListAdapter(getActivity(), userData, deviceNames, percentageDevices.get(TimeUnit.DAY));
         listView = view.findViewById(R.id.list);
         listView.setAdapter(adapter);
 
