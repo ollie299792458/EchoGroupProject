@@ -110,6 +110,8 @@ public class UserData {
         if (unit == TimeUnit.WEEK) {
             unit = TimeUnit.DAY;
             numUnits *= 7;
+            // make sure you get the whole week before
+            numUnits += 7;
         }
 
         int timeUnitId = TimeUnit.toId(unit);

@@ -212,6 +212,11 @@ public class TipDatabase implements Serializable{
     /* DISK */
 
     private synchronized void writeInstanceToDisk(Context context)  {
+        if (context == null) {
+            Log.w(TAG, "Null context. Skipping write to disk.");
+            return;
+        }
+
         try {
             FileOutputStream f = context.openFileOutput(FILENAME, Context.MODE_PRIVATE);
             ObjectOutputStream o = new ObjectOutputStream(f);
@@ -228,6 +233,11 @@ public class TipDatabase implements Serializable{
     }
 
     private synchronized void readInstanceFromDisk(Context context) {
+        if (context == null) {
+            Log.w(TAG, "Null context. Skipping read from disk.");
+            return;
+        }
+
         try {
             FileInputStream fi = context.openFileInput(FILENAME);
             ObjectInputStream oi = new ObjectInputStream(fi);
